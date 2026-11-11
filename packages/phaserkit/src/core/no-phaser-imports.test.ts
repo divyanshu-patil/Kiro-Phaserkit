@@ -15,7 +15,7 @@ import { join } from 'node:path';
 const srcDir = join(import.meta.dirname!, '..');
 
 // Pure dirs: must not import Phaser OR React.
-const pureCoreDirs = ['core', 'effects', 'interactions', 'grid', 'bridge', 'testing'];
+const pureCoreDirs = ['core', 'effects', 'interactions', 'grid', 'bridge', 'testing', 'components', 'audio'];
 
 function collectFiles(dir: string): string[] {
   let files: string[] = [];

@@ -26,3 +26,9 @@ export type { BlockGrid, Change, StepResult, SettleResult } from './interactions
 
 export { builtinRules, validateRules } from './interactions/rules.js';
 export type { InteractionRule } from './interactions/rules.js';
+
+// v2: component contract, default registry, component grid engine
+export * from './components/index.js';
+export { parseGridLevel, GridLevelSchema, defaultTerrainLegend } from './grid/scene.js';
+export type { GridScene, GridLevel, GridObject, GridEvent as SceneEvent, Dir as SceneDir } from './grid/scene.js';
+export { createScene, resolveTurn, refreshScene, cloneScene } from './grid/turn.js';

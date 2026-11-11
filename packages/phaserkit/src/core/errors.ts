@@ -19,12 +19,20 @@ export const PhaserKitErrorCode = {
   INVALID_GRID_SHAPE: 'INVALID_GRID_SHAPE',
   EMPTY_HISTORY: 'EMPTY_HISTORY',
   ADAPTER_MISSING_EFFECT: 'ADAPTER_MISSING_EFFECT',
+  UNKNOWN_BEHAVIOR: 'UNKNOWN_BEHAVIOR',
+  INVALID_BEHAVIOR_PARAM: 'INVALID_BEHAVIOR_PARAM',
+  DUPLICATE_COMPONENT: 'DUPLICATE_COMPONENT',
+  ADAPTER_COVERAGE_MISSING: 'ADAPTER_COVERAGE_MISSING',
+  UNKNOWN_COMPONENT: 'UNKNOWN_COMPONENT',
+  INVALID_LEVEL: 'INVALID_LEVEL',
 } as const;
 
 export type PhaserKitErrorCode = (typeof PhaserKitErrorCode)[keyof typeof PhaserKitErrorCode];
 
 export interface PhaserKitErrorDetails {
   blockId?: string;
+  componentId?: string;
+  behaviorKind?: string;
   effectKind?: string;
   paramName?: string;
   tileChar?: string;
