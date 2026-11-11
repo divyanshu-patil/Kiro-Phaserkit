@@ -32,12 +32,15 @@ export function move(world: GridWorld, dir: Dir, ctx: GridContext):
 export function undo(history: GridWorld[]): { world: GridWorld; history: GridWorld[] };
 ```
 
+## Grid passability
+Platformer `solid` means “static collider”, not “unenterable”. A solid block that carries a surface effect (`slide`, `launch`, or `conveyor`) must be enterable in the grid so the effect can resolve; otherwise ice, springs, and conveyors would be unusable. The grid adapter therefore treats a cell as passable when the block is non-solid, or when it is solid with a surface effect. Pure walls remain impassable. This is an adapter interpretation of shared block data, not a second block definition.
+
 ## Resolution pipeline (per turn)
-1. Try to step one cell in `dir` (blocked if solid or out of bounds).
+1. Try to step one cell in `dir` (blocked if impassable or out of bounds).
 2. `enter(cell)`: hazard check, goal check, swim event. Called for every cell entered.
 3. Slide loop: while on `slide` cell and next cell passable, step again and `enter`.
-4. Launch: if on `launch` cell, move up to `power` cells north, `enter` each.
-5. Conveyor chain (max 8).
+4. Launch: if on `launch` cell, move up to `power` cells north, `enter` each. Runs even when the input move was blocked.
+5. Conveyor chain (max 8). Runs even when the input move was blocked.
 6. Interaction `step`; collect changes.
 7. If the actor now stands in a cell that became a hazard after step 6, emit `died`.
 
@@ -53,8 +56,8 @@ _For any_ world and direction, `move` called twice SHALL return deeply equal res
 **Validates: Requirements 1.3, 6.1**
 
 ### Property 2: Actor stays legal
-_For any_ world and move sequence, the actor SHALL always be inside bounds and never inside a solid block.
-**Validates: Requirements 1.1, 1.2, 2.2, 3.2**
+_For any_ world and move sequence, the actor SHALL always be inside bounds and never inside an impassable cell (a solid block without a surface effect).
+**Validates: Requirements 1.1, 1.2, 1.4, 2.2, 3.2**
 
 ### Property 3: Bounded resolution
 _For any_ world and direction, `move` SHALL terminate within a bounded number of iterations (slide ≤ W·H, conveyor ≤ 8).

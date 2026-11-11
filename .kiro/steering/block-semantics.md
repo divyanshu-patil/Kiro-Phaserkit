@@ -6,6 +6,8 @@ fileMatchPattern: ["packages/phaserkit/src/blocks/**/*.ts", "packages/phaserkit/
 
 A block is **data**: `{ id, tags, solid, element?, effects[], adapterOverrides? }`. Behavior exists only in the adapters that interpret effects. Never put behavior in a block file.
 
+`solid` describes the block as a physical surface: the platformer builds a static collider, and the grid treats it as impassable. The grid exception is deliberate: a solid block carrying a surface effect (`slide`, `launch`, or `conveyor`) is enterable so the actor can stand on it and the effect can resolve. Without that interpretation ice, springs, and conveyors would be unusable in the turn-based game. This is one definition interpreted by two adapters, not duplicated block data.
+
 ## Effect vocabulary v1
 | kind | params | grid meaning | platformer meaning |
 |---|---|---|---|

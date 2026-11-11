@@ -3,7 +3,7 @@
 
 import { defaultLegend } from '../core/level.js';
 import { PhaserKitError, PhaserKitErrorCode } from '../core/errors.js';
-import type { Level } from '../core/schema.js';
+import type { BlockDef, Level } from '../core/schema.js';
 import type { Registry } from '../core/registry.js';
 import { validateRules, type InteractionRule } from '../interactions/rules.js';
 import type { Change } from '../interactions/step.js';
@@ -37,6 +37,33 @@ export const DIRECTIONS: Record<Dir, { dx: number; dy: number }> = {
   L: { dx: -1, dy: 0 },
   R: { dx: 1, dy: 0 },
 };
+
+// Effects that require the actor to occupy the cell rather than collide with
+// it from outside. In the platformer these are physically solid surfaces; in
+// the grid they must be enterable so the effect can resolve.
+const SURFACE_EFFECTS = new Set(['slide', 'launch', 'conveyor']);
+
+export function hasSurfaceEffect(def: BlockDef): boolean {
+  return def.effects.some((effect) => SURFACE_EFFECTS.has(effect.kind));
+}
+
+// Grid passability is not the same as the platformer `solid` flag. A solid
+// block is impassable in the grid unless it carries a surface effect, in which
+// case the actor steps onto it and the effect decides what happens next.
+export function isGridPassable(def: BlockDef | undefined): boolean {
+  if (!def) return false;
+  return !def.solid || hasSurfaceEffect(def);
+}
+
+export function cloneWorld(world: GridWorld): GridWorld {
+  return {
+    grid: world.grid.map((row) => [...row]),
+    actor: { ...world.actor },
+    goal: { ...world.goal },
+    status: world.status,
+    turn: world.turn,
+  };
+}
 
 // Public integration point: registered rules are validated once, before any
 // turn can run, and the adapter keeps its own copy of the array.

@@ -98,7 +98,13 @@ const turn = move(world, 'R', context);
 
 `move` resolves input movement, slide, launch, conveyor, one interaction `step`,
 and a post-step hazard check, in that order. A blocked input still consumes the
-turn and ticks the engine, which is how a player waits for a transformation.
+turn, resolves surface effects the actor is already standing on, and ticks the
+engine, which is how a player waits for a transformation.
+
+Grid passability is an adapter interpretation of shared block data: a solid
+block is impassable unless it carries a surface effect (`slide`, `launch`, or
+`conveyor`). That is what lets the actor stand on ice, springs, and conveyors
+in the turn-based game while the platformer still treats them as colliders.
 
 ### Platformer adapter (Graveyard Dash)
 
