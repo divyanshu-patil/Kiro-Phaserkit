@@ -1,0 +1,71 @@
+# Implementation Plan: Component Composition and Customization
+
+Implementation must follow the existing specs and adapter boundaries. Complete prerequisite adapter work before integrating runtime composition. Do not implement all tasks in one pass.
+
+- [ ] 1. Composition contracts and pure validation
+  - [ ] 1.1 Define serializable visual, animation, behavior-reference, physics and effect-reference configuration types.
+  - [ ] 1.2 Define component composition schema and stable validation errors.
+  - [ ] 1.3 Add tests proving module configuration is independent and invalid configurations are rejected.
+  - [ ] 1.4 Ensure executable functions and Phaser runtime objects cannot enter serializable block/level data.
+  - _Requirements: 1, 7, 8_
+
+- [ ] 2. Asset registry contracts
+  - [ ] 2.1 Define logical asset IDs and descriptors for images, spritesheets and atlases.
+  - [ ] 2.2 Define asset registration, resolution, preload and release interfaces.
+  - [ ] 2.3 Add tests for duplicate IDs, missing references, overrides and fallback resolution.
+  - [ ] 2.4 Document the default asset root at `packages/phaserkit/assets/default/` and preserve pack license notices.
+  - _Requirements: 2, 8, 9_
+
+- [ ] 3. Animation definitions
+  - [ ] 3.1 Define serializable animation descriptors and validation.
+  - [ ] 3.2 Define runtime animation commands and typed animation events.
+  - [ ] 3.3 Add pure tests for frame sequences and invalid animation configuration.
+  - _Requirements: 3, 8_
+
+- [ ] 4. Custom behavior extension contracts
+  - [ ] 4.1 Define behavior registration, typed config validation and lifecycle interfaces.
+  - [ ] 4.2 Define scoped cleanup/disposer and behavior replacement semantics.
+  - [ ] 4.3 Add tests for registration, lifecycle ordering, replacement and cleanup.
+  - [ ] 4.4 Ensure custom behavior functions remain runtime-only and are not serialized.
+  - _Requirements: 4, 7, 8_
+
+- [ ] 5. Physics and collision configuration
+  - [ ] 5.1 Define adapter-neutral physics configuration types and shape descriptors.
+  - [ ] 5.2 Verify Phaser 4 Arcade Physics support for requested body shapes/properties; document unsupported capabilities and extension options.
+  - [ ] 5.3 Define typed collision/overlap event contracts.
+  - [ ] 5.4 Add validation tests for rectangles, circles, polygons and invalid shapes.
+  - _Requirements: 5, 8_
+
+- [ ] 6. Optional rendering effects contract
+  - [ ] 6.1 Verify Phaser 4 per-Game-Object effects, filters and custom pipeline APIs against current documentation.
+  - [ ] 6.2 Define effect registration, external shader asset references and uniform configuration.
+  - [ ] 6.3 Define renderer compatibility checks, fallback and resource cleanup.
+  - [ ] 6.4 Add tests for effect configuration and unsupported renderer cases.
+  - _Requirements: 6, 8_
+
+- [ ] 7. Phaser runtime composition
+  - [ ] 7.1 Implement asset loading and registry adapter using Phaser 4 APIs.
+  - [ ] 7.2 Implement visual and animation binding.
+  - [ ] 7.3 Implement behavior lifecycle host and custom behavior registration.
+  - [ ] 7.4 Implement physics/collision adapter only for verified Phaser 4 capabilities.
+  - [ ] 7.5 Implement optional per-component rendering effects/shader adapter.
+  - [ ] 7.6 Implement component composition, module-specific update operations and deterministic disposal.
+  - [ ] 7.7 Ensure partial initialization failures clean up all resources already created.
+  - _Requirements: 1–7_
+
+- [ ] 8. Integration examples and verification
+  - [ ] 8.1 Demonstrate one block with two different visual skins and identical gameplay behavior.
+  - [ ] 8.2 Demonstrate custom behavior replacement without changing artwork or physics.
+  - [ ] 8.3 Demonstrate custom collision configuration independent of visuals.
+  - [ ] 8.4 Demonstrate an optional per-component Phaser rendering effect or custom shader.
+  - [ ] 8.5 Add tests for all module-isolation invariants and runtime cleanup.
+  - [ ] 8.6 Document public APIs and export them through supported package entry points.
+  - _Requirements: 1–9_
+
+## Sequencing notes
+
+- Tasks 1–6 establish contracts and verify capabilities; keep pure-core work Phaser-free.
+- Task 7 depends on the Phaser adapter foundation in Spec 04. Do not duplicate or bypass its glue layer.
+- Use the existing `packages/phaserkit/assets/default/` directory. Do not create a second bundled asset root.
+- The grid adapter remains pure; grid rendering may consume logical visual mappings in the application layer.
+- Keep the implementation lean. Optional effects and custom physics extensions must not become mandatory dependencies.
