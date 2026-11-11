@@ -19,3 +19,9 @@ export type {
   Skin,
   SkinEntry,
 } from './phaser-glue.js';
+
+// Phaser Arcade runtime for the component registry (works in an unmodified user scene).
+export { createPlatformerRuntime } from './runtime.js';
+export type { PlatformerRuntime, RuntimeOptions, Handle, LevelObject, RuntimeEvent } from './runtime.js';
+export { mergeSurface, createPowerChannels } from './runtime-pure.js';
+export type { PBody, PSurface, PlatformerCtx, PlatformerWorld } from './context.js';
