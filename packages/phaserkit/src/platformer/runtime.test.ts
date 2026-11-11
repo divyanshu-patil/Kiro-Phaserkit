@@ -74,3 +74,28 @@ describe('createPlatformerRuntime (real Phaser, headless)', () => {
     rt.destroy(); player.destroy();
   });
 });
+
+describe('runtime additions (actors, held power, lists)', () => {
+  it('addActor registers a user sprite: explosions damage it as body_damaged, remove() keeps the sprite', async () => {
+    const s = await boot();
+    const rt = createPlatformerRuntime(s, { fieldUnit: 48 });
+    const sprite = s.physics.add.sprite(100, 100, '__WHITE'); sprite.body!.setAllowGravity(false);
+    const actor = rt.addActor(sprite, { comp: 'enemy', tags: ['enemy'] });
+    const hits: unknown[] = []; rt.on('body_damaged', (d) => hits.push(d));
+    rt.add('explosive-barrel', 110, 100, { ignited: true });
+    step(s, rt, 2);
+    expect(hits.length).toBeGreaterThan(0);
+    actor.remove();
+    expect(sprite.active).toBe(true);
+    expect(rt.solids()).toBeInstanceOf(Array); expect(rt.dynamics()).toBeInstanceOf(Array);
+  });
+  it('setPower keeps a channel powered across updates', async () => {
+    const s = await boot();
+    const rt = createPlatformerRuntime(s);
+    const door = rt.add('door', 50, 50, { channel: 'Z' });
+    rt.setPower('Z', true); step(s, rt, 3);
+    expect(door.body.enable).toBe(false);
+    rt.setPower('Z', false); step(s, rt, 2);
+    expect(door.body.enable).toBe(true);
+  });
+});

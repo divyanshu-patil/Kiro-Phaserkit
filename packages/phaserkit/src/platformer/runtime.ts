@@ -26,6 +26,8 @@ export interface RuntimeOptions {
   autoUpdate?: boolean;
   /** Invulnerability window between `player_damaged` events (ms, default 800). */
   hurtCooldownMs?: number;
+  /** Pixels per "cell" for behavior params expressed in cells (explosion radius, magnet range, crystal radius). Default 32. */
+  fieldUnit?: number;
 }
 
 export interface Handle {
@@ -51,10 +53,22 @@ export interface PlatformerRuntime {
   update(time: number, delta: number): void;
   on(type: string, cb: (data: RuntimeEvent) => void): () => void;
   power(channel: string): void;
+  /** Keep a channel powered (or not) until changed: for game-level triggers like "boss defeated" (power() lasts one update). */
+  setPower(channel: string, on: boolean): void;
   isPowered(channel: string): boolean;
   /** Surface the sprite touched this frame (drag/belt/swim) - for the game's own player controller. */
   surfaceOf(sprite: Phaser.GameObjects.GameObject): PSurface;
   handles(): readonly Handle[];
+  /**
+   * Register a sprite you own (enemy, projectile, NPC) as a body in the world: behaviors see it (explosions push and
+   * damage it as `body_damaged`, crystals `stunned`, plates/hazards ignore it unless tagged). The runtime never
+   * destroys or moves the sprite; `handle.remove()` only unregisters it. Default tags: ['actor'].
+   */
+  addActor(sprite: Sprite, opts?: { comp?: string; tags?: string[]; props?: Record<string, unknown> }): Handle;
+  /** Live list of solid static sprites (for your own colliders, e.g. enemies vs terrain). Do not mutate. */
+  solids(): Sprite[];
+  /** Live list of dynamic sprites (crates, barrels, the player) the runtime collides with terrain. Do not mutate. */
+  dynamics(): Sprite[];
   destroy(): void;
 }
 
@@ -70,6 +84,7 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
   const hurtCooldown = opts.hurtCooldownMs ?? 800;
   const bus = createEmitter<RuntimeEvent>();
   let channels = createPowerChannels();
+  const held = new Set<string>();
   let nextId = 1, now = 0, hurtUntil = 0, destroyed = false, dispatching = 0;
   let current: Entity | undefined;
   const entities: Entity[] = [];
@@ -85,9 +100,9 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
   class Entity implements PBody {
     readonly id: number; readonly comp: string; readonly tags: readonly string[];
     props: Record<string, unknown>; alive = true; behs: Beh[] = [];
-    handle!: Handle; baseDrag = BASE_DRAG; swimmingGravity = false; entry?: SkinEntry;
-    constructor(public def: ComponentDef | undefined, public sprite: Sprite, public isStatic: boolean, props: Record<string, unknown>, id: number) {
-      this.id = id; this.comp = def?.id ?? 'player'; this.tags = def?.tags ?? ['player']; this.props = props;
+    handle!: Handle; baseDrag = BASE_DRAG; swimmingGravity = false; entry?: SkinEntry; external = false; seen = 0;
+    constructor(public def: ComponentDef | undefined, public sprite: Sprite, public isStatic: boolean, props: Record<string, unknown>, id: number, meta?: { comp: string; tags: string[] }) {
+      this.id = id; this.comp = meta?.comp ?? def?.id ?? 'player'; this.tags = meta?.tags ?? def?.tags ?? ['player']; this.props = props;
     }
     get body() { return this.sprite.body as ArcadeBody; }
     get x() { return this.body.center.x; }
@@ -125,11 +140,34 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
   const rectBody = (e: Entity) => e.body;
   const live = () => entities.filter((e) => e.alive && e.body.enable);
 
+  // Per-update spatial hash: overlap queries touch only nearby cells instead of every body (levels have ~1000 tiles).
+  let hash: Map<number, Entity[]> | undefined, queryId = 0;
+  const cellKey = (cx: number, cy: number) => cx * 100003 + cy;
+  function buildHash() {
+    hash = new Map();
+    for (const e of [...live(), ...(player?.body.enable ? [player] : [])]) {
+      const b = e.body;
+      for (let cx = Math.floor((b.left - 1) / tile); cx <= Math.floor((b.right + 1) / tile); cx++)
+        for (let cy = Math.floor((b.top - 1) / tile); cy <= Math.floor((b.bottom + 1) / tile); cy++) {
+          const k = cellKey(cx, cy), l = hash.get(k); if (l) l.push(e); else hash.set(k, [e]);
+        }
+    }
+  }
+  function candidates(b: ArcadeBody): Entity[] {
+    if (!hash) return [...live(), ...(player?.body.enable ? [player] : [])];
+    const out: Entity[] = [], q = ++queryId;
+    for (let cx = Math.floor((b.left - 1) / tile); cx <= Math.floor((b.right + 1) / tile); cx++)
+      for (let cy = Math.floor((b.top - 1) / tile); cy <= Math.floor((b.bottom + 1) / tile); cy++)
+        for (const e of hash.get(cellKey(cx, cy)) ?? []) if (e.seen !== q) { e.seen = q; out.push(e); }
+    return out;
+  }
+
   const w: PlatformerWorld = {
     get now() { return now; },
     get player() { return player; },
     bodies: () => (player ? [...entities, player] : entities).filter((e) => e.alive),
-    overlapping: (b) => (b as Entity).alive ? [...live(), ...(player?.body.enable ? [player] : [])].filter((o) => o !== b && intersects(rectBody(b as Entity), o.body, 1)) : [],
+    unit: opts.fieldUnit ?? 32,
+    overlapping: (b) => (b as Entity).alive ? candidates(rectBody(b as Entity)).filter((o) => o.alive && o !== b && intersects(rectBody(b as Entity), o.body, 1)) : [],
     emit: (type, data = {}) => emit(type, data),
     damagePlayer(amount, knock, cause) {
       if (!player || now < hurtUntil) return;
@@ -152,7 +190,7 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
       }
     },
     power: (ch) => channels.power(ch),
-    isPowered: (ch) => channels.isPowered(ch),
+    isPowered: (ch) => channels.isPowered(ch) || held.has(ch),
     replace(b, id) {
       const e = b as Entity; const { x, y } = e;
       emit('replaced', { id: e.id, from: e.comp, to: id, x, y });
@@ -210,6 +248,7 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
     for (const arr of [dyn, terrain]) { const i = arr.indexOf(e.sprite); if (i >= 0) arr.splice(i, 1); }
     const i = entities.indexOf(e); if (i >= 0) entities.splice(i, 1);
     surfaces.delete(e);
+    if (e.external) return; // the user's sprite: unregister only
     scene.tweens.killTweensOf(e.sprite);
     e.sprite.destroy();
   }
@@ -267,11 +306,26 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
     if (o.colliders !== false) dyn.push(sprite);
   }
 
+  function addActor(sprite: Sprite, o: { comp?: string; tags?: string[]; props?: Record<string, unknown> } = {}): Handle {
+    if (destroyed) throw new Error('PlatformerRuntime destroyed');
+    const props = o.props ?? {};
+    const e = new Entity(undefined, sprite, false, props, nextId++, { comp: o.comp ?? 'actor', tags: o.tags ?? ['actor'] });
+    e.external = true;
+    const unsubs = new Set<() => void>();
+    e.handle = {
+      id: e.id, comp: e.comp, sprite, get body() { return e.body; }, props,
+      remove: () => { unsubs.forEach((u) => u()); kill(e); },
+      on: (ev, cb) => { const u = bus.on(ev, (d) => { if (d.id === e.id) cb(d); }); unsubs.add(u); return u; },
+    };
+    entities.push(e);
+    return e.handle;
+  }
+
   const pos = (o: LevelObject) => ({ id: (o.c ?? o.comp)!, x: o.x * tile + tile / 2, y: o.y * tile + tile / 2 });
 
   function applySurfaces(dt: number) {
     for (const e of [...entities, ...(player ? [player] : [])]) {
-      if (e.isStatic || e === player) continue; // the game's own player controller reads surfaceOf()
+      if (e.isStatic || e === player || e.external) continue; // the game's own controllers read surfaceOf()
       const b = e.body as Phaser.Physics.Arcade.Body, s = surfaces.get(e);
       b.setDragX(e.baseDrag * (s?.drag ?? 1));
       if (s?.belt) b.velocity.x += s.belt * dt;
@@ -288,6 +342,7 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
     now = time; const dt = delta / 1000;
     channels = createPowerChannels(); surfaces.clear();
     const snapshot = [...entities];
+    buildHash();
     // overlap pass: O(zones x bodies) per frame. ponytail: swap for a spatial hash if levels exceed a few hundred active zones.
     for (const a of snapshot) {
       if (!a.alive || !a.body.enable || !a.behs.some((b) => b.h.onOverlap)) continue;
@@ -303,6 +358,7 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
       for (const b of e.behs) if (LATE.has(b.kind) === late) b.h.update?.(b.ctx, delta);
     }
     current = undefined;
+    hash = undefined;
     applySurfaces(dt);
   }
 
@@ -331,9 +387,13 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
     setPlayer, update,
     on: (t, cb) => bus.on(t, cb),
     power: (ch) => channels.power(ch),
-    isPowered: (ch) => channels.isPowered(ch),
+    setPower: (ch, on) => { if (on) held.add(ch); else held.delete(ch); },
+    isPowered: (ch) => channels.isPowered(ch) || held.has(ch),
     surfaceOf: (go) => { const e = entities.find((x) => x.sprite === go) ?? (player?.sprite === go ? player : undefined); return (e && surfaces.get(e)) || {}; },
     handles: () => entities.map((e) => e.handle),
+    addActor,
+    solids: () => terrain,
+    dynamics: () => dyn,
     destroy,
   };
 }

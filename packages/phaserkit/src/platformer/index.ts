@@ -25,3 +25,7 @@ export { createPlatformerRuntime } from './runtime.js';
 export type { PlatformerRuntime, RuntimeOptions, Handle, LevelObject, RuntimeEvent } from './runtime.js';
 export { mergeSurface, createPowerChannels } from './runtime-pure.js';
 export type { PBody, PSurface, PlatformerCtx, PlatformerWorld } from './context.js';
+
+// Opt-in presentation helpers (particles, night backdrop, glow, audio binding) for plain Phaser scenes.
+export { createFx, createGlow, createNightBackdrop, bindRuntimeAudio, ensureCanvasTexture } from './presentation.js';
+export type { Fx, FxKind, FxBurstOptions, GlowOptions, Backdrop, BackdropOptions } from './presentation.js';

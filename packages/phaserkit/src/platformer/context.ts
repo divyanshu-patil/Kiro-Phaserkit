@@ -19,6 +19,8 @@ export interface PBody {
 
 export interface PlatformerWorld {
   readonly now: number;
+  /** Pixels per cell for behavior params expressed in cells (radius, range). Defaults to 32 when absent. */
+  readonly unit?: number;
   readonly player: PBody | undefined;
   bodies(): readonly PBody[];
   overlapping(b: PBody): readonly PBody[];

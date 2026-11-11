@@ -46,7 +46,7 @@ export const platformerBehaviors: BehaviorDef[] = [
     onOverlap(ctx, other) { body(other).setSurface({ swim: { drag: ctx.params.drag as number, buoyancy: ctx.params.buoyancy as number } }); } }) },
   { kind: 'magnet', platformer: P({
     update(ctx) {
-      const range = (ctx.params.range as number) * 32, sign = ctx.params.polarity === 'repel' ? -1 : 1;
+      const range = (ctx.params.range as number) * (ctx.world.unit ?? 32), sign = ctx.params.polarity === 'repel' ? -1 : 1;
       for (const b of ctx.world.bodies()) {
         if (!b.tags.includes('metal') || !b.alive) continue;
         const d = dist(ctx.self, b); if (d > range || d < 4) continue;
@@ -80,7 +80,7 @@ export const platformerBehaviors: BehaviorDef[] = [
     update(ctx) {
       const s = ctx.self;
       if (!s.props.ignited) return;
-      const r = (ctx.params.radius as number) * 32;
+      const r = (ctx.params.radius as number) * (ctx.world.unit ?? 32);
       ctx.world.emit('exploded', { id: s.id, x: s.x, y: s.y, radius: r });
       ctx.world.breakAt(s.x, s.y, r);
       for (const b of ctx.world.bodies()) {

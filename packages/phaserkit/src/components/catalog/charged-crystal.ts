@@ -45,7 +45,7 @@ const chargeField: BehaviorDef = {
   platformer: {
     update(raw) {
       const ctx = raw as PlatformerCtx;
-      const r = ((ctx.self.props.radius as number | undefined) ?? (ctx.params.radius as number)) * 32;
+      const r = ((ctx.self.props.radius as number | undefined) ?? (ctx.params.radius as number)) * (ctx.world.unit ?? 32);
       const pol = (ctx.self.props.polarity as string | undefined) ?? (ctx.params.polarity as string);
       for (const b of ctx.world.bodies() as readonly PBody[]) {
         if (b === ctx.self || !b.alive) continue;
