@@ -1,90 +1,67 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { createRegistry, parseLevel, builtinRules } from 'phaserkit';
-import type { Dir } from 'phaserkit/grid';
-import { RAW_LEVELS } from '../src/levels.js';
-import { createCryptSession } from '../src/game/session.js';
+import { createDefaultComponentRegistry, type GridLevel, type SceneDir } from 'phaserkit';
+import { createSession } from '../src/game/session.js';
 
-describe('CryptSession (Properties 2 and 4)', () => {
-  const registry = createRegistry();
-  const level1 = parseLevel(RAW_LEVELS[0], registry);
+// Two sparks on the way to the exit, a pushable crate in the middle row.
+const level: GridLevel = {
+  version: 2, mode: 'grid', name: 'Test Room',
+  tiles: ['#######', '#.....#', '#.....#', '#.....#', '#######'],
+  objects: ['.......', '.@.s.E.', '..c....', '.....s.', '.......'],
+  objectLegend: { s: 'spark', c: 'crate' },
+  meta: { purpose: 't', objective: 't', introduces: [], combines: [], difficulty: 'intro', par: 4, learns: 't' },
+};
+const registry = createDefaultComponentRegistry();
+const fresh = () => { const s = createSession(registry); s.load(level); return s; };
+const run = (s: ReturnType<typeof fresh>, keys: string) => { for (const k of keys) s.move(k as SceneDir); };
 
-  it('Property 2: Undo is exact for any valid move sequence', () => {
-    fc.assert(
-      fc.property(
-        fc.array(fc.constantFrom<Dir>('U', 'D', 'L', 'R'), { minLength: 1, maxLength: 8 }),
-        (moveDirs) => {
-          const session = createCryptSession();
-          session.load(level1, registry, builtinRules, 0);
-
-          const initialActor = { ...session.world!.actor };
-          const initialGrid = session.world!.grid.map((r) => [...r]);
-
-          let appliedMoves = 0;
-          for (const d of moveDirs) {
-            if (session.world?.status !== 'playing') break;
-            session.move(d);
-            appliedMoves += 1;
-          }
-
-          // Undo all applied moves
-          for (let i = 0; i < appliedMoves; i++) {
-            session.undo();
-          }
-
-          expect(session.moves).toBe(0);
-          expect(session.history.length).toBe(0);
-          expect(session.world!.actor).toEqual(initialActor);
-          expect(session.world!.grid).toEqual(initialGrid);
-        }
-      ),
-      { numRuns: 25 }
-    );
+describe('session', () => {
+  it('Property: undoing every move restores the exact starting scene', () => {
+    fc.assert(fc.property(fc.array(fc.constantFrom<SceneDir>('U', 'D', 'L', 'R'), { maxLength: 30 }), (dirs) => {
+      const s = fresh(); const start = JSON.stringify(s.scene);
+      for (const d of dirs) s.move(d);
+      while (s.canUndo) s.undo();
+      expect(JSON.stringify(s.scene)).toBe(start);
+      expect(s.moves).toBe(0);
+    }), { numRuns: 100 });
   });
-
-  it('Property 4: Snapshots match session world at every turn', () => {
-    const session = createCryptSession();
-    session.load(level1, registry, builtinRules, 0);
-
-    let snap = session.snapshot();
-    expect(snap.status).toBe(session.world!.status);
-    expect(snap.moves).toBe(0);
-    expect(snap.levelIndex).toBe(0);
-    expect(snap.canUndo).toBe(false);
-
-    // Apply moves from solution
-    for (const char of level1.solution || 'RRR') {
-      session.move(char as Dir);
-      snap = session.snapshot();
-      expect(snap.status).toBe(session.world!.status);
-      expect(snap.moves).toBe(session.moves);
-      expect(snap.canUndo).toBe(session.history.length > 0);
-    }
+  it('undo steps back exactly one counted move', () => {
+    const s = fresh(); run(s, 'RR');
+    const t = fresh(); run(t, 'R'); const afterOne = JSON.stringify(t.scene);
+    s.undo();
+    expect(JSON.stringify(s.scene)).toBe(afterOne);
+    expect(s.moves).toBe(1);
   });
-
-  it('restart() resets world, moves, and history cleanly', () => {
-    const session = createCryptSession();
-    session.load(level1, registry, builtinRules, 0);
-
-    session.move('R');
-    session.move('R');
-    expect(session.moves).toBe(2);
-    expect(session.history.length).toBe(2);
-
-    session.restart();
-    expect(session.moves).toBe(0);
-    expect(session.history.length).toBe(0);
-    expect(session.world?.actor).toEqual({ x: level1.spawn.x, y: level1.spawn.y });
-    expect(session.snapshot().status).toBe('playing');
+  it('blocked steps cost neither a move nor an undo slot', () => {
+    const s = fresh(); run(s, 'R');
+    const blocked = fresh().move('L'); // wall
+    expect(blocked?.counted).toBe(false);
+    const t = fresh(); t.move('L'); expect(t.moves).toBe(0); expect(t.canUndo).toBe(false);
+    expect(s.moves).toBe(1);
   });
-
-  it('undo with empty history safely returns null and does not throw', () => {
-    const session = createCryptSession();
-    session.load(level1, registry, builtinRules, 0);
-
-    const result = session.undo();
-    expect(result).toBeNull();
-    expect(session.moves).toBe(0);
-    expect(session.snapshot().canUndo).toBe(false);
+  it('is deterministic: same input gives the same scene and events', () => {
+    const a = fresh(), b = fresh(); const ea: unknown[] = [], eb: unknown[] = [];
+    for (const k of 'RRDRRU') { ea.push(a.move(k as SceneDir)?.events); eb.push(b.move(k as SceneDir)?.events); }
+    expect(JSON.stringify(a.scene)).toBe(JSON.stringify(b.scene));
+    expect(ea).toEqual(eb);
+  });
+  it('awards 1 star for finishing, 2 for all sparks, 3 when also within par', () => {
+    const quick = fresh(); run(quick, 'RRRR'); // sparks: only the one on the row; exit reached
+    expect(quick.scene.status).toBe('won');
+    expect(quick.starFlags).toEqual([true, false, true]); // missed a spark, 4 moves <= par 4
+    const full = fresh(); run(full, 'RRDDRRUU');
+    expect(full.scene.status).toBe('won');
+    expect(full.starFlags[1]).toBe(true);
+    expect(full.starFlags[2]).toBe(false); // over par
+    expect(full.stars).toBe(2);
+    const early = fresh(); expect(early.stars).toBe(0);
+  });
+  it('restart resets moves, history and sparks', () => {
+    const s = fresh(); run(s, 'RR'); s.restart();
+    expect(s.moves).toBe(0); expect(s.canUndo).toBe(false); expect(s.scene.sparks).toBe(0); expect(s.scene.turn).toBe(0);
+  });
+  it('ignores moves once the level is won', () => {
+    const s = fresh(); run(s, 'RRRR');
+    expect(s.move('L')).toBeNull();
   });
 });

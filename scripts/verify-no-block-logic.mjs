@@ -15,7 +15,7 @@ function walk(dir) {
   let entries = [];
   try { entries = readdirSync(dir); } catch { return; }
   for (const name of entries) {
-    if (name === 'node_modules' || name === 'dist') continue;
+    if (name === 'node_modules' || name === 'dist' || (name === 'levels' && dir.includes('apps'))) continue; // level data may name components
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { walk(p); continue; }
     if (!/\.(ts|tsx|js|jsx)$/.test(name) || basename(name).startsWith('skin.')) continue;

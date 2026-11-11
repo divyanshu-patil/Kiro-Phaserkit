@@ -1,40 +1,43 @@
 import { createGameBridge, type GameBridge } from 'phaserkit/bridge';
-import type { Change } from 'phaserkit';
-import type { Dir } from 'phaserkit/grid';
+import type { AudioPrefs } from 'phaserkit/audio';
+import type { SceneDir } from 'phaserkit';
 
-export interface CryptSnapshot {
-  readonly levelIndex: number;
-  readonly levelName: string;
-  readonly moves: number;
-  readonly status: 'loading' | 'playing' | 'dead' | 'won' | 'error';
-  readonly hint?: string;
-  readonly canUndo: boolean;
-  readonly deathCause?: string;
+/** Everything React needs, published only at turn / status / level boundaries (never per frame). */
+export interface EscapeSnapshot {
+  mode: 'menu' | 'play';
+  status: 'loading' | 'playing' | 'dead' | 'won';
+  paused: boolean;
+  levelIndex: number;
+  levelName: string;
+  worldIndex: number;
+  worldName: string;
+  moves: number;
+  par?: number;
+  sparks: number;
+  sparksTotal: number;
+  stars: number;
+  starFlags: [boolean, boolean, boolean];
+  canUndo: boolean;
+  cause?: string;
+  hint?: string;
+  audio: AudioPrefs;
 }
 
-export type CryptEvent =
-  | { readonly type: 'died'; readonly cause: string }
-  | { readonly type: 'won'; readonly moves: number }
-  | { readonly type: 'changed'; readonly changes: Change[] }
-  | { readonly type: 'error'; readonly message: string };
+export type EscapeEvent =
+  | { type: 'won'; levelIndex: number; moves: number; par?: number; sparks: number; sparksTotal: number; stars: number }
+  | { type: 'died'; cause: string }
+  | { type: 'error'; message: string };
 
-export type CryptCommand =
-  | { readonly type: 'move'; readonly dir: Dir }
-  | { readonly type: 'undo' }
-  | { readonly type: 'restart' }
-  | { readonly type: 'load-level'; readonly index: number }
-  | { readonly type: 'next-level' };
+export type EscapeCommand =
+  | { type: 'move'; dir: SceneDir }
+  | { type: 'undo' }
+  | { type: 'restart' }
+  | { type: 'load-level'; index: number }
+  | { type: 'menu' }
+  | { type: 'pause' }
+  | { type: 'resume' }
+  | { type: 'set-audio'; prefs: Partial<AudioPrefs> }
+  | { type: 'sfx'; name: string };
 
-export type CryptBridge = GameBridge<CryptSnapshot, CryptEvent, CryptCommand>;
-
-export function createCryptBridge(): CryptBridge {
-  return createGameBridge<CryptSnapshot, CryptEvent, CryptCommand>({
-    initialSnapshot: {
-      levelIndex: 0,
-      levelName: 'Crypt Entrance',
-      moves: 0,
-      status: 'loading',
-      canUndo: false,
-    },
-  });
-}
+export type EscapeBridge = GameBridge<EscapeSnapshot, EscapeEvent, EscapeCommand>;
+export const createEscapeBridge = (): EscapeBridge => createGameBridge<EscapeSnapshot, EscapeEvent, EscapeCommand>();

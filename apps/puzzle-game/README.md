@@ -1,104 +1,56 @@
-# Crypt Slide (Application 1)
+# Elemental Escape (Application 1)
 
-**Crypt Slide** is a turn-based grid puzzle web application built with **React 19** and **Phaser 4**, powered by the **PhaserKit** toolkit.
+A turn-based grid puzzle adventure. Ember, a young alchemist, escapes a collapsing elemental vault one room at a time:
+read the room, plan with free undo, step, and watch the chain reaction resolve. Four worlds, warm torchlit dungeon art, brass-framed UI.
 
----
-
-## Architecture & Split of Responsibilities
-
-```text
-React Shell (UI)         App.tsx, Menu.tsx, Hud.tsx, Overlays.tsx, TouchControls.tsx
-        ▲                                                │
-        │ [CryptSnapshot, CryptEvent]                   │ [CryptCommand]
-        ▼                                                ▼
-GameBridge<S,E,C>        phaserkit/bridge (synchronous, typed, decoupled)
-        ▲                                                │
-        │ [publish / emit]                              │ [onCommand]
-        ▼                                                ▼
-Phaser Runtime           CryptScene.ts (renders tiles with skin.ts, delegates turns)
-        │
-        ▼
-Grid Adapter             phaserkit/grid (pure move, push, undo, createWorld)
-        │
-        ▼
-PhaserKit Core           Block registry, level parser, interaction rules engine
-```
-
-- **React owns**: application UI, menus, level select, HUD (level name, moves, hints), modal overlays (win, death, error), keyboard listeners, and component lifecycle via `<PhaserGame>`.
-- **Phaser owns**: canvas rendering, grid drawing with procedural styles from `skin.ts`, tile change animations, and authoritative world state.
-- **PhaserKit Core & Grid Adapter**: owns turn resolution, collision passability, undo history, and interaction rule transformations.
-- **Bridge**: exchanges typed snapshots, events, and commands between React and Phaser with zero direct framework coupling.
-
----
-
-## Cross-Game Block Reuse Proof
-
-Crypt Slide uses the shared PhaserKit block registry without maintaining puzzle-specific block definitions:
-
-| Block ID | Effect | Grid Interpretation (Crypt Slide) | Platformer Counterpart (Graveyard Dash) |
-|---|---|---|---|
-| `ice` | `slide` | Keeps ghost sliding in the entry direction until hitting a non-slide cell or obstacle. | Reduces horizontal friction, giving slippery movement. |
-| `spring` | `launch` | Displaces the ghost upward by up to 4 tiles immediately upon stepping onto the tile. | Applies vertical velocity impulse launching player upward into the air. |
-| `spikes` | `hazard` | Instant defeat upon entering the cell; recorded in death snapshot. | Fatal collision triggering player death and respawn. |
-| `conveyor-right` / `conveyor-left` | `conveyor` | Pushes the ghost laterally by 1 cell in the indicated direction per turn. | Applies continuous lateral surface velocity carrying the player. |
-| `fire` | `hazard` (`element: fire`) | Defeats the ghost if entered; acts as trigger to melt adjacent ice into water. | Deadly flame hazard; triggers melting of ice blocks. |
-| `water` | `swim` (`element: water`) | Safe traversable fluid; acts as trigger to extinguish adjacent fire. | Viscous fluid providing buoyancy; extinguishes flames. |
-
----
-
-## Shipped Levels & Solutions
-
-All five levels are validated at startup with `parseLevel`:
-
-1. **Level 1 — Frozen Tomb** (`01-ice.json`)
-   - *Mechanic*: Introduces slick ice sliding.
-   - *Solution*: `RRR` (3 turns)
-2. **Level 2 — Spectral Vault** (`02-spring.json`)
-   - *Mechanic*: Introduces spectral spring vertical launch.
-   - *Solution*: `DDDRRRDDD` (9 turns)
-3. **Level 3 — Phantom Current** (`03-conveyor-spikes.json`)
-   - *Mechanic*: Introduces fatal spikes and phantom conveyor bypassing.
-   - *Solution*: `UURUR` (5 turns)
-4. **Level 4 — Purifying Spring** (`04-fire-water.json`)
-   - *Mechanic*: Introduces hellfire hazard and holy water safe traversal.
-   - *Solution*: `UURRRR` (6 turns)
-5. **Level 5 — Alchemical Crypt** (`05-melt.json`)
-   - *Mechanic*: Fire melts adjacent ice into water, which then extinguishes adjacent fire to open the exit path.
-   - *Solution*: `RRUURR` (6 turns)
-
----
+This app is written exactly the way a third-party game would use PhaserKit ("drei for Phaser"): an ordinary `Phaser.Scene`,
+`createGridView` from `phaserkit/grid-view` for rendering and animation, `createScene`/`resolveTurn` for the rules,
+`createAudioController` + `createWebAudioPlayer` for sound. No block logic lives in the app.
 
 ## Controls
 
-- **Keyboard**:
-  - `Arrow Keys` or `WASD`: Move Ghost (Up, Down, Left, Right)
-  - `Z`: Undo previous move
-  - `R`: Restart current level
-- **On-Screen Touch**:
-  - D-Pad buttons: directional moves
-  - `Undo (Z)`: restores previous world state
-  - `Reset (R)`: resets level state and move count
-  - `Levels (📜)`: level select modal dialog
+| Input | Action |
+|---|---|
+| Arrow keys / WASD | Step (one key = one turn; one key is buffered while a turn animates) |
+| Z | Undo (unlimited) |
+| R | Restart the room |
+| Esc | Pause / resume |
+| D-pad buttons | Same as keys, shown on screens under 768 px wide |
 
----
+## Mechanics
 
-## Assets & Visuals Attribution
+Push crates and barrels (one at a time), hold doors open with plates, cross water by sinking a crate in it, slide on ice,
+ride conveyors and springs, hop portals, and mind the fire, spikes and blasts. Interactions (fire spreading on brush, ice melting,
+barrels chaining, lasers bouncing off mirrors into receivers, magnets) all come from the shared component catalog.
 
-- **Procedural Graphics**: All tile rendering, highlights, grid outlines, and change particles are procedurally drawn at runtime using Phaser 4 `Graphics` primitives and mathematical geometric calculations.
-- **Glyphs & Emoji**: All iconography (ghost, exit door, blocks) uses standard system Unicode glyphs/emojis (CC0 / Public Domain), requiring zero external binary asset downloads or network requests.
+Stars per room: 1 for finishing, 2 for collecting all 3 Sparks, 3 for finishing within par. Progress, stars and best moves are kept in `localStorage`.
 
----
+## Layout
 
-## Static Build & Deployment
-
-Crypt Slide builds into an entirely static client-side bundle with no backend dependencies:
-
-```bash
-# Build standalone production static bundle
-pnpm --filter puzzle-game build
-
-# Preview production build locally
-pnpm --filter puzzle-game preview
+```text
+src/
+  levels.ts            campaign data (worlds, rooms, par, solutions)
+  skin.ts              the only file that names components: skin overrides + death wording
+  progress.ts          localStorage persistence (guarded)
+  game/session.ts      pure GridScene + unlimited undo + stars (unit tested, no Phaser)
+  game/EscapeScene.ts  plain Phaser scene: input, camera fit, theme, audio, bridge
+  game/bridge.ts       typed snapshot / event / command contract
+  ui/                  React shell: title, level select, HUD, pause, settings, victory, failure, ending
 ```
 
-The output in `dist/` is ready for zero-config hosting on GitHub Pages, Vercel, Netlify, or any static web server (e.g. `https://phaserkit-crypt-slide.web.app` or local preview).
+React never owns gameplay state and never inspects component ids. The scene publishes a snapshot only at turn, status and level
+boundaries (never per frame); React sends commands (`move`, `undo`, `restart`, `load-level`, `pause`, `resume`, `set-audio`, `menu`).
+
+## Run
+
+```bash
+npm run dev -w apps/puzzle-game      # http://localhost:5173
+npm run build -w apps/puzzle-game
+npx vitest run apps/puzzle-game
+```
+
+## Credits
+
+- Art: Tiny Dungeon by Kenney (CC0). Fire, water, ice, lasers, particles and UI frames are generated by `scripts/generate-assets.ts` (CC0, original).
+- Sound: Kenney New Platformer SFX (CC0). All other effects and all music are synthesised in code (`phaserkit/audio`, CC0, original).
+- Font: Pixelify Sans via Google Fonts when online, with a system font fallback.

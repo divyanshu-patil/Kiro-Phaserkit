@@ -1,201 +1,81 @@
 import * as React from 'react';
-import { createRegistry, builtinRules } from 'phaserkit';
-import {
-  PhaserGame,
-  useGameSnapshot,
-  useGameCommand,
-  useGameEvent,
-  type PhaserGameHandle,
-  type ReactIntegrationError,
-} from '@phaserkit/react';
-import {
-  createCryptBridge,
-  type CryptBridge,
-  type CryptCommand,
-  type CryptEvent,
-  type CryptSnapshot,
-} from './game/bridge.js';
-import { createCryptGameConfig } from './game/config.js';
-import { validateAllLevels } from './levels.js';
-import { Hud } from './ui/Hud.js';
-import { Overlays } from './ui/Overlays.js';
-import { TouchControls } from './ui/TouchControls.js';
-import { Menu } from './ui/Menu.js';
-import { useKeyboardCommands } from './ui/useKeyboardCommands.js';
+import { PhaserGame, useGameCommand, useGameEvent, useGameSnapshot } from '@phaserkit/react';
+import { createEscapeBridge, type EscapeBridge } from './game/bridge.js';
+import { createEscapeGameConfig } from './game/config.js';
+import { campaign } from './levels.js';
+import { isUnlocked, loadProgress, recordWin, saveProgress, type Progress } from './progress.js';
+import { Credits, Ending, LevelSelect, Settings, Title } from './ui/Screens.js';
+import { Failure, Hud, PauseMenu, TouchControls, Victory } from './ui/Play.js';
+import { ScreenTransition, useScreenTransition } from '@phaserkit/react/ui';
+import { Send, UiSounds } from './ui/kit.js';
+
+type Screen = 'title' | 'select' | 'credits' | 'play' | 'ending';
+const LAST = campaign.levels.length - 1;
 
 export interface AppProps {
   configOverrides?: Partial<Phaser.Types.Core.GameConfig>;
+  /** Iris transition length in ms (0 disables it; tests use 0). */
+  transitionMs?: number;
 }
 
-export function App({ configOverrides }: AppProps = {}) {
-  const [registry] = React.useState(() => createRegistry());
-  const [bridge] = React.useState<CryptBridge>(() => createCryptBridge());
-  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-  const [bootError, setBootError] = React.useState<ReactIntegrationError | null>(null);
-
-  const gameRef = React.useRef<PhaserGameHandle<CryptSnapshot, CryptEvent, CryptCommand>>(null);
-
-  // Validate levels once at mount
-  const validation = React.useMemo(() => validateAllLevels(registry), [registry]);
-
-  const snapshot = useGameSnapshot(bridge);
+export function App({ configOverrides, transitionMs = 280 }: AppProps = {}) {
+  const [bridge] = React.useState<EscapeBridge>(() => createEscapeBridge());
+  const config = React.useMemo(() => createEscapeGameConfig(configOverrides), [configOverrides]);
+  const snap = useGameSnapshot(bridge);
   const send = useGameCommand(bridge);
+  const [screen, setScreen] = React.useState<Screen>('title');
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [progress, setProgress] = React.useState<Progress>(() => loadProgress());
+  const { state: iris, go } = useScreenTransition(transitionMs);
 
-  // Listen to meaningful events for debugging / accessibility
-  useGameEvent(bridge, (event) => {
-    if (event.type === 'died') {
-      console.log(`[CryptSlide] Ghost perished: ${event.cause}`);
-    } else if (event.type === 'won') {
-      console.log(`[CryptSlide] Level won in ${event.moves} moves!`);
-    }
-  });
+  React.useEffect(() => { saveProgress(progress); }, [progress]);
+  useGameEvent(bridge, 'won', React.useCallback((e: { levelIndex: number; moves: number; sparks: number; sparksTotal: number; stars: number }) => {
+    setProgress((p) => recordWin(p, e.levelIndex, { stars: e.stars, moves: e.moves, sparks: e.sparks, of: e.sparksTotal }));
+  }, []));
 
-  // Attach keyboard controls (Arrow keys / WASD, Z for undo, R for restart)
-  useKeyboardCommands({
-    sendCommand: send,
-    enabled: !isMenuOpen && !bootError && snapshot?.status === 'playing',
-  });
+  const toMenu = (next: Screen) => go(() => { setScreen(next); setSettingsOpen(false); send({ type: 'menu' }); });
+  const start = (index: number) => go(() => { setScreen('play'); setSettingsOpen(false); send({ type: 'load-level', index }); });
+  const firstOpen = () => { for (let i = 0; i <= LAST; i++) if (isUnlocked(progress, i) && !progress.best[i]) return i; return progress.last; };
 
-  // Static game configuration factory memoized for PhaserGame lifecycle
-  const gameConfig = React.useMemo(() => {
-    if (validation.error || validation.levels.length === 0) {
-      return null;
-    }
-    return createCryptGameConfig(
-      {
-        bridge,
-        levels: validation.levels,
-        registry,
-        rules: builtinRules,
-        initialLevelIndex: 0,
-      },
-      configOverrides
-    );
-  }, [bridge, validation.levels, validation.error, registry, configOverrides]);
+  // Escape closes settings, or resumes from pause. (The scene itself opens the pause menu in play.)
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (settingsOpen) setSettingsOpen(false);
+      else if (snap?.paused) send({ type: 'resume' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [settingsOpen, snap?.paused, send]);
 
-  // Level validation failure screen (Req 2.4)
-  if (validation.error || validation.levels.length === 0) {
-    return (
-      <div
-        data-testid="level-validation-error"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
-          background: '#0f172a',
-          color: '#f87171',
-          padding: '2rem',
-          textAlign: 'center',
-        }}
-      >
-        <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Level Validation Error</h1>
-        <p style={{ color: '#cbd5e1', maxWidth: '500px', marginBottom: '1.5rem' }}>
-          Crypt Slide could not validate the puzzle levels:
-        </p>
-        <pre
-          style={{
-            background: '#1e293b',
-            color: '#fca5a5',
-            padding: '1rem',
-            borderRadius: '0.5rem',
-            maxWidth: '600px',
-            overflowX: 'auto',
-          }}
-        >
-          {validation.error || 'No levels found'}
-        </pre>
-      </div>
-    );
-  }
+  const playing = screen === 'play' && snap?.mode === 'play';
+  const overlay = playing && !settingsOpen && snap
+    ? snap.paused ? 'pause' : snap.status === 'won' ? 'victory' : snap.status === 'dead' ? 'failure' : null
+    : null;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100vh',
-        width: '100vw',
-        background: '#0f111a',
-        overflow: 'hidden',
-      }}
-    >
-      <Hud snapshot={snapshot} onOpenMenu={() => setIsMenuOpen(true)} />
-
-      <main
-        style={{
-          flex: 1,
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'hidden',
-        }}
-      >
-        {gameConfig && (
-          <PhaserGame
-            ref={gameRef}
-            config={gameConfig}
-            bridge={bridge}
-            className="crypt-game-container"
-            style={{ width: '100%', height: '100%' }}
-            onError={(err) => setBootError(err)}
-            fallback={(err) => (
-              <div
-                data-testid="game-boot-error"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  height: '100%',
-                  color: '#f87171',
-                  padding: '1rem',
-                }}
-              >
-                <h3>Failed to load Phaser game</h3>
-                <p>{err?.message}</p>
-                <button
-                  onClick={() => window.location.reload()}
-                  style={{
-                    background: '#334155',
-                    color: '#f8fafc',
-                    border: 'none',
-                    borderRadius: '0.375rem',
-                    padding: '0.5rem 1rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Reload App
-                </button>
-              </div>
-            )}
-          />
-        )}
-
-        <Overlays
-          snapshot={snapshot}
-          onRestart={() => send({ type: 'restart' })}
-          onNextLevel={() => send({ type: 'next-level' })}
-        />
-
-        <Menu
-          levels={validation.levels}
-          currentLevelIndex={snapshot?.levelIndex ?? 0}
-          isOpen={isMenuOpen}
-          onSelectLevel={(idx) => send({ type: 'load-level', index: idx })}
-          onClose={() => setIsMenuOpen(false)}
-        />
-      </main>
-
-      <TouchControls
-        onMove={(dir) => send({ type: 'move', dir })}
-        onUndo={() => send({ type: 'undo' })}
-        onRestart={() => send({ type: 'restart' })}
-        canUndo={Boolean(snapshot?.canUndo)}
-        disabled={snapshot?.status !== 'playing'}
-      />
-    </div>
+    <Send.Provider value={send}><UiSounds>
+      <div className="app" data-screen={screen} data-world={snap?.worldIndex ?? 0}>
+        {playing && snap && <Hud s={snap} />}
+        <main className="stage">
+          <PhaserGame config={config} bridge={bridge} className="game-host" style={{ width: '100%', height: '100%' }} fallback={(err) => <div className="boot-error" data-testid="game-boot-error">Could not start the game: {err?.message}</div>} />
+          <div className="vignette" aria-hidden="true" />
+          {screen === 'title' && <Title progress={progress} onContinue={() => start(firstOpen())} onPlay={() => start(0)} onSelect={() => toMenu('select')} onSettings={() => setSettingsOpen(true)} onCredits={() => toMenu('credits')} />}
+          {screen === 'select' && <LevelSelect progress={progress} onPick={start} onBack={() => toMenu('title')} />}
+          {screen === 'credits' && <Credits onBack={() => toMenu('title')} />}
+          {screen === 'ending' && <Ending progress={progress} onMenu={() => toMenu('title')} />}
+          {overlay === 'pause' && <PauseMenu onResume={() => send({ type: 'resume' })} onSettings={() => setSettingsOpen(true)} onRestart={() => { send({ type: 'resume' }); send({ type: 'restart' }); }} onQuit={() => toMenu('title')} />}
+          {overlay === 'victory' && snap && (
+            <Victory s={snap} hasNext={snap.levelIndex < LAST}
+              onNext={() => (snap.levelIndex < LAST ? start(snap.levelIndex + 1) : go(() => { setScreen('ending'); send({ type: 'menu' }); setProgress((p) => ({ ...p, endingSeen: true })); }))}
+              onReplay={() => send({ type: 'restart' })} onMenu={() => toMenu('select')} />
+          )}
+          {overlay === 'failure' && snap && <Failure cause={snap.cause} canUndo={snap.canUndo} onUndo={() => send({ type: 'undo' })} onRestart={() => send({ type: 'restart' })} />}
+          {settingsOpen && <Settings audio={snap?.audio} onClose={() => setSettingsOpen(false)} />}
+        </main>
+        {playing && <TouchControls disabled={snap?.status !== 'playing' || snap?.paused === true} />}
+        <ScreenTransition state={iris} />
+      </div>
+    </UiSounds></Send.Provider>
   );
 }

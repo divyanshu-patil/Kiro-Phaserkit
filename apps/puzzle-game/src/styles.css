@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');
+
+/* Elemental Escape theme: warm brass and torchlight on the shared @phaserkit/react/ui kit. */
+:root {
+  --pk-bg: #140a07; --pk-panel: #2b1a13; --pk-panel-2: #1b100b; --pk-accent: #c9983f; --pk-accent-hi: #f1d27a; --pk-accent-lo: #7a5418;
+  --pk-on-accent: #3a2208; --pk-text: #f3e2c0; --pk-dim: #bfa57c; --pk-glow: #ff9a40; --pk-danger: #ff5a30; --pk-radius: 6px;
+  --pk-font: 'Pixelify Sans', 'Trebuchet MS', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+}
+.app[data-world='1'] { --pk-world: #7cc4ff; } .app[data-world='2'] { --pk-world: #ff5a30; } .app[data-world='3'] { --pk-world: #c090ff; }
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--pk-bg); color: var(--pk-text); font-family: var(--pk-font-body); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; }
+.app { position: relative; height: 100%; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 30%, #2a150d, var(--pk-bg) 70%); }
+.stage { position: relative; flex: 1; min-height: 0; }
+.game-host, .game-host canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.boot-error { padding: 2rem; color: #ff8a70; }
+
+.vignette { position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(8, 3, 2, .78) 100%), radial-gradient(circle at 50% 120%, rgba(255, 140, 50, .18), transparent 55%);
+  animation: torch 3.2s ease-in-out infinite; }
+@keyframes torch { 0%, 100% { opacity: .9 } 22% { opacity: 1 } 47% { opacity: .82 } 71% { opacity: .97 } }
+
+.logo-top { font-size: clamp(2.2rem, 8vw, 4.4rem); color: var(--pk-accent-hi); letter-spacing: .08em; text-shadow: 0 4px 0 #5a3a14, 0 0 28px #ff9a4088; }
+.logo-bottom { font-size: clamp(2.6rem, 10vw, 5.6rem); background: linear-gradient(#fff0b0, var(--pk-glow) 55%, var(--pk-danger)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .06em; filter: drop-shadow(0 4px 0 #3a0e05); animation: flicker 2.6s infinite; }
+.logo-flame { fill: var(--pk-glow); filter: drop-shadow(0 0 14px var(--pk-danger)); animation: sway 1.8s ease-in-out infinite; transform-origin: 50% 100%; margin-bottom: .2rem; }
+@keyframes sway { 0%, 100% { transform: scale(1, 1) rotate(-2deg) } 50% { transform: scale(.93, 1.08) rotate(2deg) } }
+@keyframes flicker { 0%, 100% { filter: drop-shadow(0 4px 0 #3a0e05) brightness(1) } 30% { filter: drop-shadow(0 4px 0 #3a0e05) brightness(1.2) } 60% { filter: drop-shadow(0 4px 0 #3a0e05) brightness(.92) } }
+
+.select { justify-content: flex-start; background: radial-gradient(ellipse at 50% 0, #2a150dee, #0a0504f5 80%); }
+.select[data-world='1'] { --pk-world: #7cc4ff; } .select[data-world='2'] { --pk-world: #ff5a30; } .select[data-world='3'] { --pk-world: #c090ff; }
+.pk-tab:nth-child(2) { --pk-world: #7cc4ff; } .pk-tab:nth-child(3) { --pk-world: #ff5a30; } .pk-tab:nth-child(4) { --pk-world: #c090ff; }
+.screen-head { width: min(100%, 760px); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.screen-head h2 { margin: 0; font: 700 clamp(1.3rem, 4vw, 2rem) var(--pk-font); color: var(--pk-accent-hi); text-shadow: 0 2px 0 #3a2208; }
+.total-stars { display: inline-flex; gap: .35rem; align-items: center; font-family: var(--pk-font); }
+.levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .9rem; width: min(100%, 760px); }
+.credit-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; line-height: 1.4; }
+.credit-list b { color: var(--pk-accent-hi); display: block; font-family: var(--pk-font); }
+.ending-text { line-height: 1.5; text-align: center; } .ending-stars { display: flex; gap: .5rem; justify-content: center; align-items: center; font: 700 1.4rem var(--pk-font); }
+.spark-icon { fill: #ffe070; filter: drop-shadow(0 0 4px #ffb030); }
+.cause { text-align: center; font-size: 1.1rem; margin: 0; color: #ffb090; }
+@media (prefers-reduced-motion: reduce) { .vignette, .logo-flame, .logo-bottom { animation: none; } }
