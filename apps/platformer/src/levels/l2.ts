@@ -9,9 +9,9 @@ s.obj('crate', 8, 14).obj('pressure-plate', 14, 14, { channel: 'A' }); // first 
 s.rect(36, 8, 46, 10, '#'); // floating slab: only the spring reaches its top
 s.obj('spring', 32, 14, { dir: 'U', power: 4 });
 s.rect(48, 14, 50, 14, '^'); s.plat(47, 51, 12); // spike strip with a safe one-way bypass
-s.ground(63, 75, 12); // after a 4-wide lethal pit, 3 tiles higher
+s.ground(62, 75, 12); // after a 3-wide lethal pit, 3 tiles higher
 s.obj('spring', 74, 11, { dir: 'U', power: 4 });
-s.plat(80, 84, 6); s.ground(86, 95, 7);
+s.plat(76, 84, 6); s.ground(85, 95, 7); // plank starts right beside the spring: the launch lands on it, no air-steering needed
 s.spawn = { x: 2, y: 14 }; s.goal = { x: 93, y: 6 };
 s.checkpoint(28, 14).checkpoint(68, 11);
 s.soul(45, 6).soul(49, 9).soul(82, 3);
