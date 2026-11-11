@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "Spectral Vault",
+  "mode": "grid",
+  "tiles": [
+    "#######",
+    "#.....#",
+    "#..#..#",
+    "#..#..#",
+    "#.S#..#",
+    "#######"
+  ],
+  "spawn": { "x": 1, "y": 1 },
+  "goal": { "x": 4, "y": 4 },
+  "hint": "The glowing spring will launch you over the crypt wall.",
+  "solution": "DDDRRRDDD"
+}

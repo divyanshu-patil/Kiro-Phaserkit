@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Frozen Tomb",
+  "mode": "grid",
+  "tiles": [
+    "#######",
+    "#...I.#",
+    "#.###.#",
+    "#..I..#",
+    "#######"
+  ],
+  "spawn": { "x": 1, "y": 1 },
+  "goal": { "x": 5, "y": 1 },
+  "hint": "Slick ice glides the ghost across the crypt.",
+  "solution": "RRR"
+}

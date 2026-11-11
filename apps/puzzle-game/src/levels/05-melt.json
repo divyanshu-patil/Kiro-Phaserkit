@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Alchemical Crypt",
+  "mode": "grid",
+  "tiles": [
+    "#######",
+    "#..F..#",
+    "#..I###",
+    "#.....#",
+    "#######"
+  ],
+  "spawn": { "x": 1, "y": 3 },
+  "goal": { "x": 5, "y": 1 },
+  "hint": "Fire melts ice into water, which then extinguishes the flame.",
+  "solution": "RRUURR"
+}

@@ -80,6 +80,13 @@ function PhaserGameInner<
     let liveGame: Phaser.Game | null = null;
     let resizeController: ResizeController | undefined;
 
+    // Purge any stale canvas elements from a previous unmount / StrictMode cycle before mounting
+    if (canvasHostRef.current) {
+      while (canvasHostRef.current.firstChild) {
+        canvasHostRef.current.removeChild(canvasHostRef.current.firstChild);
+      }
+    }
+
     try {
       const normalized = normalizeConfig(initialConfigRef.current, canvasHostRef.current);
       if (bridge) {
@@ -120,12 +127,28 @@ function PhaserGameInner<
     const safeDestroyGame = (g: Phaser.Game) => {
       try {
         g.events.removeAllListeners();
+        // Prevent late asynchronous texture-ready events from trying to start a destroyed game loop
+        const gInternal = g as unknown as { start?: () => void; texturesReady?: () => void };
+        gInternal.start = () => {};
+        gInternal.texturesReady = () => {};
+        if (g.textures) {
+          g.textures.removeAllListeners();
+        }
+        if (g.canvas && g.canvas.parentElement) {
+          g.canvas.parentElement.removeChild(g.canvas);
+        }
         // Guard against premature destruction before bootQueue creates systemScene
         const sm = g.scene as unknown as { systemScene?: unknown };
         if (sm && !sm.systemScene) {
           sm.systemScene = { sys: { destroy: () => {} } };
         }
         g.destroy(true);
+
+        // Force synchronous destruction so queued canvases and loops don't leak into subsequent mounts
+        const internal = g as unknown as { runDestroy?: () => void; pendingDestroy?: boolean };
+        if (internal.pendingDestroy && typeof internal.runDestroy === 'function') {
+          internal.runDestroy();
+        }
       } catch {
         // Defensive cleanup
       }

@@ -9,7 +9,7 @@
     "playground"
   ],
   "scripts": {
-    "typecheck": "tsc -b && tsc -p packages/mcp-server/tsconfig.json",
+    "typecheck": "tsc -b && tsc -p packages/mcp-server/tsconfig.json && tsc -p apps/puzzle-game/tsconfig.json",
     "test": "vitest run",
     "test:conformance": "tsx packages/phaserkit/src/testing/conformance-cli.ts",
     "verify:reuse": "node scripts/verify-no-block-logic.mjs",
