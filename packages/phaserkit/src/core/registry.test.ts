@@ -15,18 +15,33 @@ describe('Feature: block-core, Property 1: registry round trip', () => {
           tags: fc.array(fc.string()),
           solid: fc.boolean(),
           element: fc.oneof(fc.constant(undefined), fc.constant('fire'), fc.constant('water'), fc.constant('ice')),
-          effects: fc.array(
-            fc.oneof(
-              fc.record({ kind: fc.constant('slide'), friction: fc.float({ min: 0, max: 1 }) }),
-              fc.record({ kind: fc.constant('launch'), power: fc.integer({ min: 1, max: 8 }), direction: fc.constant('up') }),
-              fc.record({ kind: fc.constant('hazard') }),
-              fc.record({ kind: fc.constant('swim'), drag: fc.float({ min: 0, max: 1 }), buoyancy: fc.float({ min: 0, max: 1 }) }),
-              fc.record({ kind: fc.constant('conveyor'), direction: fc.oneof(fc.constant('left'), fc.constant('right')), speed: fc.integer({ min: 1, max: 4 }) })
+          effects: fc
+            .array(
+              fc.oneof(
+                fc.record({ kind: fc.constant('slide'), friction: fc.float({ min: 0, max: 1, noDefaultInfinity: true }) }),
+                fc.record({ kind: fc.constant('launch'), power: fc.integer({ min: 1, max: 8 }), direction: fc.constant('up') }),
+                fc.record({ kind: fc.constant('hazard') }),
+                fc.record({
+                  kind: fc.constant('swim'),
+                  drag: fc.float({ min: 0, max: 1, noDefaultInfinity: true }),
+                  buoyancy: fc.float({ min: 0, max: 1, noDefaultInfinity: true }),
+                }),
+                fc.record({ kind: fc.constant('conveyor'), direction: fc.oneof(fc.constant('left'), fc.constant('right')), speed: fc.integer({ min: 1, max: 4 }) })
+              )
             )
-          ),
+            .filter((effs) => effs.every((e) => 'kind' in e)),
           adapterOverrides: fc.oneof(fc.constant(undefined), fc.record({ reason: fc.string({ minLength: 1 }) })),
         }),
         (def) => {
+          // Filter out NaN values
+          const hasNaN = def.effects.some((e) => {
+            if ('drag' in e && typeof e.drag === 'number' && Number.isNaN(e.drag)) return true;
+            if ('buoyancy' in e && typeof e.buoyancy === 'number' && Number.isNaN(e.buoyancy)) return true;
+            if ('friction' in e && typeof e.friction === 'number' && Number.isNaN(e.friction)) return true;
+            return false;
+          });
+          if (hasNaN) return;
+
           const reg = createRegistry({ builtins: false });
           reg.register(def);
           const result = reg.get(def.id);

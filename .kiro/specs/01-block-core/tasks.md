@@ -25,10 +25,10 @@
   - [x] 3.4 Write property test for Property 1 (registry round trip)
     - _Requirements: 1.1, 3.1_
 
-- [ ] 4. Level parser
-  - [ ] 4.1 Implement `defaultLegend`, `parseLevel`, `serializeLevel`
+- [x] 4. Level parser
+  - [x] 4.1 Implement `defaultLegend`, `parseLevel`, `serializeLevel`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
-  - [ ]* 4.2 Write property tests for Properties 4 and 5
+  - [x] 4.2 Write property tests for Properties 4 and 5
     - _Requirements: 4.2, 4.5_
 
 - [ ] 5. Public API

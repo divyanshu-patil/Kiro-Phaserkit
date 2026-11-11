@@ -80,7 +80,7 @@ export const LevelSchema = z.object({
   version: z.literal(1),
   name: z.string(),
   mode: z.enum(['grid', 'platformer']),
-  tiles: z.array(z.array(z.string().length(1))),
+  tiles: z.array(z.string()), // Array of row strings, each char is a tile
   legend: z.record(z.string().length(1), BlockIdSchema).optional(),
   spawn: SpawnSchema,
   goal: SpawnSchema,
