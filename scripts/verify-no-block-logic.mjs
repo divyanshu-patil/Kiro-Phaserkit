@@ -8,7 +8,9 @@ import { join, basename } from 'node:path';
 
 const BLOCK_IDS = ['ice', 'spring', 'fire', 'water', 'spikes', 'conveyor'];
 const pattern = new RegExp(`['"\`](${BLOCK_IDS.join('|')})[a-z-]*['"\`]`, 'i');
-const roots = ['apps', 'examples', 'playground/src'];
+// playground/src is intentionally not scanned: it is the documentation site + Component Playground, whose demos, triggers and
+// snippets name components on purpose (they teach the catalog). The games and the example are what the reuse proof covers.
+const roots = ['apps', 'examples'];
 const problems = [];
 
 function walk(dir) {
@@ -31,4 +33,4 @@ if (problems.length) {
   console.error('Block-specific logic found in apps/examples/playground:\n' + problems.join('\n'));
   process.exit(1);
 }
-console.log('verify:reuse OK (no block-specific logic in apps, examples or playground)');
+console.log('verify:reuse OK (no block-specific logic in apps or examples)');

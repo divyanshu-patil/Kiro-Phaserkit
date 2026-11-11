@@ -9,13 +9,17 @@
     "playground"
   ],
   "scripts": {
-    "typecheck": "tsc -b && tsc -p packages/mcp-server/tsconfig.json && tsc -p apps/puzzle-game/tsconfig.json",
+    "typecheck": "tsc -b && tsc -p packages/mcp-server/tsconfig.json && tsc -p apps/puzzle-game/tsconfig.json && tsc -p apps/platformer/tsconfig.json && tsc -p playground/tsconfig.json",
     "test": "vitest run",
     "test:conformance": "tsx packages/phaserkit/src/testing/conformance-cli.ts",
     "verify:reuse": "node scripts/verify-no-block-logic.mjs",
     "loc": "node scripts/loc.mjs",
     "test:browser": "tsx scripts/verify-browser-playwright.ts",
-    "mcp": "tsx packages/mcp-server/src/index.ts"
+    "mcp": "tsx packages/mcp-server/src/index.ts",
+    "dev:playground": "pnpm --filter @phaserkit/playground dev",
+    "build:playground": "pnpm --filter @phaserkit/playground build",
+    "gen:playground": "node playground/scripts/gen-kiro.mjs && node playground/scripts/gen-headings.mjs",
+    "capture:media": "tsx scripts/capture-media.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

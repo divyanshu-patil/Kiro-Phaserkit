@@ -14,7 +14,7 @@
 - `packages/mcp-server` — Local stdio MCP server.
 - `apps/puzzle-game`, `apps/platformer` — The two separately playable React web games.
 - `examples/react-example` — Minimal working React + PhaserKit integration example.
-- `playground` — React playground with two embedded Phaser previews.
+- `playground` — `@phaserkit/playground`: the documentation site AND Component Playground (React + Vite, hash routes, no docs framework). Real snippets live in `playground/src/snippets` and `playground/src/tutorials`, are typechecked and shown via Vite `?raw`; `playground/src/generated/*.json` come from `playground/scripts/gen-*.mjs` (run `npm run gen:playground`; a test fails if stale).
 
 ## Hard constraints
 - `packages/phaserkit/src/{core,effects,interactions,grid,bridge,testing}` must be **pure TypeScript**: no `phaser` import, no `react`/`react-dom` import, no `Math.random`, no `Date.now`, no DOM.
@@ -35,6 +35,7 @@
 - `npm run dev -w apps/puzzle-game`, `npm run dev -w apps/platformer`, `npm run dev -w playground`, `npm run dev -w examples/react-example`.
 - `npm run build -w apps/puzzle-game`, `npm run build -w apps/platformer`, `npm run build -w playground`, `npm run build -w examples/react-example`.
 - `npm run mcp` starts the PhaserKit MCP server over stdio.
+- `npm run dev:playground` / `npm run build:playground` (pnpm filter `@phaserkit/playground`), `npm run capture:media` (Playwright + system Chrome + ffmpeg into `playground/public/media/`; needs `vite preview` of the playground running on port 4173).
 
 Equivalent pnpm filters are allowed, for example `pnpm --filter @phaserkit/react test`.
 
