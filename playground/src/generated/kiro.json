@@ -1,0 +1,231 @@
+{
+  "specs": [
+    {
+      "name": "01-block-core",
+      "title": "Block Core",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 5
+    },
+    {
+      "name": "02-interaction-engine",
+      "title": "Interaction Engine",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 5
+    },
+    {
+      "name": "03-grid-adapter",
+      "title": "Grid Adapter",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "04-platformer-adapter",
+      "title": "Platformer Adapter",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "05-conformance-suite",
+      "title": "Conformance Suite",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 5
+    },
+    {
+      "name": "06-mcp-catalog-server",
+      "title": "MCP Catalog Server",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 5
+    },
+    {
+      "name": "07-puzzle-game",
+      "title": "Elemental Escape (Application 1, `apps/puzzle-game`)",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "08-platformer-game",
+      "title": "Graveyard Dash (Application 2, `apps/platformer`)",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "09-playground-and-submission",
+      "title": "Playground and Submission",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "10-component-composition",
+      "title": "Component Composition and Customization",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 15
+    },
+    {
+      "name": "11-react-integration",
+      "title": "React Integration",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 10
+    }
+  ],
+  "steering": [
+    {
+      "file": "add-block.md",
+      "title": "/add-block: add a new gameplay block",
+      "inclusion": "manual"
+    },
+    {
+      "file": "block-semantics.md",
+      "title": "Block semantics (source of truth)",
+      "inclusion": "fileMatch"
+    },
+    {
+      "file": "phaser-notes.md",
+      "title": "Phaser notes",
+      "inclusion": "auto"
+    },
+    {
+      "file": "product.md",
+      "title": "PhaserKit: Product Overview",
+      "inclusion": "always (default)"
+    },
+    {
+      "file": "structure.md",
+      "title": "PhaserKit: Project Structure",
+      "inclusion": "always (default)"
+    },
+    {
+      "file": "tech.md",
+      "title": "PhaserKit: Technology Stack",
+      "inclusion": "always (default)"
+    },
+    {
+      "file": "testing.md",
+      "title": "Testing conventions",
+      "inclusion": "fileMatch"
+    }
+  ],
+  "hooks": [
+    {
+      "file": "block-file-saved.json",
+      "name": "Block file saved: verify pipeline",
+      "trigger": "PostFileSave",
+      "matcher": "packages/phaserkit/src/blocks/[^/]+\\.ts$",
+      "action": "agent",
+      "detail": "agent prompt"
+    },
+    {
+      "file": "components-saved.json",
+      "name": "Component file saved: verify registry and reuse",
+      "trigger": "PostFileSave",
+      "matcher": "packages/phaserkit/src/components/.*\\.ts$",
+      "action": "agent",
+      "detail": "agent prompt"
+    },
+    {
+      "file": "conformance-on-core-change.json",
+      "name": "Run conformance when core changes",
+      "trigger": "PostFileSave",
+      "matcher": "packages/phaserkit/src/(blocks|effects|interactions|grid|platformer)/.*\\.ts$",
+      "action": "command",
+      "detail": "npm run test:conformance --silent"
+    },
+    {
+      "file": "typecheck-on-save.json",
+      "name": "Typecheck on save",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": "command",
+      "detail": "npm run typecheck --silent"
+    },
+    {
+      "file": "verify-reuse-in-apps.json",
+      "name": "Verify apps contain no block logic",
+      "trigger": "PostFileSave",
+      "matcher": "(apps|examples)/.*/src/.*\\.(ts|tsx)$|playground/src/.*\\.(ts|tsx)$",
+      "action": "command",
+      "detail": "node scripts/verify-no-block-logic.mjs"
+    }
+  ],
+  "agents": [
+    {
+      "file": "block-reviewer.json",
+      "name": "block-reviewer",
+      "description": "Read-only reviewer that audits new or changed block definitions against the semantics and conformance rules."
+    },
+    {
+      "file": "level-designer.json",
+      "name": "level-designer",
+      "description": "Designs PhaserKit levels using only blocks from the MCP catalog and validates every level before saving."
+    }
+  ],
+  "mcp": [
+    {
+      "name": "phaserkit",
+      "command": "npx tsx packages/mcp-server/src/index.ts",
+      "autoApprove": [
+        "list_blocks",
+        "describe_block",
+        "validate_level",
+        "check_block",
+        "list_components",
+        "describe_component",
+        "check_component"
+      ]
+    },
+    {
+      "name": "context7",
+      "command": "npx -y @upstash/context7-mcp",
+      "autoApprove": []
+    }
+  ],
+  "skills": [
+    "beautify-github-readme"
+  ],
+  "powers": [
+    "phaserkit"
+  ]
+}

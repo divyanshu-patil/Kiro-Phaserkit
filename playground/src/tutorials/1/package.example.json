@@ -1,0 +1,11 @@
+{
+  "name": "my-phaserkit-game",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "phaser": "^4.2.1",
+    "phaserkit": "workspace:*"
+  },
+  "devDependencies": { "typescript": "^7.0.2", "vite": "^6.2.0" }
+}

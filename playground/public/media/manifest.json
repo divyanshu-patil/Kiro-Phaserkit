@@ -1,0 +1,70 @@
+{
+  "items": [
+    {
+      "id": "elemental-escape-gameplay",
+      "title": "Elemental Escape",
+      "caption": "grid game footage (slot: add webm/gif here)",
+      "source": "apps/puzzle-game"
+    },
+    {
+      "id": "graveyard-dash-gameplay",
+      "title": "Graveyard Dash",
+      "caption": "platformer game footage (slot: add webm/gif here)",
+      "source": "apps/platformer"
+    },
+    {
+      "id": "barrel-explosion",
+      "title": "Explosive barrel",
+      "caption": "The barrel flashes, then explodes and pushes the metal crate (platformer runtime).",
+      "source": "playground",
+      "webm": "media/barrel-explosion.webm",
+      "gif": "media/barrel-explosion.gif",
+      "poster": "media/barrel-explosion.png"
+    },
+    {
+      "id": "spring-launch",
+      "title": "Spring launch",
+      "caption": "A crate lands on the spring and is launched (platformer runtime).",
+      "source": "playground",
+      "webm": "media/spring-launch.webm",
+      "gif": "media/spring-launch.gif",
+      "poster": "media/spring-launch.png"
+    },
+    {
+      "id": "plate-door",
+      "title": "Pressure plate and door",
+      "caption": "A crate presses the plate; the door on the same channel opens.",
+      "source": "playground",
+      "webm": "media/plate-door.webm",
+      "gif": "media/plate-door.gif",
+      "poster": "media/plate-door.png"
+    },
+    {
+      "id": "ice-water",
+      "title": "Fire, ice and water",
+      "caption": "Fire next to ice melts it; the resulting water extinguishes the fire (grid, turn by turn).",
+      "source": "playground",
+      "webm": "media/ice-water.webm",
+      "gif": "media/ice-water.gif",
+      "poster": "media/ice-water.png"
+    },
+    {
+      "id": "crystal-grid",
+      "title": "Charged crystal (grid)",
+      "caption": "The same crystal powers the plate and opens the door in the grid adapter.",
+      "source": "playground",
+      "webm": "media/crystal-grid.webm",
+      "gif": "media/crystal-grid.gif",
+      "poster": "media/crystal-grid.png"
+    },
+    {
+      "id": "crystal-platformer",
+      "title": "Charged crystal (platformer)",
+      "caption": "The same crystal powers the plate and opens the door in the platformer runtime.",
+      "source": "playground",
+      "webm": "media/crystal-platformer.webm",
+      "gif": "media/crystal-platformer.gif",
+      "poster": "media/crystal-platformer.png"
+    }
+  ]
+}

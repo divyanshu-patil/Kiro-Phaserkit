@@ -1,0 +1,439 @@
+{
+  "ApiPage": [
+    {
+      "id": "modules",
+      "level": 2,
+      "text": "Modules"
+    }
+  ],
+  "Architecture": [
+    {
+      "id": "layers",
+      "level": 2,
+      "text": "Layers"
+    },
+    {
+      "id": "core",
+      "level": 3,
+      "text": "Core"
+    },
+    {
+      "id": "runtime",
+      "level": 3,
+      "text": "Phaser runtime"
+    },
+    {
+      "id": "react",
+      "level": 3,
+      "text": "React integration"
+    },
+    {
+      "id": "adapters",
+      "level": 3,
+      "text": "Adapters"
+    },
+    {
+      "id": "flow",
+      "level": 2,
+      "text": "One definition, two interpretations"
+    }
+  ],
+  "AudioPage": [
+    {
+      "id": "model",
+      "level": 2,
+      "text": "Model"
+    },
+    {
+      "id": "defaults",
+      "level": 2,
+      "text": "Default sounds and map"
+    }
+  ],
+  "Catalog": [
+    {
+      "id": "components",
+      "level": 2,
+      "text": "Components"
+    },
+    {
+      "id": "behaviors",
+      "level": 2,
+      "text": "Behavior kinds"
+    }
+  ],
+  "Compare": [
+    {
+      "id": "case",
+      "level": 2,
+      "text": "case"
+    },
+    {
+      "id": "handled",
+      "level": 2,
+      "text": "What PhaserKit handles in this case"
+    },
+    {
+      "id": "always",
+      "level": 2,
+      "text": "What it handles in general"
+    }
+  ],
+  "CreatingComponents": [
+    {
+      "id": "anatomy",
+      "level": 2,
+      "text": "Anatomy of a ComponentDef"
+    },
+    {
+      "id": "behavior",
+      "level": 2,
+      "text": "Writing a behavior"
+    },
+    {
+      "id": "register",
+      "level": 2,
+      "text": "Registering"
+    },
+    {
+      "id": "coverage",
+      "level": 3,
+      "text": "Adapter coverage rule"
+    },
+    {
+      "id": "test",
+      "level": 2,
+      "text": "Testing"
+    }
+  ],
+  "CrossGenre": [
+    {
+      "id": "definition",
+      "level": 2,
+      "text": "The shared definition"
+    },
+    {
+      "id": "config",
+      "level": 2,
+      "text": "Configuration"
+    },
+    {
+      "id": "handlers",
+      "level": 2,
+      "text": "The two interpretations"
+    },
+    {
+      "id": "live",
+      "level": 2,
+      "text": "Both, live"
+    },
+    {
+      "id": "media",
+      "level": 2,
+      "text": "From the games"
+    }
+  ],
+  "CustomComponent": [
+    {
+      "id": "source",
+      "level": 2,
+      "text": "The real source"
+    },
+    {
+      "id": "walkthrough",
+      "level": 2,
+      "text": "Walkthrough"
+    },
+    {
+      "id": "live",
+      "level": 2,
+      "text": "Live registration"
+    }
+  ],
+  "Customize": [
+    {
+      "id": "skin",
+      "level": 2,
+      "text": "1. Swap the skin"
+    },
+    {
+      "id": "params",
+      "level": 2,
+      "text": "2. Tune behavior params and properties"
+    },
+    {
+      "id": "swap",
+      "level": 2,
+      "text": "3. Swap, add or remove behaviors"
+    },
+    {
+      "id": "custom",
+      "level": 2,
+      "text": "4. Register a behavior at runtime"
+    },
+    {
+      "id": "motion",
+      "level": 2,
+      "text": "5. Animation feedback"
+    },
+    {
+      "id": "try",
+      "level": 2,
+      "text": "Try it"
+    }
+  ],
+  "Deployment": [
+    {
+      "id": "playground",
+      "level": 2,
+      "text": "This site (Vercel)"
+    }
+  ],
+  "GridAdapter": [
+    {
+      "id": "turn",
+      "level": 2,
+      "text": "Turn resolution"
+    },
+    {
+      "id": "pure",
+      "level": 2,
+      "text": "Try it without Phaser"
+    },
+    {
+      "id": "view",
+      "level": 2,
+      "text": "Rendering with createGridView"
+    },
+    {
+      "id": "handlers",
+      "level": 2,
+      "text": "Writing a grid handler"
+    },
+    {
+      "id": "rules",
+      "level": 3,
+      "text": "Handler rules"
+    }
+  ],
+  "Home": [
+    {
+      "id": "problem",
+      "level": 2,
+      "text": "The problem"
+    },
+    {
+      "id": "analogy",
+      "level": 2,
+      "text": "The drei-for-Phaser analogy"
+    },
+    {
+      "id": "install",
+      "level": 2,
+      "text": "Install"
+    },
+    {
+      "id": "quickstart",
+      "level": 2,
+      "text": "Quickstart"
+    },
+    {
+      "id": "links",
+      "level": 2,
+      "text": "Links"
+    }
+  ],
+  "Installation": [
+    {
+      "id": "packages",
+      "level": 2,
+      "text": "Packages"
+    },
+    {
+      "id": "workspace",
+      "level": 2,
+      "text": "Run this repo"
+    },
+    {
+      "id": "own-project",
+      "level": 2,
+      "text": "Use it in your own project"
+    },
+    {
+      "id": "verify",
+      "level": 2,
+      "text": "Verify the install"
+    }
+  ],
+  "Interactions": [
+    {
+      "id": "tags",
+      "level": 2,
+      "text": "Tags and reactions"
+    },
+    {
+      "id": "channels",
+      "level": 2,
+      "text": "Channels"
+    },
+    {
+      "id": "events",
+      "level": 2,
+      "text": "Events"
+    }
+  ],
+  "Kiro": [
+    {
+      "id": "specs",
+      "level": 2,
+      "text": "Specs"
+    },
+    {
+      "id": "steering",
+      "level": 2,
+      "text": "Steering"
+    },
+    {
+      "id": "hooks",
+      "level": 2,
+      "text": "Agent hooks"
+    },
+    {
+      "id": "agents",
+      "level": 2,
+      "text": "Custom agents"
+    },
+    {
+      "id": "mcp",
+      "level": 2,
+      "text": "MCP"
+    },
+    {
+      "id": "quickstart",
+      "level": 2,
+      "text": "Kiro quickstart"
+    },
+    {
+      "id": "mcp-setup",
+      "level": 3,
+      "text": "Add the PhaserKit MCP server"
+    },
+    {
+      "id": "add-block",
+      "level": 3,
+      "text": "The /add-block workflow"
+    }
+  ],
+  "McpPage": [
+    {
+      "id": "run",
+      "level": 2,
+      "text": "Run it"
+    },
+    {
+      "id": "tools",
+      "level": 2,
+      "text": "Tools that exist today"
+    },
+    {
+      "id": "config",
+      "level": 2,
+      "text": "Configuration"
+    }
+  ],
+  "PlatformerAdapter": [
+    {
+      "id": "usage",
+      "level": 2,
+      "text": "Usage"
+    },
+    {
+      "id": "update",
+      "level": 2,
+      "text": "What happens per update"
+    },
+    {
+      "id": "defaults",
+      "level": 2,
+      "text": "Defaults"
+    },
+    {
+      "id": "events",
+      "level": 2,
+      "text": "Events"
+    },
+    {
+      "id": "handler",
+      "level": 2,
+      "text": "Writing a platformer handler"
+    },
+    {
+      "id": "skins",
+      "level": 3,
+      "text": "Skins and cleanup"
+    }
+  ],
+  "PlaygroundPage": [
+    {
+      "id": "tool",
+      "level": 2,
+      "text": "Playground"
+    }
+  ],
+  "QuickStart": [
+    {
+      "id": "prerequisites",
+      "level": 2,
+      "text": "Prerequisites"
+    },
+    {
+      "id": "boot",
+      "level": 2,
+      "text": "1. Boot Phaser"
+    },
+    {
+      "id": "scene",
+      "level": 2,
+      "text": "2. Add a component"
+    },
+    {
+      "id": "next",
+      "level": 2,
+      "text": "3. Next steps"
+    }
+  ],
+  "ReactPage": [
+    {
+      "id": "phasergame",
+      "level": 2,
+      "text": "PhaserGame"
+    },
+    {
+      "id": "bridge",
+      "level": 2,
+      "text": "Bridge and hooks"
+    },
+    {
+      "id": "example",
+      "level": 2,
+      "text": "Complete example (running below)"
+    }
+  ],
+  "Tutorial": [
+    {
+      "id": "files",
+      "level": 2,
+      "text": "Files"
+    },
+    {
+      "id": "run",
+      "level": 2,
+      "text": "How to run"
+    },
+    {
+      "id": "live",
+      "level": 2,
+      "text": "Live example"
+    }
+  ]
+}
