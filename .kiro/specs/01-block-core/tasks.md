@@ -12,17 +12,17 @@
     - _Requirements: 2.1, 2.2, 2.3_
   - [x] 2.2 Implement zod schemas for Effect, BlockDef, Level in `core/schema.ts`
     - _Requirements: 1.1, 1.3, 4.1_
-  - [ ]* 2.3 Write property tests for Properties 2 and 3
+  - [x] 2.3 Write property tests for Properties 2 and 3
     - _Requirements: 1.2, 1.3_
 
-- [ ] 3. Registry and built-ins
-  - [ ] 3.1 Implement `PhaserKitError` with stable codes in `core/errors.ts`
+- [x] 3. Registry and built-ins
+  - [x] 3.1 Implement `PhaserKitError` with stable codes in `core/errors.ts`
     - _Requirements: 1.2, 1.3, 1.4, 1.5_
-  - [ ] 3.2 Implement `createRegistry`, `register`, `get`, `list`, `freeze`
+  - [x] 3.2 Implement `createRegistry`, `register`, `get`, `list`, `freeze`
     - _Requirements: 1.1, 1.4, 1.5, 3.3, 5.4_
-  - [ ] 3.3 Add the nine built-in block data files and `blocks/index.ts`
+  - [x] 3.3 Add the nine built-in block data files and `blocks/index.ts`
     - _Requirements: 3.1, 3.2_
-  - [ ]* 3.4 Write property test for Property 1 (registry round trip)
+  - [x] 3.4 Write property test for Property 1 (registry round trip)
     - _Requirements: 1.1, 3.1_
 
 - [ ] 4. Level parser
