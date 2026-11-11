@@ -1,10 +1,10 @@
 # Implementation Plan: Block Core
 
-- [ ] 1. Scaffold the monorepo
-  - [ ] 1.1 Create npm workspaces (`packages/phaserkit`, `apps/*`, `playground`), tsconfig base with strict mode, Vitest config
+- [x] 1. Scaffold the monorepo
+  - [x] 1.1 Create npm workspaces (`packages/phaserkit`, `apps/*`, `playground`), tsconfig base with strict mode, Vitest config
     - Install dev dependencies: typescript, vitest, fast-check, zod, tsx
     - _Requirements: 5.1_
-  - [ ] 1.2 Add `scripts/loc.mjs` budget check and wire `npm run loc`
+  - [x] 1.2 Add `scripts/loc.mjs` budget check and wire `npm run loc`
     - _Requirements: 5.3_
 
 - [ ] 2. Effect vocabulary and schemas

@@ -2,7 +2,11 @@
   "name": "phaserkit-monorepo",
   "private": true,
   "version": "0.0.0",
-  "workspaces": ["packages/*", "apps/*", "playground"],
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "playground"
+  ],
   "scripts": {
     "typecheck": "tsc -b",
     "test": "vitest run",
@@ -10,5 +14,12 @@
     "verify:reuse": "node scripts/verify-no-block-logic.mjs",
     "loc": "node scripts/loc.mjs",
     "mcp": "tsx packages/mcp-server/src/index.ts"
+  },
+  "devDependencies": {
+    "fast-check": "^4.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0",
+    "zod": "^4.6.7"
   }
 }
