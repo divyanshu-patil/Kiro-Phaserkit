@@ -17,8 +17,14 @@
     - _Requirements: 2.2, 3.1, 3.2, 3.3_
   - [ ]* 3.2 Write `levels.test.ts` (Properties 1 and 3)
     - _Requirements: 3.1, 3.4_
-- [ ] 4. Reuse proof and delivery
-  - [ ] 4.1 Run `npm run verify:reuse`; remove any block-specific logic
+- [ ] 4. Cross-game reuse proof and delivery
+  - [ ] 4.1 Confirm the platformer levels use the shared PhaserKit registry and include at least four block types also demonstrated by Crypt Slide
+    - _Requirements: 4.1, 4.2_
+  - [ ] 4.2 Add a short README/demo-guide mapping from each shared block to its puzzle counterpart; explain the different adapter interpretation
+    - _Requirements: 4.3_
+  - [ ] 4.3 Verify this is a separately playable app with its own controls, levels, and gameplay loop
+    - _Requirements: 4.4_
+  - [ ] 4.4 Run `npm run verify:reuse`; remove any block-specific logic
     - _Requirements: 2.1, 4.1_
-  - [ ] 4.2 Deploy static build and record the URL in README
+  - [ ] 4.5 Deploy static build and record the URL in README
     - _Requirements: 4.3_

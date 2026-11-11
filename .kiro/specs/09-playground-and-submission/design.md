@@ -53,3 +53,13 @@ _For any_ commit on the main branch, `.kiro/` SHALL exist and SHALL NOT be match
 ### Property 2: Docs match the registry
 _For any_ registry state, `docs/blocks.md` and `docs/conformance.md` SHALL list exactly the registered block ids.
 **Validates: Requirement 2.2**
+
+## Two-game proof sequence
+The playground and submission demo must make the architecture obvious to someone seeing PhaserKit for the first time:
+1. Show a registered block once in the shared catalogue.
+2. Show that block in Crypt Slide, where the grid adapter resolves a discrete turn.
+3. Show the same block definition in Graveyard Dash, where the platformer adapter applies a real-time physics effect.
+4. Repeat with at least two other shared blocks, then show one elemental transformation.
+5. End by showing that both apps are separate playable applications and both import the same `phaserkit` package public API.
+
+Do not imply that both games share the same level files or controls. They share block definitions and semantics; their levels and gameplay loops are intentionally different.

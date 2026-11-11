@@ -34,6 +34,15 @@
 2. THE game SHALL use procedural shapes or CC0 assets and credit them in the README.
 3. THE game SHALL work with keyboard and with on-screen buttons on mobile.
 
-### Requirement 5: Delivery
+### Requirement 5: Cross-game reuse demonstration
+**User Story:** As a developer evaluating PhaserKit, I want to see blocks from the shared catalogue used in a different genre, so that I can verify the toolkit is reusable rather than tailored to this puzzle game.
+
+#### Acceptance Criteria
+1. THE game SHALL use the same registered block definitions as `apps/platformer`; it SHALL NOT maintain a puzzle-specific copy of block definitions or effects.
+2. THE shipped levels SHALL visibly demonstrate at least four shared block types that are also used by the platformer (ice, spring, fire, water, spikes, or conveyors).
+3. THE README or demo guide SHALL identify the corresponding platformer example for each demonstrated shared block and explain that the grid adapter interprets its effect in turn-based grid movement.
+4. THE game SHALL remain independently playable with its own puzzle levels, controls, undo, and win/death flow; it SHALL NOT be a mode embedded in the platformer app.
+
+### Requirement 6: Delivery
 #### Acceptance Criteria
 1. THE game SHALL build to static files with `vite build` and be hosted at a public URL.

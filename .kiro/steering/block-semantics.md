@@ -29,10 +29,15 @@ A block is **data**: `{ id, tags, solid, element?, effects[], adapterOverrides? 
 | conveyor-left | `<` | yes | none | conveyor {left, 2} |
 
 ## Interaction rules (4-neighborhood, simultaneous update)
+V1 includes exactly these two built-in transformations:
 - `water-extinguishes-fire`: a `fire` cell adjacent to `water` becomes `empty`.
 - `fire-melts-ice`: an `ice` cell adjacent to `fire` becomes `water`.
 
+Do not confuse interaction rules with component effects. `slide`, `launch`, `hazard`, `swim`, and `conveyor` are interpreted by the adapters and are not interaction rules.
+
+Future candidates such as electricity conducting through water, switches being activated, or explosives igniting are deferred. They require new block definitions and, in some cases, a richer event/propagation result than the current single-cell transformation schema. They are not part of v1 and must not be added implicitly.
+
 ## Invariants
 - Every adapter must implement every effect kind, or the block must declare `adapterOverrides` with a written `reason`.
-- Rule transformations must be acyclic (checked at registration).
+- Rule transformations must be acyclic (checked at registration across every target-to-result edge, including multiple rules with the same target).
 - Same input must always give the same output (determinism).

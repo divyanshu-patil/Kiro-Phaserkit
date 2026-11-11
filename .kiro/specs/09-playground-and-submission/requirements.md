@@ -10,11 +10,12 @@ The hosted playground is the project's working-app URL and the fastest way for a
 
 #### Acceptance Criteria
 1. THE playground SHALL show a palette of all registered blocks and a paintable grid.
-2. THE playground SHALL show two live previews of the same level side by side: grid mode and platformer mode.
-3. THE playground SHALL show each block's conformance result (pass/fail per check) using `runConformance` in the browser.
-4. THE playground SHALL let the user step the interaction engine and see changes.
-5. THE playground SHALL export and import level JSON and validate it with `parseLevel`.
-6. THE playground SHALL be a static build hosted at a public URL and SHALL NOT need a backend.
+2. THE playground SHALL show two live previews side by side: grid adapter and platformer adapter. The previews SHALL use the same selected block definitions and a compatible shared test layout; they need not share identical controls or gameplay rules.
+3. THE playground SHALL include a shared-block comparison view that selects one registered block and explains/shows its grid interpretation and platformer interpretation side by side.
+4. THE playground SHALL show each block's conformance result (pass/fail per check) using `runConformance` in the browser.
+5. THE playground SHALL let the user step the interaction engine and see changes.
+6. THE playground SHALL export and import level JSON and validate it with `parseLevel`.
+7. THE playground SHALL be a static build hosted at a public URL and SHALL NOT need a backend.
 
 ### Requirement 2: Documentation
 #### Acceptance Criteria
@@ -25,14 +26,15 @@ The hosted playground is the project's working-app URL and the fastest way for a
 #### Acceptance Criteria
 1. THE repository SHALL be public with a detectable open-source license (MIT at repo root).
 2. THE `/.kiro` directory SHALL be committed at the repo root and SHALL NOT appear in `.gitignore`.
-3. THE two applications SHALL live in separate folders (`apps/puzzle-game`, `apps/platformer`).
+3. THE two applications SHALL be separately playable games with distinct genres and gameplay loops: turn-based grid puzzle and real-time physics platformer.
+4. THE two applications SHALL live in separate folders (`apps/puzzle-game`, `apps/platformer`).
 4. CI SHALL run typecheck, tests, conformance and the reuse check on every push.
 
 ### Requirement 4: Devpost submission
 #### Acceptance Criteria
 1. THE submission SHALL be entered in the Skeleton Crew category and finished by Dec 3, 2026 (deadline Dec 4, 2026, 2:00 PM PT).
 2. THE write-up SHALL describe how Kiro was used: specs, steering, hooks, MCP, custom agents, property-based testing, and Powers or Crew if used, with one concrete example for each.
-3. THE demo video SHALL be at most 3 minutes and show the project working.
+3. THE demo video SHALL be at most 3 minutes and show both separate games, at least three of the same blocks behaving through their different adapters, one elemental interaction, and the playground/MCP workflow.
 4. THE submission SHALL include the public repo URL and the live URLs of both apps and the playground.
 
 ### Requirement 5: Bonus work (low cost)

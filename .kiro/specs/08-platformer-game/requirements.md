@@ -27,7 +27,16 @@
 3. AT LEAST one level SHALL use the timed interaction (an ice bridge that melts or a fire that water can extinguish).
 4. WHEN a level is loaded THE game SHALL validate it with `parseLevel`.
 
-### Requirement 4: Reuse proof and delivery
+### Requirement 4: Cross-game reuse demonstration
+**User Story:** As a developer evaluating PhaserKit, I want to see the same block definitions power the grid puzzle and this physics platformer, so that I can verify the core is not coupled to one genre.
+
+#### Acceptance Criteria
+1. THE game SHALL use the same registered block definitions as `apps/puzzle-game`; it SHALL NOT maintain a platformer-specific copy of block definitions or effects.
+2. THE shipped levels SHALL visibly demonstrate at least four shared block types also used by Crypt Slide (ice, spring, fire, water, spikes, or conveyors).
+3. THE README or demo guide SHALL identify the corresponding puzzle-game example for each demonstrated shared block and explain that the platformer adapter interprets effects through real-time physics.
+4. THE game SHALL remain independently playable with its own platforming controls, levels, camera, and win/death flow; it SHALL NOT be a mode embedded in the puzzle app.
+
+### Requirement 5: Reuse proof and delivery
 #### Acceptance Criteria
 1. THE app SHALL import only from `phaserkit` public entry points and pass `npm run verify:reuse`.
 2. THE app SHALL define its visuals only in `skin.ts` (same shape as the puzzle game's skin, a different theme is allowed).

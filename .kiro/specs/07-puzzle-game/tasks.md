@@ -17,8 +17,14 @@
     - _Requirements: 2.1, 2.2, 2.3_
   - [ ]* 3.2 Write `solutions.test.ts` replaying every solution headlessly
     - _Requirements: 2.3_
-- [ ] 4. Reuse proof and delivery
-  - [ ] 4.1 Run `npm run verify:reuse` and fix any block-specific logic
+- [ ] 4. Cross-game reuse proof and delivery
+  - [ ] 4.1 Confirm the puzzle levels use the shared PhaserKit registry and include at least four block types also demonstrated by Graveyard Dash
+    - _Requirements: 5.1, 5.2_
+  - [ ] 4.2 Add a short README/demo-guide mapping from each shared block to its platformer counterpart; explain the different adapter interpretation
+    - _Requirements: 5.3_
+  - [ ] 4.3 Verify this is a separately playable app with its own levels and gameplay loop
+    - _Requirements: 5.4_
+  - [ ] 4.4 Run `npm run verify:reuse` and fix any block-specific logic
     - _Requirements: 3.2_
-  - [ ] 4.2 Deploy static build and record the URL in README
+  - [ ] 4.5 Deploy static build and record the URL in README
     - _Requirements: 5.1_

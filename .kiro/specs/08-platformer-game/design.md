@@ -26,6 +26,19 @@ apps/platformer/src/
 | 3 | water section with buoyant jump; conveyor treadmill | water, conveyor-left/right |
 | 4 | fire blocks an ice bridge; wait for it to melt into water, then swim through | fire, ice, water (timed interaction) |
 
+## Cross-game reuse proof
+This app is the second, separately playable application built on the same PhaserKit catalogue as Crypt Slide. Use the same block IDs and definitions, but let the platformer adapter interpret their effects through continuous physics. The platformer must not duplicate or hardcode the block behavior in its scenes.
+
+| Shared block | Graveyard Dash (platformer interpretation) | Crypt Slide (grid interpretation) |
+|---|---|---|
+| ice | reduced friction / momentum on a surface | momentum across grid cells |
+| spring | physical launch impulse | discrete launch movement |
+| spikes / fire | collision hazard/death | turn-based hazard/death |
+| water | buoyant swimming | grid movement / swim effect |
+| conveyor | continuous surface drift | forced grid displacement |
+
+The table is a demonstration guide, not permission to add block-specific branches to either app. Actual behavior must be supplied by the relevant PhaserKit adapter.
+
 ## Error Handling
 Invalid level → error overlay. Missing skin entry → fallback tile plus warning. If `buildLevel` throws `ADAPTER_MISSING_EFFECT`, show the effect kind.
 
