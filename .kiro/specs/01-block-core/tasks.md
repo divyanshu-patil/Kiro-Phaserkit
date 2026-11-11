@@ -7,10 +7,10 @@
   - [x] 1.2 Add `scripts/loc.mjs` budget check and wire `npm run loc`
     - _Requirements: 5.3_
 
-- [ ] 2. Effect vocabulary and schemas
-  - [ ] 2.1 Implement `effects/vocabulary.ts` (kinds + parameter ranges as data)
+- [x] 2. Effect vocabulary and schemas
+  - [x] 2.1 Implement `effects/vocabulary.ts` (kinds + parameter ranges as data)
     - _Requirements: 2.1, 2.2, 2.3_
-  - [ ] 2.2 Implement zod schemas for Effect, BlockDef, Level in `core/schema.ts`
+  - [x] 2.2 Implement zod schemas for Effect, BlockDef, Level in `core/schema.ts`
     - _Requirements: 1.1, 1.3, 4.1_
   - [ ]* 2.3 Write property tests for Properties 2 and 3
     - _Requirements: 1.2, 1.3_
