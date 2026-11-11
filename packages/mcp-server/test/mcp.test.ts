@@ -122,15 +122,18 @@ const validDraft: BlockDef = {
 };
 
 describe('MCP server: skeleton', () => {
-  it('registers five tools with valid Kiro-safe names and descriptions', async () => {
+  it('registers eight tools with valid Kiro-safe names and descriptions', async () => {
     const { client, close } = await connect();
 
     try {
       const { tools } = await client.listTools();
       expect(tools.map((tool) => tool.name).sort()).toEqual([
         'check_block',
+        'check_component',
         'describe_block',
+        'describe_component',
         'list_blocks',
+        'list_components',
         'validate_level',
         'write_block',
       ]);
@@ -554,5 +557,22 @@ describe('MCP server: check_block and write_block', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('MCP server: component tools', () => {
+  it('lists, describes and checks components', async () => {
+    const { client, close } = await connect();
+    try {
+      const text = (r: unknown) => JSON.parse(((r as { content: { text: string }[] }).content[0]).text);
+      const list = text(await client.callTool({ name: 'list_components', arguments: {} }));
+      expect(list.map((c: { id: string }) => c.id)).toContain('charged-crystal');
+      const d = text(await client.callTool({ name: 'describe_component', arguments: { id: 'explosive-barrel' } }));
+      expect(d.behaviors.map((b: { kind: string }) => b.kind)).toContain('explosive');
+      const bad = text(await client.callTool({ name: 'check_component', arguments: { component: { id: 'x', name: 'x', category: 'object', kind: 'object', tags: [], visual: { asset: 'x' }, collision: { solid: false }, behaviors: [{ kind: 'nope' }] } } }));
+      expect(bad).toMatchObject({ ok: false, code: 'UNKNOWN_BEHAVIOR' });
+      const missing = await client.callTool({ name: 'describe_component', arguments: { id: 'nope' } });
+      expect(missing.isError).toBe(true);
+    } finally { await close(); }
   });
 });

@@ -8,6 +8,7 @@ import type { ServerContext } from './context.js';
 import { registerBlockTools } from './tools/block.js';
 import { registerCatalogTools } from './tools/list.js';
 import { registerLevelTools } from './tools/level.js';
+import { registerComponentTools } from './tools/component.js';
 
 export interface PhaserKitServerOptions {
   registry?: Registry;
@@ -30,13 +31,14 @@ export function createPhaserKitServer(
     { name: 'phaserkit', version: '0.0.0' },
     {
       instructions:
-        'PhaserKit exposes verified gameplay blocks. Start with list_blocks, then describe_block before using a block. Validate every level with validate_level. Use check_block for drafts and write_block only when the user approves.',
+        'PhaserKit exposes verified gameplay blocks. Start with list_blocks, then describe_block before using a block. Shared components: list_components, describe_component, check_component. Validate every level with validate_level. Use check_block for drafts and write_block only when the user approves.',
     }
   );
 
   registerCatalogTools(server, context);
   registerLevelTools(server, context);
   registerBlockTools(server, context);
+  registerComponentTools(server);
 
   return server;
 }
