@@ -15,8 +15,7 @@ import { join } from 'node:path';
 const srcDir = join(import.meta.dirname!, '..');
 
 // Pure dirs: must not import Phaser OR React.
-const pureCoreDirs = ['core', 'effects', 'interactions', 'grid', 'testing'];
-// Bridge will be added when packages/phaserkit/src/bridge/ is created (Spec 11, task 2).
+const pureCoreDirs = ['core', 'effects', 'interactions', 'grid', 'bridge', 'testing'];
 
 function collectFiles(dir: string): string[] {
   let files: string[] = [];
@@ -74,6 +73,42 @@ describe('Phaser runtime boundary: no React imports', () => {
       expect(content, `platformer/${file} imports react (bare)`).not.toMatch(
         /import\s+['"]react(-dom)?['"]/
       );
+    }
+  });
+});
+
+describe('Bridge boundary: no DOM or browser globals', () => {
+  const dirPath = join(srcDir, 'bridge');
+  it('bridge/ must contain at least one non-test module and zero DOM references', () => {
+    const files = collectFiles(dirPath);
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const file of files) {
+      const raw = readFileSync(join(dirPath, file), 'utf-8');
+      // Strip single-line and block comments before checking identifier usage.
+      const code = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+      expect(code, `bridge/${file} references DOM globals`).not.toMatch(
+        /\b(window|document|HTMLElement|ResizeObserver|requestAnimationFrame|cancelAnimationFrame)\b/
+      );
+      expect(code, `bridge/${file} imports react/phaser`).not.toMatch(
+        /['"](react|react-dom|phaser)['"]/
+      );
+    }
+  });
+});
+
+describe('React package boundary: no deep imports from phaserkit/src', () => {
+  const reactSrcDir = join(srcDir, '../../react/src');
+  it('packages/react/src must only import public phaserkit entry points', () => {
+    const files = collectFiles(reactSrcDir);
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const file of files) {
+      const content = readFileSync(join(reactSrcDir, file), 'utf-8');
+      expect(
+        content,
+        `packages/react/src/${file} deep-imports phaserkit/src`
+      ).not.toMatch(/from\s+['"][^'"]*phaserkit\/src/);
     }
   });
 });

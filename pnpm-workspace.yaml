@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - apps/*
+  - examples/*
   - playground
 allowBuilds:
   esbuild: true

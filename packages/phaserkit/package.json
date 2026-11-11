@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./grid": "./src/grid/index.ts",
     "./platformer": "./src/platformer/index.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./bridge": "./src/bridge/index.ts"
   },
   "peerDependencies": {
     "phaser": "^4.2.0"

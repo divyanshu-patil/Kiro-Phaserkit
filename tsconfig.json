@@ -1,6 +1,7 @@
 {
   "files": [],
   "references": [
-    { "path": "./packages/phaserkit" }
+    { "path": "./packages/phaserkit" },
+    { "path": "./packages/react" }
   ]
 }
