@@ -1,11 +1,11 @@
 # Implementation Plan: Interaction Engine
 
-- [ ] 1. Rule model and validation
-  - [ ] 1.1 Define `InteractionRule`, `builtinRules` (water-extinguishes-fire, fire-melts-ice)
+- [x] 1. Rule model and validation
+  - [x] 1.1 Define `InteractionRule`, `builtinRules` (water-extinguishes-fire, fire-melts-ice)
     - _Requirements: 1.1, 1.5_
-  - [ ] 1.2 Implement `validateRules` (unknown ids, no-op, cycle detection via DFS on transformation graph)
+  - [x] 1.2 Implement `validateRules` (unknown ids, no-op, cycle detection via DFS on transformation graph)
     - _Requirements: 1.2, 1.3, 1.4_
-  - [ ]* 1.3 Write property test for Property 6 (cycles rejected) and unit tests for the other error codes
+  - [x] 1.3 Write property test for Property 6 (cycles rejected) and unit tests for the other error codes
     - _Requirements: 1.2, 1.3, 1.4_
 
 - [ ] 2. Step and settle

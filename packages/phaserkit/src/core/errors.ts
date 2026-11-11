@@ -11,6 +11,9 @@ export const PhaserKitErrorCode = {
   OUT_OF_BOUNDS: 'OUT_OF_BOUNDS',
   SPAWN_IN_SOLID: 'SPAWN_IN_SOLID',
   REGISTRY_FROZEN: 'REGISTRY_FROZEN',
+  UNKNOWN_RULE_BLOCK: 'UNKNOWN_RULE_BLOCK',
+  NOOP_RULE: 'NOOP_RULE',
+  RULE_CYCLE: 'RULE_CYCLE',
 } as const;
 
 export type PhaserKitErrorCode = (typeof PhaserKitErrorCode)[keyof typeof PhaserKitErrorCode];
@@ -24,6 +27,12 @@ export interface PhaserKitErrorDetails {
   col?: number;
   x?: number;
   y?: number;
+  ruleId?: string;
+  trigger?: string;
+  target?: string;
+  result?: string;
+  from?: string;
+  to?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
