@@ -11646,5 +11646,180 @@
     "path": "packages/phaserkit/assets/default/licenses/pixel-platformer-blocks-License.txt",
     "role": "license",
     "size_bytes": 581
+  },
+  {
+    "pack": "phaserkit-generated",
+    "path": "packages/phaserkit/assets/generated/elements.png",
+    "type": "spritesheet",
+    "role": "generated element/mechanism sprite sheet",
+    "license": "CC0 original (authored in this repo)",
+    "dimensions": "256x64",
+    "frame_layout": "16x16 frames, 16 columns, 57 frames, row-major",
+    "animations": {
+      "fire": {
+        "start": 0,
+        "frames": 4,
+        "fps": 8
+      },
+      "water": {
+        "start": 4,
+        "frames": 4,
+        "fps": 4
+      },
+      "ice": {
+        "start": 8,
+        "frames": 4,
+        "fps": 3
+      },
+      "frost-vent": {
+        "start": 12,
+        "frames": 2,
+        "fps": 3
+      },
+      "brush": {
+        "start": 14,
+        "frames": 1,
+        "fps": 0
+      },
+      "cracked-wall": {
+        "start": 15,
+        "frames": 1,
+        "fps": 0
+      },
+      "spikes": {
+        "start": 16,
+        "frames": 1,
+        "fps": 0
+      },
+      "plate": {
+        "start": 17,
+        "frames": 2,
+        "fps": 0
+      },
+      "spark": {
+        "start": 19,
+        "frames": 4,
+        "fps": 6
+      },
+      "portal": {
+        "start": 23,
+        "frames": 4,
+        "fps": 8
+      },
+      "emitter": {
+        "start": 27,
+        "frames": 1,
+        "fps": 0
+      },
+      "mirror": {
+        "start": 28,
+        "frames": 1,
+        "fps": 0
+      },
+      "receiver": {
+        "start": 29,
+        "frames": 2,
+        "fps": 0
+      },
+      "magnet": {
+        "start": 31,
+        "frames": 2,
+        "fps": 3
+      },
+      "crystal": {
+        "start": 33,
+        "frames": 3,
+        "fps": 5
+      },
+      "conveyor": {
+        "start": 36,
+        "frames": 4,
+        "fps": 10
+      },
+      "spring": {
+        "start": 40,
+        "frames": 2,
+        "fps": 12
+      },
+      "door": {
+        "start": 42,
+        "frames": 2,
+        "fps": 0
+      },
+      "explosion": {
+        "start": 44,
+        "frames": 6,
+        "fps": 14
+      },
+      "smoke": {
+        "start": 50,
+        "frames": 3,
+        "fps": 6
+      },
+      "ember": {
+        "start": 53,
+        "frames": 1,
+        "fps": 0
+      },
+      "beam": {
+        "start": 54,
+        "frames": 2,
+        "fps": 12
+      },
+      "metal-crate": {
+        "start": 56,
+        "frames": 1,
+        "fps": 0
+      }
+    },
+    "consumers": [
+      "packages/phaserkit/src/skin/skin-data.ts",
+      "packages/phaserkit/src/skin/loader.ts"
+    ],
+    "size_bytes": 3830,
+    "source_script": "scripts/generate-assets.ts",
+    "source": "generated"
+  },
+  {
+    "pack": "phaserkit-generated",
+    "path": "packages/phaserkit/assets/generated/elements.json",
+    "type": "metadata",
+    "role": "logical asset id -> frame start/count/fps for elements.png",
+    "license": "CC0 original (authored in this repo)",
+    "consumers": [
+      "packages/phaserkit/src/skin/skin-data.test.ts"
+    ],
+    "size_bytes": 1884,
+    "source_script": "scripts/generate-assets.ts",
+    "source": "generated"
+  },
+  {
+    "pack": "phaserkit-generated",
+    "path": "packages/phaserkit/assets/generated/ui.png",
+    "type": "atlas",
+    "role": "generated UI atlas (brass 9-slice panel/buttons, hearts, stars, soul, arrows, pause/undo/restart, sound icons)",
+    "license": "CC0 original (authored in this repo)",
+    "dimensions": "128x56",
+    "frame_layout": "Phaser JSON-hash atlas; 9-slice corner 8px for panel, button, button-down",
+    "animations": {},
+    "consumers": [
+      "packages/phaserkit/src/skin/loader.ts"
+    ],
+    "size_bytes": 1100,
+    "source_script": "scripts/generate-assets.ts",
+    "source": "generated"
+  },
+  {
+    "pack": "phaserkit-generated",
+    "path": "packages/phaserkit/assets/generated/ui.json",
+    "type": "metadata",
+    "role": "Phaser atlas for ui.png",
+    "license": "CC0 original (authored in this repo)",
+    "consumers": [
+      "packages/phaserkit/src/skin/loader.ts"
+    ],
+    "size_bytes": 6164,
+    "source_script": "scripts/generate-assets.ts",
+    "source": "generated"
   }
 ]

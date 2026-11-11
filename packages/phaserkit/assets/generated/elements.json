@@ -1,0 +1,124 @@
+{
+  "image": "elements.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "columns": 16,
+  "frameCount": 57,
+  "assets": {
+    "fire": {
+      "start": 0,
+      "frames": 4,
+      "fps": 8
+    },
+    "water": {
+      "start": 4,
+      "frames": 4,
+      "fps": 4
+    },
+    "ice": {
+      "start": 8,
+      "frames": 4,
+      "fps": 3
+    },
+    "frost-vent": {
+      "start": 12,
+      "frames": 2,
+      "fps": 3
+    },
+    "brush": {
+      "start": 14,
+      "frames": 1,
+      "fps": 0
+    },
+    "cracked-wall": {
+      "start": 15,
+      "frames": 1,
+      "fps": 0
+    },
+    "spikes": {
+      "start": 16,
+      "frames": 1,
+      "fps": 0
+    },
+    "plate": {
+      "start": 17,
+      "frames": 2,
+      "fps": 0
+    },
+    "spark": {
+      "start": 19,
+      "frames": 4,
+      "fps": 6
+    },
+    "portal": {
+      "start": 23,
+      "frames": 4,
+      "fps": 8
+    },
+    "emitter": {
+      "start": 27,
+      "frames": 1,
+      "fps": 0
+    },
+    "mirror": {
+      "start": 28,
+      "frames": 1,
+      "fps": 0
+    },
+    "receiver": {
+      "start": 29,
+      "frames": 2,
+      "fps": 0
+    },
+    "magnet": {
+      "start": 31,
+      "frames": 2,
+      "fps": 3
+    },
+    "crystal": {
+      "start": 33,
+      "frames": 3,
+      "fps": 5
+    },
+    "conveyor": {
+      "start": 36,
+      "frames": 4,
+      "fps": 10
+    },
+    "spring": {
+      "start": 40,
+      "frames": 2,
+      "fps": 12
+    },
+    "door": {
+      "start": 42,
+      "frames": 2,
+      "fps": 0
+    },
+    "explosion": {
+      "start": 44,
+      "frames": 6,
+      "fps": 14
+    },
+    "smoke": {
+      "start": 50,
+      "frames": 3,
+      "fps": 6
+    },
+    "ember": {
+      "start": 53,
+      "frames": 1,
+      "fps": 0
+    },
+    "beam": {
+      "start": 54,
+      "frames": 2,
+      "fps": 12
+    },
+    "metal-crate": {
+      "start": 56,
+      "frames": 1,
+      "fps": 0
+    }
+  }
+}
