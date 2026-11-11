@@ -5,19 +5,19 @@
     - _Requirements: 1.1, 1.7_
   - [x] 1.2 Implement `validateRules` for registered IDs, no-op rules, and cycle detection
     - _Requirements: 1.2, 1.3, 1.6_
-  - [ ] 1.3 Verify validation edge cases: actual invalid-field context, duplicate IDs, invalid neighborhood, and multiple outgoing edges per target
+  - [x] 1.3 Verify validation edge cases: actual invalid-field context, duplicate IDs, invalid neighborhood, and multiple outgoing edges per target
     - _Requirements: 1.2, 1.4, 1.5, 1.6_
-  - [ ] 1.4 Add tests proving every target-to-result edge participates in DFS cycle detection
+  - [x] 1.4 Add tests proving every target-to-result edge participates in DFS cycle detection
     - _Requirements: 1.6_
 
-- [ ] 2. Step and settle
-  - [ ] 2.1 Implement `step` with rectangular-grid validation, snapshot reads, deterministic rule order, non-wrapping boundaries, and change list
+- [x] 2. Step and settle
+  - [x] 2.1 Implement `step` with rectangular-grid validation, snapshot reads, deterministic rule order, non-wrapping boundaries, and change list
     - _Requirements: 2.1–2.7, 4.3, 4.4_
-  - [ ] 2.2 Implement `settle` with an explicit max-step safety bound and accurate `settled` result
+  - [x] 2.2 Implement `settle` with an explicit max-step safety bound and accurate `settled` result
     - _Requirements: 3.1–3.4_
-  - [ ] 2.3 Add unit and property tests for determinism, purity, shape, conflict resolution, boundaries, and change-list consistency
+  - [x] 2.3 Add unit and property tests for determinism, purity, shape, conflict resolution, boundaries, and change-list consistency
     - _Requirements: 2.1–2.7, 4.1–4.3_
-  - [ ] 2.4 Add settle tests for immediate fixpoint, multi-step chain, zero limit, and exhausted limit
+  - [x] 2.4 Add settle tests for immediate fixpoint, multi-step chain, zero limit, and exhausted limit
     - _Requirements: 3.1–3.4_
 
 - [ ] 3. Integration

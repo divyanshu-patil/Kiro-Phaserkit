@@ -14,6 +14,9 @@ export const PhaserKitErrorCode = {
   UNKNOWN_RULE_BLOCK: 'UNKNOWN_RULE_BLOCK',
   NOOP_RULE: 'NOOP_RULE',
   RULE_CYCLE: 'RULE_CYCLE',
+  DUPLICATE_RULE_ID: 'DUPLICATE_RULE_ID',
+  INVALID_RULE_NEIGHBORHOOD: 'INVALID_RULE_NEIGHBORHOOD',
+  INVALID_GRID_SHAPE: 'INVALID_GRID_SHAPE',
 } as const;
 
 export type PhaserKitErrorCode = (typeof PhaserKitErrorCode)[keyof typeof PhaserKitErrorCode];
@@ -29,6 +32,7 @@ export interface PhaserKitErrorDetails {
   y?: number;
   ruleId?: string;
   trigger?: string;
+  neighborhood?: string;
   target?: string;
   result?: string;
   from?: string;
