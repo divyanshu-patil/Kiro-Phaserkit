@@ -36,6 +36,24 @@ Tool errors use the MCP error result (`isError: true`) with a short message and,
 ## Testing Strategy
 Start the server in-process with the MCP SDK client transport in Vitest. Test each tool, plus fuzz `write_block` with hostile ids (`../x`, `a/b`, empty, very long, unicode).
 
+Implemented in `packages/mcp-server/test/mcp.test.ts` with
+`InMemoryTransport.createLinkedPair()` and the official `Client`. Writes are
+tested against a temporary workspace containing the real marker layout, and the
+filesystem is snapshotted before and after every rejected write.
+
+## Implementation notes
+- `safe-write.ts` resolves the target and checks `dirname(target) === blocksDir`
+  in addition to the id regex, rejects the reserved id `index`, enforces the 64
+  character limit, and rejects identifier collisions before touching a file.
+- `blocks/index.ts` contains `phaserkit:exports`, `phaserkit:imports` and
+  `phaserkit:registry` markers used for registration.
+- `validate_level` returns parser codes and flat `row`/`col` (or `x`/`y`)
+  positions. A failed solution is a warning, not an invalid level; bounded BFS
+  runs only for grid levels without a solution and returns `unknown` at the
+  200,000-state cap.
+- `npm run mcp` starts the stdio server. Manual start verification: stdout is
+  empty, `[phaserkit-mcp] connected on stdio` goes to stderr.
+
 ## Correctness Properties
 ### Property 1: Catalog matches registry
 _For any_ registry state, `list_blocks` ids SHALL equal the registry's ids.

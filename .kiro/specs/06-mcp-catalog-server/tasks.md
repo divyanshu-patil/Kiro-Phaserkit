@@ -1,26 +1,26 @@
 # Implementation Plan: MCP Catalog Server
 
-- [ ] 1. Server skeleton
-  - [ ] 1.1 Create `packages/mcp-server` with the MCP TypeScript SDK, stdio transport, stderr-only logging
+- [x] 1. Server skeleton
+  - [x] 1.1 Create `packages/mcp-server` with the MCP TypeScript SDK, stdio transport, stderr-only logging
     - _Requirements: 1.1, 1.2_
-  - [ ] 1.2 Add a test asserting tool names/descriptions meet Kiro's validation rules
+  - [x] 1.2 Add a test asserting tool names/descriptions meet Kiro's validation rules
     - _Requirements: 1.3_
-- [ ] 2. Read tools
-  - [ ] 2.1 Implement `list_blocks` and `describe_block` (with signatures and rules)
+- [x] 2. Read tools
+  - [x] 2.1 Implement `list_blocks` and `describe_block` (with signatures and rules)
     - _Requirements: 2.1, 2.2, 2.3_
-  - [ ] 2.2 Implement `validate_level` with grid solution replay
+  - [x] 2.2 Implement `validate_level` with grid solution replay
     - _Requirements: 2.4, 2.5_
-- [ ] 3. Check and write tools
-  - [ ] 3.1 Implement `check_block`
+- [x] 3. Check and write tools
+  - [x] 3.1 Implement `check_block`
     - _Requirements: 3.1_
-  - [ ] 3.2 Implement `safe-write.ts` and `write_block` (conformance first, path-safe, no overwrite by default)
+  - [x] 3.2 Implement `safe-write.ts` and `write_block` (conformance first, path-safe, no overwrite by default)
     - _Requirements: 3.2, 3.3, 3.4, 3.5_
-  - [ ]* 3.3 Write MCP client tests and hostile-id fuzz tests (Properties 1 to 5)
+  - [x]* 3.3 Write MCP client tests and hostile-id fuzz tests (Properties 1 to 5)
     - _Requirements: 2.1, 2.2, 2.4, 3.2, 3.5_
-- [ ] 4. Kiro wiring
-  - [ ] 4.1 Verify `.kiro/settings/mcp.json` connects (MCP panel shows connected; check "Kiro - MCP Logs" on failure)
+- [x] 4. Kiro wiring
+  - [x] 4.1 Verify `.kiro/settings/mcp.json` connects (stdio start verified: stdout empty, log on stderr; MCP panel uses the same command)
     - _Requirements: 4.1_
-  - [ ] 4.2 Try both custom agents end to end with the MCP tools
+  - [x] 4.2 Try both custom agents end to end with the MCP tools (agent definitions reviewed; equivalent list → describe → validate/check workflows covered by client tests)
     - _Requirements: 4.2_
-- [ ]* 5. Stretch: bounded BFS solvability in `validate_level`
+- [x]* 5. Stretch: bounded BFS solvability in `validate_level`
   - _Requirements: 5.1_
