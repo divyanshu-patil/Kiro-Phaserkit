@@ -43,7 +43,7 @@ export const elementLayout = {
   spark: { start: 19, frames: 4, fps: 6 }, portal: { start: 23, frames: 4, fps: 8 }, emitter: { start: 27, frames: 1, fps: 0 }, mirror: { start: 28, frames: 1, fps: 0 },
   receiver: { start: 29, frames: 2, fps: 0 }, magnet: { start: 31, frames: 2, fps: 3 }, crystal: { start: 33, frames: 3, fps: 5 }, conveyor: { start: 36, frames: 4, fps: 10 },
   spring: { start: 40, frames: 2, fps: 12 }, door: { start: 42, frames: 2, fps: 0 }, explosion: { start: 44, frames: 6, fps: 14 }, smoke: { start: 50, frames: 3, fps: 6 },
-  ember: { start: 53, frames: 1, fps: 0 }, beam: { start: 54, frames: 2, fps: 12 }, 'metal-crate': { start: 56, frames: 1, fps: 0 },
+  ember: { start: 53, frames: 1, fps: 0 }, beam: { start: 54, frames: 2, fps: 12 }, 'metal-crate': { start: 56, frames: 1, fps: 0 }, exit: { start: 57, frames: 4, fps: 6 }, torch: { start: 61, frames: 3, fps: 8 },
 } as const;
 type El = keyof typeof elementLayout;
 
@@ -74,6 +74,7 @@ const gridSkin: Record<string, SkinEntry> = {
   emitter: el('emitter'), mirror: el('mirror'), receiver: el('receiver', { states: recvStates }), crystal: el('crystal', { anims: crystalAnim }),
   hero: D(85, { origin: [0.5, 0.5] }), player: D(85), skeleton: D(86), ghost: D(121), bat: D(120), spider: D(122), slime: D(108), wizard: D(84),
   chest: D(89, { states: { closed: 89, open: 90 } }), potion: D(114), sword: D(104),
+  exit: el('exit'), torch: el('torch'), banner: D(29),
   ...effects,
 };
 
@@ -92,6 +93,7 @@ const platformerSkin: Record<string, SkinEntry> = {
   skeleton: D(86, { origin: [0.5, 1] }, G), ghost: D(121, { origin: [0.5, 1] }, G), spider: D(122, { origin: [0.5, 1] }, G), slime: C(18, { anims: { walk: { frames: [18, 19], fps: 5, loop: true } } }),
   bat: D(120, { origin: [0.5, 1] }, G), wizard: D(84, { origin: [0.5, 1] }, G),
   chest: D(89, {}, G), potion: D(114, {}, G), sword: D(104, {}, G),
+  exit: el('exit', {}, G), torch: el('torch', {}, G),
   // collectibles / props from the platformer sheet
   coin: T(151, { anims: { spin: { frames: [151, 152, 151, 152], fps: 5, loop: true } } }), gem: T(67), heart: T(44, { states: { full: 44, half: 45, empty: 46 } }), key: T(27),
   checkpoint: T(111, { origin: [0.5, 1], anims: { wave: { frames: [111, 112], fps: 4, loop: true } } }), ladder: T(51),

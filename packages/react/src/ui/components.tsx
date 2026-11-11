@@ -156,14 +156,21 @@ export function PauseMenu({ onResume, onRestart, onSettings, onQuit }: { onResum
   );
 }
 
-export function VictoryCard({ title = 'Level Cleared!', stars, notes, summary, hasNext, onNext, onReplay, onMenu }: {
-  title?: string; stars: boolean[]; notes?: string[]; summary?: React.ReactNode; hasNext: boolean; onNext: () => void; onReplay: () => void; onMenu: () => void;
+export function VictoryCard({ title = 'Level Cleared!', stars, notes, checks, summary, hasNext, onNext, onReplay, onMenu }: {
+  title?: string; stars: boolean[]; notes?: string[]; /** Labelled criteria shown beneath the stars with a check or a cross. */ checks?: { label: string; done: boolean }[]; summary?: React.ReactNode; hasNext: boolean; onNext: () => void; onReplay: () => void; onMenu: () => void;
 }) {
   const ref = useAutoFocus<HTMLButtonElement>();
   return (
     <Modal testId="overlay-victory">
       <Panel title={title}>
         <StarRating flags={stars} size={46} animate />
+        {checks && (
+          <ul className="pk-checks">{checks.map((c) => (
+            <li key={c.label} className={c.done ? 'pk-check-done' : 'pk-check-miss'}>
+              <span className="pk-check-mark" aria-hidden="true">{c.done ? '\u2713' : '\u2717'}</span>{c.label}<span className="pk-sr">{c.done ? ' (earned)' : ' (not earned)'}</span>
+            </li>
+          ))}</ul>
+        )}
         {notes && <ul className="pk-notes">{notes.map((n, i) => <li key={i} className={stars[i] ? 'pk-got' : ''}>{n}</li>)}</ul>}
         {summary && <p className="pk-summary">{summary}</p>}
         <div className="pk-actions">

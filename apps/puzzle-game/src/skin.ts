@@ -2,9 +2,7 @@
 import type { SkinEntry } from 'phaserkit/skin';
 
 /** Per-component skin overrides on top of the kit's defaultSkin (exit hatch tile and so on). */
-export const escapeSkin: Record<string, SkinEntry> = {
-  goal: { texture: 'kit-dungeon', frame: 41, origin: [0.5, 0.5], scale: 1 },
-};
+export const escapeSkin: Record<string, SkinEntry> = {};
 
 const CAUSES: Record<string, string> = {
   fire: 'You walked into the flames.',

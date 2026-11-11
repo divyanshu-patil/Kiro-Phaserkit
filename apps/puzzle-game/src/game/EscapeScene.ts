@@ -1,5 +1,6 @@
-// Elemental Escape: an ordinary Phaser.Scene. The kit renders and animates the grid (createGridView) and plays
-// sound (createAudioController); this file only wires input, camera fit, theme and the React bridge.
+// Elemental Escape as a plain Phaser scene CONFIG (function-based, closures for state, no `extends Phaser.Scene`).
+// The kit renders and animates the grid (createGridView) and plays sound (createAudioController); this file only
+// wires input, camera fit, theme and the React bridge.
 import * as Phaser from 'phaser';
 import { createDefaultComponentRegistry, type ComponentRegistry, type SceneDir } from 'phaserkit';
 import { createAudioController, defaultAudioMap, defaultSounds, type AudioController } from 'phaserkit/audio';
@@ -11,13 +12,14 @@ import { escapeSkin } from '../skin.js';
 import { createSession, type Session } from './session.js';
 import type { EscapeBridge, EscapeCommand, EscapeSnapshot } from './bridge.js';
 
-interface Theme { bg: number; tint: number; ember: number; music: string }
+const SAND = [48, 48, 48, 49];
+interface Theme { bg: number; tint: number; wall: number; torch: number; floor?: number[]; ember: number; music: string }
 /** One look per campaign world, by index. */
 const THEMES: Theme[] = [
-  { bg: 0x1d0f0a, tint: 0xffe2c0, ember: 0xff9a40, music: 'cellar' },
-  { bg: 0x0b1424, tint: 0xc4dcff, ember: 0x9fd8ff, music: 'frost' },
-  { bg: 0x240a08, tint: 0xffb8a0, ember: 0xff5a30, music: 'foundry' },
-  { bg: 0x150d26, tint: 0xd8c4ff, ember: 0xc090ff, music: 'sanctum' },
+  { bg: 0x1d0f0a, tint: 0xffe2c0, wall: 0xffffff, torch: 0xffffff, ember: 0xff9a40, music: 'cellar' },
+  { bg: 0x0b1424, tint: 0xb4d0ff, wall: 0xb0ccff, torch: 0x80c0ff, floor: SAND, ember: 0x9fd8ff, music: 'frost' },
+  { bg: 0x240a08, tint: 0xff9c84, wall: 0xe08a78, torch: 0xff5a30, ember: 0xff5a30, music: 'foundry' },
+  { bg: 0x150d26, tint: 0xc4a0ff, wall: 0xc4a8f4, torch: 0xb080ff, ember: 0xc090ff, music: 'sanctum' },
 ];
 const KEYS: Record<string, SceneDir | 'undo' | 'restart' | 'pause'> = {
   ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D', ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', KeyZ: 'undo', KeyR: 'restart', Escape: 'pause',
@@ -25,167 +27,127 @@ const KEYS: Record<string, SceneDir | 'undo' | 'restart' | 'pause'> = {
 const PAD = 12; // native pixels of breathing room around the room
 const MOTES = 16;
 
-export interface EscapeSceneOptions { registry?: ComponentRegistry; storageKey?: string }
+export interface EscapeSceneDeps { registry?: ComponentRegistry; storageKey?: string }
+/** Handle stored in `scene.data` under 'escape' (tests and debugging read state from here). */
+export interface EscapeHandle { readonly view?: GridView; readonly session?: Session; readonly audio?: AudioController; readonly player?: WebAudioPlayer }
 
-export class EscapeScene extends Phaser.Scene {
-  view?: GridView;
-  session?: Session;
-  audio?: AudioController;
-  private bridge?: EscapeBridge;
-  private registryOverride?: ComponentRegistry;
-  private audioKey = 'elemental-escape:audio';
-  private player?: WebAudioPlayer;
-  private motes: Phaser.GameObjects.Sprite[] = [];
-  private cleanups: (() => void)[] = [];
-  private levelIndex = 0;
-  private mode: 'menu' | 'play' = 'menu';
-  private paused = false;
-  private busy = false;
-  private queued: EscapeCommand | null = null;
-  private ready = false;
+export function createEscapeScene(deps: EscapeSceneDeps = {}): Phaser.Types.Scenes.SettingsConfig & Phaser.Types.Scenes.CreateSceneFromObjectConfig {
+  let view: GridView | undefined;
+  let session: Session | undefined;
+  let audio: AudioController | undefined;
+  let player: WebAudioPlayer | undefined;
+  let bridge: EscapeBridge | undefined;
+  let motes: Phaser.GameObjects.Sprite[] = [];
+  let cleanups: (() => void)[] = [];
+  let levelIndex = 0, mode: 'menu' | 'play' = 'menu', paused = false, busy = false, ready = false;
+  let queued: EscapeCommand | null = null;
+  let scene: Phaser.Scene;
 
-  constructor() { super({ key: 'EscapeScene' }); }
+  const worldIndex = () => Math.max(0, campaign.worlds.findIndex((w) => w.levels.includes(campaign.levels[levelIndex])));
 
-  init(data?: EscapeSceneOptions) {
-    this.registryOverride = data?.registry;
-    if (data?.storageKey) this.audioKey = data.storageKey;
+  function publish() {
+    if (!session || !bridge || !audio) return;
+    const sc = session.scene, entry = campaign.levels[levelIndex], world = campaign.worlds[worldIndex()];
+    bridge.publish({
+      mode, status: sc.status, paused, levelIndex, levelName: entry.level.name, worldIndex: worldIndex(), worldName: world?.name ?? '',
+      moves: session.moves, par: session.par, sparks: sc.sparks, sparksTotal: sc.sparksTotal, stars: session.stars, starFlags: session.starFlags,
+      canUndo: session.canUndo, cause: sc.cause, hint: entry.level.hint, audio: audio.prefs(),
+    } satisfies EscapeSnapshot);
   }
 
-  preload() { preloadDefaultAssets(this); }
-
-  create() {
-    const registry = this.registryOverride ?? createDefaultComponentRegistry();
-    registerDefaultAnimations(this);
-    this.bridge = this.game.registry.get('bridge') as EscapeBridge | undefined;
-    this.session = createSession(registry);
-    this.session.load(campaign.levels[0].level);
-    this.view = createGridView(this, this.session.scene, { registry, skin: escapeSkin });
-    this.setupAudio();
-    this.setupMotes();
-    this.view.onEvent((e) => this.audio?.event(e.type, typeof e.comp === 'string' ? e.comp : undefined));
-
-    const kb = this.input.keyboard;
-    const onKey = (ev: KeyboardEvent) => {
-      const k = KEYS[ev.code];
-      if (!k || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-      if (this.mode === 'play') ev.preventDefault();
-      if (k === 'undo' || k === 'restart') this.dispatch({ type: k });
-      else if (k === 'pause') { if (this.mode === 'play' && !this.paused) this.dispatch({ type: 'pause' }); }
-      else this.dispatch({ type: 'move', dir: k });
-    };
-    kb?.on('keydown', onKey);
-    this.cleanups.push(() => kb?.off('keydown', onKey));
-
-    this.scale.on('resize', this.fit, this);
-    this.cleanups.push(() => this.scale.off('resize', this.fit, this));
-
-    this.events.once('shutdown', this.dispose, this);
-    this.events.once('destroy', this.dispose, this);
-    this.ready = true;
-    this.applyTheme(0);
-    this.fit();
-    this.publish();
-    // last: commands buffered while the scene was loading are flushed here
-    if (this.bridge) this.cleanups.push(this.bridge.onCommand((c) => this.dispatch(c)));
+  function applyTheme(i: number) {
+    const t = THEMES[i % THEMES.length];
+    scene.cameras.main.setBackgroundColor(t.bg);
+    view?.setTheme({ tint: t.tint, wallTint: t.wall, torchTint: t.torch, floor: t.floor });
+    for (const m of motes) m.setTint(t.ember);
   }
 
-  // ---------- commands ----------
-  private dispatch(c: EscapeCommand) {
-    if (!this.ready) return;
-    switch (c.type) {
-      case 'set-audio': this.audio?.setPrefs(c.prefs); this.publish(); return;
-      case 'sfx': this.audio?.event(c.name); return;
-      case 'menu': this.setMode('menu'); return;
-      case 'load-level': this.loadLevel(c.index); return;
-      case 'pause': if (this.mode === 'play') { this.paused = true; this.publish(); } return;
-      case 'resume': this.paused = false; this.publish(); return;
-      default: break;
+  /** Centre and integer-scale the room inside the canvas (crisp pixels whenever there is room for >= 1x). */
+  function fit() {
+    if (!view || !ready) return;
+    const w = scene.scale.width, h = scene.scale.height;
+    const raw = Math.min(w / (view.size.width + PAD * 2), h / (view.size.height + PAD * 2));
+    const z = raw >= 1 ? Math.floor(raw) : Math.max(0.25, raw);
+    view.container.setScale(z).setPosition(Math.round((w - view.size.width * z) / 2), Math.round((h - view.size.height * z) / 2));
+  }
+
+  function finish(status: string) {
+    const sc = session!.scene;
+    if (status === 'won') {
+      audio?.event('victory');
+      bridge?.emit({ type: 'won', levelIndex, moves: session!.moves, par: session!.par, sparks: sc.sparks, sparksTotal: sc.sparksTotal, stars: session!.stars });
+    } else if (status === 'dead') {
+      audio?.event('failed');
+      bridge?.emit({ type: 'died', cause: sc.cause ?? 'unknown' });
     }
-    if (this.mode !== 'play' || this.paused) return;
-    if (this.busy) { this.queued = c; return; } // one buffered key while a turn animates
-    void this.act(c);
   }
 
-  private async act(c: EscapeCommand) {
-    const s = this.session!, v = this.view!;
-    if (c.type === 'restart') { v.render(s.restart()); this.audio?.event('ui_select'); this.publish(); return; }
+  async function act(c: EscapeCommand) {
+    const s = session!, v = view!;
+    if (c.type === 'restart') { v.render(s.restart()); audio?.event('ui_select'); publish(); return; }
     if (c.type === 'undo') {
       const prev = s.undo();
-      if (prev) { v.render(prev); this.audio?.event('ui_click'); this.publish(); }
+      if (prev) { v.render(prev); audio?.event('ui_click'); publish(); }
       return;
     }
     if (c.type !== 'move') return;
     const out = s.move(c.dir);
     if (!out) return;
-    this.busy = true;
+    busy = true;
     await v.play(out.events, out.scene);
-    this.busy = false;
-    if (!this.view) return; // scene shut down mid-turn
-    this.publish();
-    this.finish(out.scene.status);
-    const next = this.queued; this.queued = null;
-    if (next) this.dispatch(next);
+    busy = false;
+    if (!view) return; // scene shut down mid-turn
+    publish();
+    finish(out.scene.status);
+    const next = queued; queued = null;
+    if (next) dispatch(next);
   }
 
-  private finish(status: string) {
-    const s = this.session!, sc = s.scene;
-    if (status === 'won') {
-      this.audio?.event('victory');
-      this.bridge?.emit({ type: 'won', levelIndex: this.levelIndex, moves: s.moves, par: s.par, sparks: sc.sparks, sparksTotal: sc.sparksTotal, stars: s.stars });
-    } else if (status === 'dead') {
-      this.audio?.event('failed');
-      this.bridge?.emit({ type: 'died', cause: sc.cause ?? 'unknown' });
-    }
-  }
-
-  private loadLevel(index: number) {
+  function loadLevel(index: number) {
     const i = Math.min(Math.max(0, index), campaign.levels.length - 1);
-    this.levelIndex = i; this.queued = null; this.paused = false;
-    this.session!.load(campaign.levels[i].level);
-    this.view!.render(this.session!.scene);
-    this.applyTheme(this.worldIndex());
-    this.mode = 'play';
-    this.audio?.playMusic(THEMES[this.worldIndex()]?.music ?? 'cellar');
-    this.fit();
-    this.cameras.main.fadeIn(260, 0, 0, 0);
-    this.publish();
+    levelIndex = i; queued = null; paused = false;
+    session!.load(campaign.levels[i].level);
+    view!.render(session!.scene);
+    applyTheme(worldIndex());
+    mode = 'play';
+    audio?.playMusic(THEMES[worldIndex()]?.music ?? 'cellar');
+    fit();
+    scene.cameras.main.fadeIn(260, 0, 0, 0);
+    publish();
   }
 
-  private setMode(mode: 'menu' | 'play') {
-    this.mode = mode; this.paused = false; this.queued = null;
-    if (mode === 'menu') this.audio?.playMusic('menu');
-    this.publish();
+  function setMode(m: 'menu' | 'play') {
+    mode = m; paused = false; queued = null;
+    if (m === 'menu') audio?.playMusic('menu');
+    publish();
   }
 
-  // ---------- presentation ----------
-  private worldIndex() { return Math.max(0, campaign.worlds.findIndex((w) => w.levels.includes(campaign.levels[this.levelIndex]))); }
-
-  private applyTheme(worldIndex: number) {
-    const t = THEMES[worldIndex % THEMES.length];
-    this.cameras.main.setBackgroundColor(t.bg);
-    this.view?.setTint(t.tint);
-    for (const m of this.motes) m.setTint(t.ember);
-  }
-
-  /** Centre and integer-scale the room inside the canvas (crisp pixels whenever there is room for >= 1x). */
-  private fit() {
-    const v = this.view; if (!v || !this.ready) return;
-    const w = this.scale.width, h = this.scale.height;
-    const raw = Math.min(w / (v.size.width + PAD * 2), h / (v.size.height + PAD * 2));
-    const z = raw >= 1 ? Math.floor(raw) : Math.max(0.25, raw);
-    v.container.setScale(z).setPosition(Math.round((w - v.size.width * z) / 2), Math.round((h - v.size.height * z) / 2));
+  function dispatch(c: EscapeCommand) {
+    if (!ready) return;
+    switch (c.type) {
+      case 'set-audio': audio?.setPrefs(c.prefs); publish(); return;
+      case 'sfx': audio?.event(c.name); return;
+      case 'menu': setMode('menu'); return;
+      case 'load-level': loadLevel(c.index); return;
+      case 'pause': if (mode === 'play') { paused = true; publish(); } return;
+      case 'resume': paused = false; publish(); return;
+      default: break;
+    }
+    if (mode !== 'play' || paused) return;
+    if (busy) { queued = c; return; } // one buffered key while a turn animates
+    void act(c);
   }
 
   /** Rising embers/dust: a handful of looping additive sprites, tinted per world. */
-  private setupMotes() {
+  function setupMotes() {
     for (let i = 0; i < MOTES; i++) {
-      const m = this.add.sprite(0, 0, 'kit-elements', 53).setBlendMode(Phaser.BlendModes.ADD).setDepth(-1).setAlpha(0);
-      this.motes.push(m);
+      const m = scene.add.sprite(0, 0, 'kit-elements', 53).setBlendMode(Phaser.BlendModes.ADD).setDepth(-1).setAlpha(0);
+      motes.push(m);
       const spawn = () => {
         if (!m.active) return;
-        const w = this.scale.width, h = this.scale.height, x = Phaser.Math.Between(0, w);
+        const w = scene.scale.width, h = scene.scale.height, x = Phaser.Math.Between(0, w);
         m.setPosition(x, h + 8).setScale(Phaser.Math.FloatBetween(1, 2.4)).setAlpha(0);
-        this.tweens.add({
+        scene.tweens.add({
           targets: m, y: h * Phaser.Math.FloatBetween(0.1, 0.5), x: x + Phaser.Math.Between(-40, 40), alpha: { from: 0.7, to: 0 },
           duration: Phaser.Math.Between(4200, 8000), delay: i * 350, ease: 'Sine.easeOut', onComplete: spawn,
         });
@@ -194,38 +156,68 @@ export class EscapeScene extends Phaser.Scene {
     }
   }
 
-  private setupAudio() {
-    this.player = createWebAudioPlayer();
+  function setupAudio() {
+    player = createWebAudioPlayer();
     const storage = (() => { try { return { get: (k: string) => localStorage.getItem(k), set: (k: string, v: string) => localStorage.setItem(k, v) }; } catch { return undefined; } })();
-    this.audio = createAudioController({ player: this.player, storage, now: () => performance.now(), storageKey: this.audioKey });
-    this.audio.registerAll(defaultSounds);
-    this.audio.setMap(defaultAudioMap);
+    audio = createAudioController({ player, storage, now: () => performance.now(), storageKey: deps.storageKey ?? 'elemental-escape:audio' });
+    audio.registerAll(defaultSounds);
+    audio.setMap(defaultAudioMap);
     // Browsers keep the AudioContext suspended until a user gesture.
-    const unlock = () => { void this.player?.resume(); this.audio?.playMusic(this.mode === 'menu' ? 'menu' : THEMES[this.worldIndex()]?.music ?? 'cellar'); };
+    const unlock = () => { void player?.resume(); audio?.playMusic(mode === 'menu' ? 'menu' : THEMES[worldIndex()]?.music ?? 'cellar'); };
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
-    this.cleanups.push(() => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); });
+    cleanups.push(() => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); });
   }
 
-  private publish() {
-    const s = this.session, bridge = this.bridge, audio = this.audio;
-    if (!s || !bridge || !audio) return;
-    const sc = s.scene, entry = campaign.levels[this.levelIndex], world = campaign.worlds[this.worldIndex()];
-    bridge.publish({
-      mode: this.mode, status: sc.status, paused: this.paused,
-      levelIndex: this.levelIndex, levelName: entry.level.name, worldIndex: this.worldIndex(), worldName: world?.name ?? '',
-      moves: s.moves, par: s.par, sparks: sc.sparks, sparksTotal: sc.sparksTotal, stars: s.stars, starFlags: s.starFlags,
-      canUndo: s.canUndo, cause: sc.cause, hint: entry.level.hint, audio: audio.prefs(),
-    } satisfies EscapeSnapshot);
+  function dispose() {
+    if (!ready) return;
+    ready = false;
+    for (const c of cleanups.splice(0)) c();
+    view?.destroy(); view = undefined;
+    audio?.dispose(); audio = undefined;
+    for (const m of motes) m.destroy();
+    motes = []; session = undefined; queued = null;
+    scene.data.remove('escape');
   }
 
-  private dispose() {
-    if (!this.ready) return;
-    this.ready = false;
-    for (const c of this.cleanups.splice(0)) c();
-    this.view?.destroy(); this.view = undefined;
-    this.audio?.dispose(); this.audio = undefined;
-    for (const m of this.motes) m.destroy();
-    this.motes = []; this.session = undefined; this.queued = null;
-  }
+  return {
+    key: 'EscapeScene',
+    preload(this: Phaser.Scene) { preloadDefaultAssets(this); },
+    create(this: Phaser.Scene) {
+      scene = this;
+      const registry = deps.registry ?? createDefaultComponentRegistry();
+      registerDefaultAnimations(scene);
+      bridge = scene.game.registry.get('bridge') as EscapeBridge | undefined;
+      session = createSession(registry);
+      session.load(campaign.levels[0].level);
+      view = createGridView(scene, session.scene, { registry, skin: escapeSkin });
+      setupAudio();
+      setupMotes();
+      view.onEvent((e) => audio?.event(e.type, typeof e.comp === 'string' ? e.comp : undefined));
+      scene.data.set('escape', { get view() { return view; }, get session() { return session; }, get audio() { return audio; }, get player() { return player; } } satisfies EscapeHandle);
+
+      const kb = scene.input.keyboard;
+      const onKey = (ev: KeyboardEvent) => {
+        const k = KEYS[ev.code];
+        if (!k || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (mode === 'play') ev.preventDefault();
+        if (k === 'undo' || k === 'restart') dispatch({ type: k });
+        else if (k === 'pause') { if (mode === 'play' && !paused) dispatch({ type: 'pause' }); }
+        else dispatch({ type: 'move', dir: k });
+      };
+      kb?.on('keydown', onKey);
+      cleanups.push(() => kb?.off('keydown', onKey));
+      scene.scale.on('resize', fit);
+      cleanups.push(() => scene.scale.off('resize', fit));
+
+      scene.events.once('shutdown', dispose);
+      scene.events.once('destroy', dispose);
+      ready = true;
+      applyTheme(0);
+      fit();
+      publish();
+      // last: commands buffered while the scene was loading are flushed here
+      if (bridge) cleanups.push(bridge.onCommand(dispatch));
+    },
+  };
 }

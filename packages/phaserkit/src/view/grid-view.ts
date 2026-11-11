@@ -24,6 +24,8 @@ export interface GridViewOptions {
   goalAsset?: string;
   /** Art orientation (direction the sprite faces at `dir: 'R'` rotation 0) per logical asset id, for props with a `dir`. */
   baseDir?: Record<string, Dir>;
+  /** Dressing: floor/wall tile variety, torches, banners, ambient shadows and a room frame (default on). */
+  decor?: boolean;
   /** Animation speed multiplier (2 = twice as fast). */
   speed?: number;
   /** Screen-shake hook. Default: `scene.cameras.main.shake(ms, intensity)`. */
@@ -48,6 +50,8 @@ export interface GridView {
   onEvent(cb: (e: GridEvent) => void): () => void;
   /** Multiply-tint every terrain sprite (world theming). */
   setTint(color: number): void;
+  /** Full world theme: tint, optional wall tint and the floor frames (dungeon sheet) to scatter. Rebuilds the terrain. */
+  setTheme(theme: { tint: number; wallTint?: number; floor?: number[]; torchTint?: number }): void;
   /** Stop the current animation and jump to its final state. */
   skip(): void;
   readonly playing: boolean;
@@ -59,7 +63,11 @@ interface TerrainRec { floor: Phaser.GameObjects.Sprite; top?: Phaser.GameObject
 interface Live { stop(): void }
 
 const DEFAULT_BASE_DIR: Record<string, Dir> = { conveyor: 'R', emitter: 'R', spring: 'U' };
-const GOAL_FALLBACK: SkinEntry = { texture: 'kit-dungeon', frame: 41, origin: [0.5, 0.5], scale: 1 };
+const hash = (x: number, y: number, k = 0) => { let h = (Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663) ^ Math.imul(k + 7, 83492791)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+const WALL_FRAMES = [40, 40, 40, 40, 40, 40, 40, 28];
+const FLOOR_FRAMES = [0];
+const FLOOR_CRACKS = [24, 24, 12];
+const mulTint = (a: number, b: number) => (((((a >> 16) & 255) * ((b >> 16) & 255)) / 255) << 16) | (((((a >> 8) & 255) * ((b >> 8) & 255)) / 255) << 8) | ((((a & 255) * (b & 255)) / 255) & 255);
 
 export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: GridViewOptions = {}): GridView {
   const registry = opts.registry ?? createDefaultComponentRegistry();
@@ -75,7 +83,7 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
   root.setScale(opts.scale ?? 1);
   if (opts.depth !== undefined) root.setDepth(opts.depth);
   const layer = () => { const c = scene.add.container(0, 0); root.add(c); return c; };
-  const floorLayer = layer(), topLayer = layer(), goalLayer = layer(), beamLayer = layer(), objLayer = layer(), heroLayer = layer(), fxLayer = layer();
+  const backLayer = layer(), floorLayer = layer(), decorLayer = layer(), topLayer = layer(), propLayer = layer(), goalLayer = layer(), beamLayer = layer(), shadowLayer = layer(), objLayer = layer(), heroLayer = layer(), fxLayer = layer();
 
   const sprites = new Map<string, Phaser.GameObjects.Sprite>();
   const ents = new Map<string, Ent>();
@@ -88,6 +96,14 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
   let beams: Phaser.GameObjects.Sprite[] = [];
   let idle: Phaser.Tweens.Tween | undefined;
   let tint = 0xffffff;
+  let wallTint = 0xffffff, torchTint = 0xffffff;
+  let floorFrames = FLOOR_FRAMES;
+  const dressing = opts.decor !== false;
+  let decor: Phaser.GameObjects.GameObject[] = [];
+  const glows: Phaser.GameObjects.Ellipse[] = [];
+  const shadows = new Map<string, Phaser.GameObjects.Ellipse>();
+  const bobs = new Map<string, Phaser.Tweens.Tween>();
+  const flick = { a: 1 };
   let current = gridScene;
   let active: { next: GridScene } | null = null;
   let run = 0;
@@ -136,6 +152,19 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
       if (o.props.ignited === true) s.setTint(0xff9060);
     }
   }
+  function dressExtras(e: Ent, o: GridObject | undefined) {
+    bobs.get(e.key)?.stop(); bobs.delete(e.key);
+    const def = o ? registry.get(o.c) : undefined;
+    const casts = e.key === 'p' || def?.collision.pushable === true || def?.tags.includes('collectible') === true;
+    let sh = shadows.get(e.key);
+    if (dressing && casts && !sh) { sh = scene.add.ellipse(0, 0, cell * 0.7, cell * 0.28, 0x000000, 0.32); shadowLayer.add(sh); shadows.set(e.key, sh); }
+    if (sh) sh.setVisible(casts);
+    if (def?.tags.includes('collectible') && !destroyed) {
+      const base = e.sprite.y;
+      bobs.set(e.key, scene.tweens.add({ targets: e.sprite, y: base - cell * 0.09, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
+    }
+  }
+  function dropEnt(key: string) { bobs.get(key)?.stop(); bobs.delete(key); shadows.get(key)?.destroy(); shadows.delete(key); }
   function addEnt(key: string, id: number, comp: string, asset: string, entry: SkinEntry, into: Phaser.GameObjects.Container): Ent {
     const sprite = mk(entry, 0, 0, into);
     const e: Ent = { key, id, comp, asset, entry, sprite, cx: 0, cy: 0, base: unit * (entry.scale ?? 1) };
@@ -197,19 +226,54 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
     const entry = topEntry(id);
     const s = mk(entry, cx(x), cy(y), topLayer);
     const a = loopAnim(assetOf(id), entry); if (a) s.play(a);
-    s.setTint(tint);
+    const isWall = id === 'wall' && dressing;
+    if (isWall) s.setFrame(WALL_FRAMES[hash(x, y) % WALL_FRAMES.length]);
+    s.setTint(isWall ? mulTint(tint, wallTint) : tint);
     return s;
   }
+  const floorFrame = (x: number, y: number) => {
+    const h = hash(x, y, 3);
+    return dressing && h % 17 === 0 ? FLOOR_CRACKS[(h >>> 5) % 3] : floorFrames[h % floorFrames.length];
+  };
+  const isWallId = (sc: GridScene, x: number, y: number) => x < 0 || y < 0 || x >= sc.w || y >= sc.h || sc.terrain[y][x] === 'wall';
   function buildTerrain(sc: GridScene) {
     for (const r of terr.values()) { r.floor.destroy(); r.top?.destroy(); }
+    for (const d of decor) d.destroy();
+    decor = []; glows.length = 0;
     terr.clear(); terrainView.clear();
+    const W = sc.w * cell, H = sc.h * cell;
+    if (dressing) {
+      decor.push(scene.add.rectangle(W / 2 + 3, H / 2 + 4, W, H, 0x000000, 0.5));
+      backLayer.add(decor[decor.length - 1] as Phaser.GameObjects.Rectangle);
+    }
     for (let y = 0; y < sc.h; y++) for (let x = 0; x < sc.w; x++) {
       const k = `${x},${y}`;
-      const floor = mk(entryFor('floor'), cx(x), cy(y), floorLayer).setTint(tint);
+      const floor = mk(entryFor('floor'), cx(x), cy(y), floorLayer);
+      if (dressing) floor.setFrame(floorFrame(x, y)).setTint(mulTint(tint, (x + y) % 2 === 0 ? 0xffffff : 0xe8e0dc));
+      else floor.setTint(tint);
       const id = sc.terrain[y][x];
       const top = makeTop(id, x, y);
       terr.set(k, { floor, top, id });
       if (top) terrainView.set(k, top);
+      if (!dressing) continue;
+      if (!isWallId(sc, x, y) && isWallId(sc, x, y - 1)) { // soft ambient shadow under a north wall
+        const sh = scene.add.rectangle(cx(x), y * cell + cell * 0.22, cell, cell * 0.44, 0x000000, 0.3);
+        decorLayer.add(sh); decor.push(sh);
+      }
+      if (id === 'wall' && !isWallId(sc, x, y + 1) && y + 1 < sc.h) { // banners and torches on south-facing walls
+        const ht = hash(x, y, 5) % 6, hb = hash(x, y, 9) % 9;
+        if (ht !== 0 && hb === 0) { const b = mk(entryFor('banner'), cx(x), cy(y), propLayer); b.setTint(mulTint(tint, wallTint)); decor.push(b); }
+        else if (ht === 0) {
+          const t = mk(entryFor('torch'), cx(x), cy(y), propLayer); const a = loopAnim('torch', entryFor('torch')); if (a) t.play(a);
+          const g = scene.add.ellipse(cx(x), cy(y + 1) - 2, cell * 3.2, cell * 3.2, torchTint === 0xffffff ? 0xffa850 : torchTint, 0.2).setBlendMode(Phaser.BlendModes.ADD);
+          propLayer.add(g); decor.push(t, g); glows.push(g);
+        }
+      }
+    }
+    if (dressing) { // room frame
+      const fr = scene.add.rectangle(W / 2, H / 2, W + 2, H + 2).setStrokeStyle(2, 0x1a0d08, 1).setFillStyle();
+      const fr2 = scene.add.rectangle(W / 2, H / 2, W + 6, H + 6).setStrokeStyle(1, 0x7a5418, 0.85).setFillStyle();
+      propLayer.add(fr); propLayer.add(fr2); decor.push(fr, fr2);
     }
     dims = { w: sc.w, h: sc.h };
     size.width = sc.w * cell; size.height = sc.h * cell;
@@ -223,9 +287,10 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
       if (r.top) terrainView.set(k, r.top); else terrainView.delete(k);
     }
   }
-  const goalEntry = () => skinTable[opts.goalAsset ?? 'goal'] ?? GOAL_FALLBACK;
+  const goalEntry = () => skinTable[opts.goalAsset ?? 'exit'] ?? defaultSkin.grid.exit;
   const goal = mk(goalEntry(), 0, 0, goalLayer);
-  const glow = scene.add.ellipse(0, 0, cell * 1.5, cell * 1.5, 0xffc860, 0.32).setBlendMode(Phaser.BlendModes.ADD);
+  { const a = loopAnim('exit', goalEntry()); if (a) goal.play(a); }
+  const glow = scene.add.ellipse(0, 0, cell * 1.5, cell * 1.5, 0xffc860, 0.2).setBlendMode(Phaser.BlendModes.ADD);
   goalLayer.add(glow);
   function syncBeams(sc: GridScene) {
     for (const b of beams) b.destroy();
@@ -255,13 +320,13 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
     for (const o of sc.objects) {
       const key = `o${o.id}`; seen.add(key);
       let e = ents.get(key);
-      if (!e || e.comp !== o.c) { e?.sprite.destroy(); e = addEnt(key, o.id, o.c, assetOf(o.c), entryFor(o.c, assetOf(o.c)), objLayer); }
-      place(e, o.x, o.y); dress(e, o, sc);
+      if (!e || e.comp !== o.c) { if (e) dropEnt(key); e?.sprite.destroy(); e = addEnt(key, o.id, o.c, assetOf(o.c), entryFor(o.c, assetOf(o.c)), objLayer); }
+      place(e, o.x, o.y); dress(e, o, sc); dressExtras(e, o);
     }
-    for (const [k, e] of [...ents]) if (k !== 'p' && !seen.has(k)) { e.sprite.destroy(); ents.delete(k); sprites.delete(k); }
+    for (const [k, e] of [...ents]) if (k !== 'p' && !seen.has(k)) { dropEnt(k); e.sprite.destroy(); ents.delete(k); sprites.delete(k); }
     let p = ents.get('p');
     if (!p) { const asset = opts.playerAsset ?? 'hero'; p = addEnt('p', 0, 'player', asset, entryFor(asset), heroLayer); }
-    place(p, sc.player.x, sc.player.y); dress(p, undefined, sc);
+    place(p, sc.player.x, sc.player.y); dress(p, undefined, sc); dressExtras(p, undefined);
     p.sprite.setVisible(sc.status !== 'dead');
     syncBeams(sc);
     startIdle();
@@ -420,6 +485,10 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
       renderNow(next);
     },
     onEvent(cb) { listeners.add(cb); return () => { listeners.delete(cb); }; },
+    setTheme(t) {
+      tint = t.tint; wallTint = t.wallTint ?? 0xffffff; torchTint = t.torchTint ?? 0xffffff; floorFrames = t.floor ?? FLOOR_FRAMES;
+      cancel(); dims = { w: -1, h: -1 }; renderNow(current);
+    },
     setTint(c) { tint = c; for (const r of terr.values()) { r.floor.setTint(c); r.top?.setTint(c); } },
     destroy() {
       if (destroyed) return;
@@ -427,11 +496,22 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
       for (const l of [...live]) l.stop();
       destroyed = true;
       live.clear(); listeners.clear(); fxActive.clear(); fxFree.length = 0;
-      stopIdle(); glowTween.stop();
+      stopIdle(); glowTween.stop(); flickerTween.stop(); scene.events.off('postupdate', syncShadows);
+      for (const t of bobs.values()) t.stop();
+      bobs.clear(); shadows.clear(); glows.length = 0;
       root.destroy(true);
       sprites.clear(); ents.clear(); terr.clear(); terrainView.clear(); beams = [];
     },
   };
+  const syncShadows = () => {
+    for (const [k, sh] of shadows) {
+      const e = ents.get(k);
+      if (!e || !e.sprite.active) continue;
+      sh.setPosition(e.sprite.x, e.sprite.y + cell * 0.36).setVisible(e.sprite.visible).setAlpha(Math.min(1, e.sprite.alpha) * 0.9);
+    }
+  };
+  scene.events.on('postupdate', syncShadows);
+  const flickerTween = scene.tweens.add({ targets: flick, a: 0.55, duration: 130, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => { glows.forEach((g, i) => g.setAlpha(0.14 + 0.1 * (i % 2 ? flick.a : 1.55 - flick.a))); } });
   const glowTween = scene.tweens.add({ targets: glow, alpha: 0.12, scale: 1.25, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   scene.events.once('shutdown', view.destroy);
   renderNow(gridScene);

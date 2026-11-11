@@ -45,7 +45,7 @@
 .pk-hud-name { font: 700 1.1rem var(--pk-font); color: var(--pk-accent-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-hud-stats { display: flex; gap: 1.2rem; align-items: center; font-family: var(--pk-font); }
 .pk-hud-actions { display: flex; gap: .5rem; }
-.pk-stat { display: inline-flex; gap: .3rem; align-items: baseline; } .pk-stat b { font-size: 1.3rem; } .pk-stat i { font-style: normal; color: var(--pk-dim); } .pk-stat small { color: var(--pk-dim); } .pk-stat svg { align-self: center; }
+.pk-stat { display: inline-flex; gap: .3rem; align-items: baseline; white-space: nowrap; } .pk-stat b { font-size: 1.3rem; } .pk-stat i { font-style: normal; color: var(--pk-dim); } .pk-stat small { color: var(--pk-dim); } .pk-stat svg { align-self: center; }
 .pk-icon-btn { padding: 0; width: 44px; height: 44px; display: grid; place-items: center; }
 
 .pk-screen { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; overflow-y: auto; color: var(--pk-text); font-family: var(--pk-font-body); }
@@ -67,7 +67,7 @@
   .pk-touch { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 64px); gap: 8px; justify-content: center; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(var(--pk-panel-2), var(--pk-bg)); border-top: 3px solid var(--pk-accent); }
   .pk-dpad { width: 64px; height: 64px; padding: 0; display: grid; place-items: center; }
   .pk-dpad-U { grid-column: 2; grid-row: 1; } .pk-dpad-L { grid-column: 1; grid-row: 2; } .pk-dpad-D { grid-column: 2; grid-row: 2; } .pk-dpad-R { grid-column: 3; grid-row: 2; }
-  .pk-hud { padding: .4rem .6rem; } .pk-hud-stats { gap: .6rem; } .pk-stat small { display: none; } .pk-hud-name { font-size: .95rem; }
+  .pk-hud { padding: .4rem .6rem; gap: .4rem; } .pk-hud-stats { gap: .5rem; flex: none; } .pk-hud-title { flex: 1; } .pk-stat b { font-size: 1.05rem; } .pk-icon-btn { width: 38px; height: 38px; min-height: 38px; } .pk-hud-actions { gap: .3rem; } .pk-stat small { display: none; } .pk-hud-name { font-size: .95rem; }
 }
 
 @property --pk-r { syntax: '<percentage>'; inherits: false; initial-value: 150%; }
@@ -81,3 +81,10 @@
   .pk-iris { background: var(--pk-bg); } @keyframes pk-iris-close { from { opacity: 0 } to { opacity: 1 } } @keyframes pk-iris-open { from { opacity: 1 } to { opacity: 0 } }
   .pk-panel, .pk-scrim, .pk-stars-animate .pk-star { animation: none; }
 }
+
+.pk-checks { list-style: none; margin: 0 0 .9rem; padding: 0; display: grid; gap: .35rem; font-size: .95rem; }
+.pk-checks li { display: flex; align-items: center; gap: .6rem; padding: .3rem .6rem; border-radius: var(--pk-radius); background: color-mix(in srgb, var(--pk-panel-2) 80%, transparent); }
+.pk-check-mark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 700; font-size: .9rem; flex: none; }
+.pk-check-done { color: var(--pk-accent-hi); } .pk-check-done .pk-check-mark { background: var(--pk-star); color: var(--pk-on-accent); box-shadow: 0 0 8px var(--pk-glow); }
+.pk-check-miss { color: var(--pk-dim); } .pk-check-miss .pk-check-mark { background: color-mix(in srgb, var(--pk-panel) 60%, black); color: var(--pk-dim); }
+.pk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

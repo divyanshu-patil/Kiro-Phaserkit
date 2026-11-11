@@ -3,7 +3,7 @@
   "frameWidth": 16,
   "frameHeight": 16,
   "columns": 16,
-  "frameCount": 57,
+  "frameCount": 64,
   "assets": {
     "fire": {
       "start": 0,
@@ -119,6 +119,16 @@
       "start": 56,
       "frames": 1,
       "fps": 0
+    },
+    "exit": {
+      "start": 57,
+      "frames": 4,
+      "fps": 6
+    },
+    "torch": {
+      "start": 61,
+      "frames": 3,
+      "fps": 8
     }
   }
 }

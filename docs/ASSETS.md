@@ -89,3 +89,11 @@ Note: Tiny Dungeon has no true skeleton; `skeleton` is the bald fighter sprite. 
 | Music: menu, cellar, frost, foundry, sanctum, graveyard-1..4, boss | same file: note patterns (bass + lead + arpeggio) played by the step sequencer in `audio/web.ts`, crossfaded on switch | CC0 original (authored in this repo) |
 
 Event to sound mapping: `defaultAudioMap` in `synth-recipes.ts` (spread and override per game).
+
+## Fonts
+
+Elemental Escape bundles **Pixelify Sans** (`apps/puzzle-game/src/fonts/PixelifySans.ttf`, variable weight 400-700) via a local `@font-face`, so there is no network font dependency. License: SIL Open Font License 1.1 (`apps/puzzle-game/src/fonts/OFL.txt`), copyright 2021 The Pixelify Sans Project Authors. The CSS stack falls back to Trebuchet MS / system UI fonts.
+
+## Generated additions (Elemental Escape polish)
+
+`elements.png` gained `exit` (57+4, glowing stairs hatch, fps 6) and `torch` (61+3, wall torch flame, fps 8), skinned for both adapters. The grid view also uses Tiny Dungeon frames 0/1/12/13/24/25 (floor variety), 48-53 (sand floor, tinted per world), 40/57/58/59 (wall variants) and 29 (banner).

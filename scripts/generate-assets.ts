@@ -347,12 +347,34 @@ function metalCrate(): Frames {
   })];
 }
 
+function exitHatch(): Frames {
+  const steps = ['Y', 'O', 'k', 'b'];
+  return [0, 1, 2, 3].map((f) => sprite((c) => {
+    c.rect(1, 1, 14, 14, 'm'); c.rect(1, 1, 14, 1, 's'); c.rect(1, 1, 1, 14, 's'); c.rect(1, 14, 14, 1, 'd'); c.rect(14, 1, 1, 14, 'd');
+    c.rect(3, 3, 10, 10, 'n');
+    for (let i = 0; i < 4; i++) { const ch = steps[(i + f) % 4]!; c.rect(4 + i, 4 + i * 2, 8 - 2 * i, 2, ch); c.rect(4 + i, 4 + i * 2, 8 - 2 * i, 1, i === (3 - f + 4) % 4 ? 'w' : ch); }
+    const sp = [[3, 2], [12, 3], [13, 11], [2, 12]][f]!; c.set(sp[0]!, sp[1]!, 'Y'); c.set(sp[0]! + 1, sp[1]!, 'y');
+  }));
+}
+
+function torch(): Frames {
+  const tops = [4, 3, 4], sway = [0, 1, -1];
+  return [0, 1, 2].map((f) => {
+    const c = new Img(16, 16);
+    c.rect(7, 9, 2, 5, 'b'); c.rect(6, 8, 4, 1, 'm'); c.rect(7, 14, 2, 1, 'o');
+    for (let y = 8; y >= tops[f]!; y--) { const t = (8 - y) / (8 - tops[f]!), hw = 2.2 * Math.pow(1 - t, 0.7); for (let x = Math.round(8 + sway[f]! * t - hw); x <= Math.round(8 + sway[f]! * t + hw); x++) c.set(x, y, t < 0.45 ? 'Y' : 'O'); }
+    c.set(8, 7, 'w'); c.set(8 + sway[f]!, tops[f]! - 1, 'r');
+    return c;
+  });
+}
+
 // ================= SHEET: elements =================
 const ELEMENTS: [string, Frames, number][] = [
   ['fire', fire(), 8], ['water', water(), 4], ['ice', ice(), 3], ['frost-vent', frostVent(), 3], ['brush', brush(), 0], ['cracked-wall', crackedWall(), 0],
   ['spikes', spikes(), 0], ['plate', plate(), 0], ['spark', spark(), 6], ['portal', portal(), 8], ['emitter', emitter(), 0], ['mirror', mirror(), 0],
   ['receiver', receiver(), 0], ['magnet', magnet(), 3], ['crystal', crystal(), 5], ['conveyor', conveyor(), 10], ['spring', spring(), 12],
   ['door', door(), 0], ['explosion', explosion(), 14], ['smoke', smoke(), 6], ['ember', ember(), 0], ['beam', beam(), 12], ['metal-crate', metalCrate(), 0],
+  ['exit', exitHatch(), 6], ['torch', torch(), 8],
 ];
 
 const here = dirname(fileURLToPath(import.meta.url));

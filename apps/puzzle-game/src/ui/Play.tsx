@@ -32,8 +32,8 @@ export const PauseMenu = KitPause;
 export function Victory({ s, hasNext, onNext, onReplay, onMenu }: { s: EscapeSnapshot; hasNext: boolean; onNext: () => void; onReplay: () => void; onMenu: () => void }) {
   return (
     <VictoryCard
-      title="Room Cleared!" stars={s.starFlags} hasNext={hasNext} onNext={onNext} onReplay={onReplay} onMenu={onMenu}
-      notes={['Escaped the room', 'Every spark collected', s.par !== undefined ? `Within par (${s.par})` : 'Within par']}
+      title="Room Cleared!" stars={[s.stars >= 1, s.stars >= 2, s.stars >= 3]} hasNext={hasNext} onNext={onNext} onReplay={onReplay} onMenu={onMenu}
+      checks={[{ label: 'Escaped the room', done: s.starFlags[0] }, { label: 'Every spark collected', done: s.starFlags[1] }, { label: s.par !== undefined ? `Within par (${s.par} moves)` : 'Within par', done: s.starFlags[2] }]}
       summary={<><b data-testid="victory-moves">{s.moves}</b> moves{s.par !== undefined && <> vs par <b>{s.par}</b></>} &middot; <Spark size={13} /> <b>{s.sparks}</b> / {s.sparksTotal}</>}
     />
   );

@@ -7,7 +7,7 @@ import * as Phaser from 'phaser';
 import { PhaserGame, type PhaserGameHandle } from '@phaserkit/react';
 import { createEscapeBridge, type EscapeBridge, type EscapeCommand, type EscapeEvent, type EscapeSnapshot } from '../src/game/bridge.js';
 import { createEscapeGameConfig } from '../src/game/config.js';
-import { EscapeScene } from '../src/game/EscapeScene.js';
+import type { EscapeHandle } from '../src/game/EscapeScene.js';
 import { campaign } from '../src/levels.js';
 
 describe('EscapeScene (real Phaser)', () => {
@@ -20,8 +20,9 @@ describe('EscapeScene (real Phaser)', () => {
     const { unmount } = render(<PhaserGame ref={ref} config={config} bridge={bridge} />);
 
     await waitFor(() => expect(bridge.getSnapshot()?.levelName).toBe(campaign.levels[0].level.name), { timeout: 8000 });
-    const scene = ref.current!.getScene<EscapeScene>('EscapeScene')!;
-    expect(scene.view!.sprites.has('p')).toBe(true);
+    const scene = ref.current!.getScene('EscapeScene')!;
+    const h = () => scene.data.get('escape') as EscapeHandle | undefined;
+    expect(h()!.view!.sprites.has('p')).toBe(true);
     expect(bridge.getSnapshot()?.moves).toBe(0);
 
     bridge.send({ type: 'load-level', index: 0 });
@@ -34,12 +35,11 @@ describe('EscapeScene (real Phaser)', () => {
     expect(publishes - before).toBeLessThanOrEqual(2);
 
     const game = ref.current!.game;
-    const view = scene.view!;
+    const view = h()!.view!;
     unmount();
     await waitFor(() => expect(document.querySelectorAll('canvas').length).toBe(0));
     expect(game.isRunning && game.scene.getScenes(true).length > 0 && !ref.current).toBe(false);
-    expect(scene.view).toBeUndefined();
-    expect(scene.audio).toBeUndefined();
+    expect(h()).toBeUndefined();
     expect(view.container.active).toBe(false);
   }, 30000);
 });
