@@ -7,5 +7,11 @@
     "./grid": "./src/grid/index.ts",
     "./platformer": "./src/platformer/index.ts",
     "./testing": "./src/testing/index.ts"
+  },
+  "peerDependencies": {
+    "phaser": "^4.2.0"
+  },
+  "devDependencies": {
+    "phaser": "^4.2.1"
   }
 }

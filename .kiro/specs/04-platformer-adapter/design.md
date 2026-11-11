@@ -22,10 +22,23 @@ export interface ActorDelta {
 export interface ResolveContext { dt: number; cause: string }
 export function resolveEffect(effect: Effect, actor: ActorState, ctx: ResolveContext): ActorDelta;
 
-export interface BuildOptions { tileSize?: number; tickMs?: number; skin: Skin }
-export function buildLevel(scene: Phaser.Scene, level: Level, reg: Registry, rules: InteractionRule[], opts: BuildOptions):
+export interface BuildOptions {
+  tileSize?: number;      // default 32
+  tickMs?: number;        // default 1000
+  skin?: Skin;            // block id -> texture key or shape
+  playerTexture?: string;
+  playerColor?: number;
+  moveAccel?: number;     // horizontal acceleration, default 1200
+  inputX?: () => -1 | 0 | 1;
+}
+export function buildLevel(scene: Phaser.Scene, level: Level, reg: Registry, rules: InteractionRule[], opts?: BuildOptions):
   { player: Phaser.Physics.Arcade.Sprite; events: Phaser.Events.EventEmitter; destroy(): void };
 ```
+
+`Skin` accepts a texture key (`'ice': 'ice-texture'`) or a shape entry
+(`'ice': { color: 0x9ad9ff }`). A non-solid block with no effects is background
+and renders nothing unless the skin names it. Control input is supplied by the
+app through `inputX`; the glue does not read the keyboard.
 
 ## Mapping (effect → delta)
 | effect | delta |

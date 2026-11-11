@@ -1,7 +1,7 @@
 // Grid world model for the turn-based adapter.
 // This is pure TypeScript with no Phaser dependency.
 
-import { defaultLegend } from '../core/level.js';
+import { resolveLevelTiles } from '../core/level.js';
 import { PhaserKitError, PhaserKitErrorCode } from '../core/errors.js';
 import type { BlockDef, Level } from '../core/schema.js';
 import type { Registry } from '../core/registry.js';
@@ -72,33 +72,8 @@ export function createGridContext(registry: Registry, rules: InteractionRule[]):
   return { registry, rules: [...rules] };
 }
 
-function resolveGrid(level: Level, registry: Registry): string[][] {
-  const legend = { ...defaultLegend, ...level.legend };
-
-  return level.tiles.map((row, y) =>
-    [...row].map((char, x) => {
-      const blockId = legend[char];
-      if (!blockId) {
-        throw new PhaserKitError(
-          PhaserKitErrorCode.UNKNOWN_TILE,
-          `Unknown tile character '${char}' at row ${y}, col ${x}`,
-          { tileChar: char, row: y, col: x }
-        );
-      }
-      if (!registry.get(blockId)) {
-        throw new PhaserKitError(
-          PhaserKitErrorCode.UNKNOWN_TILE,
-          `Tile character '${char}' resolves to unknown block '${blockId}' at row ${y}, col ${x}`,
-          { tileChar: char, row: y, col: x }
-        );
-      }
-      return blockId;
-    })
-  );
-}
-
 export function createWorld(level: Level, registry: Registry): GridWorld {
-  const grid = resolveGrid(level, registry);
+  const grid = resolveLevelTiles(level, registry);
   const spawnBlock = grid[level.spawn.y]?.[level.spawn.x];
 
   if (!spawnBlock) {

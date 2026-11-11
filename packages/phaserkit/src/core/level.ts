@@ -34,6 +34,26 @@ function resolveTile(char: string, legend: Record<string, string>, row: number, 
   return blockId;
 }
 
+// Resolve a Level's characters to block ids and verify every id is registered.
+// Shared by both adapters so legend handling has one implementation.
+export function resolveLevelTiles(level: Level, registry: Registry): string[][] {
+  const legend = mergeLegend(level.legend);
+
+  return level.tiles.map((row, y) =>
+    [...row].map((char, x) => {
+      const blockId = resolveTile(char, legend, y, x);
+      if (!registry.get(blockId)) {
+        throw new PhaserKitError(
+          PhaserKitErrorCode.UNKNOWN_TILE,
+          `Tile character '${char}' resolves to unknown block '${blockId}' at row ${y}, col ${x}`,
+          { tileChar: char, row: y, col: x }
+        );
+      }
+      return blockId;
+    })
+  );
+}
+
 export function parseLevel(json: unknown, registry: Registry): Level {
   // Validate basic structure first
   const parsed = LevelSchema.safeParse(json);

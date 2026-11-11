@@ -18,6 +18,7 @@ export const PhaserKitErrorCode = {
   INVALID_RULE_NEIGHBORHOOD: 'INVALID_RULE_NEIGHBORHOOD',
   INVALID_GRID_SHAPE: 'INVALID_GRID_SHAPE',
   EMPTY_HISTORY: 'EMPTY_HISTORY',
+  ADAPTER_MISSING_EFFECT: 'ADAPTER_MISSING_EFFECT',
 } as const;
 
 export type PhaserKitErrorCode = (typeof PhaserKitErrorCode)[keyof typeof PhaserKitErrorCode];

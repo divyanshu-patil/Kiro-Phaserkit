@@ -4,7 +4,7 @@ import type { Level } from '../core/schema.js';
 import { createRegistry } from '../core/registry.js';
 import { PhaserKitError, PhaserKitErrorCode } from '../core/errors.js';
 import { builtinRules, type InteractionRule } from '../interactions/rules.js';
-import { createInteractionTicker } from './index.js';
+import { createInteractionTicker } from './interaction.js';
 import { createGridContext, createWorld, move } from '../grid/index.js';
 
 function captureError(fn: () => void): PhaserKitError {
