@@ -81,16 +81,16 @@ const nightBlue = 0x8a96d8;
 const platformerSkin: Record<string, SkinEntry> = {
   floor: T(122), wall: T(2), 'cracked-wall': el('cracked-wall', {}, G),
   fire: el('fire', {}, G), water: el('water', {}, G), ice: el('ice', {}, G), brush: el('brush', {}, G), 'frost-vent': el('frost-vent', {}, G),
-  spikes: T(68),
-  crate: T(26), barrel: D(82, {}, G), 'metal-crate': el('metal-crate', {}, G), magnet: el('magnet', {}, G),
-  spring: T(107, { anims: { launch: { frames: [108, 107], fps: 12, loop: false } } }), conveyor: el('conveyor', { anims: { run: { frames: range(36, 4), fps: 10, loop: true } } }, G),
+  spikes: el('spikes', {}, G),
+  crate: D(73, {}, G), barrel: D(82, {}, G), 'metal-crate': el('metal-crate', {}, G), magnet: el('magnet', {}, G),
+  spring: el('spring', { anims: springAnim }, G), conveyor: el('conveyor', { anims: { run: { frames: range(36, 4), fps: 10, loop: true } } }, G),
   plate: el('plate', { states: plateStates }, G), door: el('door', { frame: doorStates.closed, states: doorStates }, G), portal: el('portal', {}, G), spark: el('spark', {}, G),
   emitter: el('emitter', {}, G), mirror: el('mirror', {}, G), receiver: el('receiver', { states: recvStates }, G), crystal: el('crystal', { anims: crystalAnim }, G),
   // actors: 24px character sheet (skeleton/ghost/bat reuse dungeon sprites)
   hero: C(0, { anims: { idle: { frames: [0, 1], fps: 3, loop: true }, run: { frames: [0, 1], fps: 8, loop: true } } }),
   player: C(0, { anims: { idle: { frames: [0, 1], fps: 3, loop: true }, run: { frames: [0, 1], fps: 8, loop: true } } }),
   skeleton: D(86, { origin: [0.5, 1] }, G), ghost: D(121, { origin: [0.5, 1] }, G), spider: D(122, { origin: [0.5, 1] }, G), slime: C(18, { anims: { walk: { frames: [18, 19], fps: 5, loop: true } } }),
-  bat: C(24, { anims: { fly: { frames: [24, 25, 26, 25], fps: 8, loop: true } } }), wizard: D(84, { origin: [0.5, 1] }, G),
+  bat: D(120, { origin: [0.5, 1] }, G), wizard: D(84, { origin: [0.5, 1] }, G),
   chest: D(89, {}, G), potion: D(114, {}, G), sword: D(104, {}, G),
   // collectibles / props from the platformer sheet
   coin: T(151, { anims: { spin: { frames: [151, 152, 151, 152], fps: 5, loop: true } } }), gem: T(67), heart: T(44, { states: { full: 44, half: 45, empty: 46 } }), key: T(27),

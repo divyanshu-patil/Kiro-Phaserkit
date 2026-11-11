@@ -41,3 +41,16 @@ describe('default skin', () => {
     expect(Object.keys(ui.frames).sort()).toEqual([...uiFrames].sort());
   });
 });
+
+import { defaultSkin as skinForParity } from './skin-data.js';
+describe('shared components look identical in every adapter', () => {
+  // Terrain themes (floor/wall) may differ per adapter; every other shared component must use the same sprite.
+  const themed = new Set(['floor', 'wall']);
+  for (const c of [...sharedComponents, chargedCrystal].filter((c) => !themed.has(c.id))) {
+    it(c.id, () => {
+      const g = skinForParity.grid[c.visual.asset], p = skinForParity.platformer[c.visual.asset];
+      expect(g, 'grid skin').toBeTruthy(); expect(p, 'platformer skin').toBeTruthy();
+      expect([p.texture, p.frame, JSON.stringify(p.anims), JSON.stringify(p.states)]).toEqual([g.texture, g.frame, JSON.stringify(g.anims), JSON.stringify(g.states)]);
+    });
+  }
+});
