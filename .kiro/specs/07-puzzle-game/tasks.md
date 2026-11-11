@@ -1,0 +1,24 @@
+# Implementation Plan: Puzzle Game
+
+- [ ] 1. App scaffold
+  - [ ] 1.1 Create `apps/puzzle-game` with Vite + Phaser 4, depending on `phaserkit` via workspace
+    - _Requirements: 3.1, 5.1_
+  - [ ] 1.2 Create `skin.ts` with a spooky palette (placeholder shapes or emoji)
+    - _Requirements: 3.3, 4.2_
+- [ ] 2. Gameplay
+  - [ ] 2.1 Implement Boot (registry, rules, level loading with `parseLevel`) and Menu scenes
+    - _Requirements: 2.4_
+  - [ ] 2.2 Implement Play scene: render, keyboard + on-screen input, HUD, restart, undo
+    - _Requirements: 1.1, 1.4, 1.5, 4.3_
+  - [ ] 2.3 Handle `died`, `goal_reached`, `changed` events with messages and animations
+    - _Requirements: 1.2, 1.3, 4.1_
+- [ ] 3. Levels
+  - [ ] 3.1 Design five levels with the level-designer agent via MCP; include `solution` strings
+    - _Requirements: 2.1, 2.2, 2.3_
+  - [ ]* 3.2 Write `solutions.test.ts` replaying every solution headlessly
+    - _Requirements: 2.3_
+- [ ] 4. Reuse proof and delivery
+  - [ ] 4.1 Run `npm run verify:reuse` and fix any block-specific logic
+    - _Requirements: 3.2_
+  - [ ] 4.2 Deploy static build and record the URL in README
+    - _Requirements: 5.1_

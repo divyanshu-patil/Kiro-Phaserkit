@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+// Skeleton Crew reuse proof: apps must not contain block-specific logic.
+// Block ids may appear only in level JSON and in each app's skin.ts.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, basename } from 'node:path';
+
+const BLOCK_IDS = ['ice', 'spring', 'fire', 'water', 'spikes', 'conveyor'];
+const pattern = new RegExp(`['"\`](${BLOCK_IDS.join('|')})[a-z-]*['"\`]`, 'i');
+const roots = ['apps', 'playground/src'];
+const problems = [];
+
+function walk(dir) {
+  let entries = [];
+  try { entries = readdirSync(dir); } catch { return; }
+  for (const name of entries) {
+    if (name === 'node_modules' || name === 'dist') continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) { walk(p); continue; }
+    if (!/\.(ts|tsx|js|jsx)$/.test(name) || basename(name).startsWith('skin.')) continue;
+    readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
+      if (line.includes('phaserkit-allow')) return;
+      if (pattern.test(line)) problems.push(`${p}:${i + 1}: ${line.trim()}`);
+    });
+  }
+}
+
+roots.forEach(walk);
+if (problems.length) {
+  console.error('Block-specific logic found in apps:\n' + problems.join('\n'));
+  process.exit(1);
+}
+console.log('verify:reuse OK (no block-specific logic in apps)');

@@ -1,0 +1,24 @@
+# Implementation Plan: Platformer Game
+
+- [ ] 1. App scaffold
+  - [ ] 1.1 Create `apps/platformer` with Vite + Phaser 4 (Arcade Physics) depending on `phaserkit` via workspace
+    - _Requirements: 4.1, 4.3_
+  - [ ] 1.2 Create `skin.ts` (shared shape with the puzzle game)
+    - _Requirements: 4.2_
+- [ ] 2. Gameplay
+  - [ ] 2.1 Implement Boot and Play scenes using `buildLevel`
+    - _Requirements: 1.1, 2.1_
+  - [ ] 2.2 Implement input, camera follow, death/respawn counter, goal screen, touch controls
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+  - [ ] 2.3 Wire `tiles_changed` to a visible effect (flash or particles)
+    - _Requirements: 2.3_
+- [ ] 3. Levels
+  - [ ] 3.1 Design four levels; generate at least one through the `level-designer` agent and note it in README
+    - _Requirements: 2.2, 3.1, 3.2, 3.3_
+  - [ ]* 3.2 Write `levels.test.ts` (Properties 1 and 3)
+    - _Requirements: 3.1, 3.4_
+- [ ] 4. Reuse proof and delivery
+  - [ ] 4.1 Run `npm run verify:reuse`; remove any block-specific logic
+    - _Requirements: 2.1, 4.1_
+  - [ ] 4.2 Deploy static build and record the URL in README
+    - _Requirements: 4.3_

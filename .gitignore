@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+# IMPORTANT: do NOT ignore .kiro/ (the hackathon requires it to be committed)

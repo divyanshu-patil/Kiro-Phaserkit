@@ -1,0 +1,35 @@
+# Implementation Plan: Playground and Submission
+
+- [ ] 1. Playground
+  - [ ] 1.1 Scaffold `playground/` (Vite) importing `phaserkit`
+    - _Requirements: 1.6_
+  - [ ] 1.2 Palette and paintable editor producing valid level JSON
+    - _Requirements: 1.1, 1.5_
+  - [ ] 1.3 Grid-mode preview with interaction step button
+    - _Requirements: 1.2, 1.4_
+  - [ ] 1.4 Platformer-mode preview using `buildLevel`
+    - _Requirements: 1.2_
+  - [ ] 1.5 Conformance table (green/red) and "Copy MCP config" button
+    - _Requirements: 1.3_
+- [ ] 2. Docs and repo hygiene
+  - [ ] 2.1 Write README sections, `docs/blocks.md`, generate `docs/conformance.md`
+    - _Requirements: 2.1, 2.2_
+  - [ ] 2.2 Add GitHub Actions workflow; confirm license and that `.kiro/` is committed and not ignored
+    - _Requirements: 3.1, 3.2, 3.4_
+- [ ] 3. Deployment
+  - [ ] 3.1 Host both apps and the playground (GitHub Pages, Netlify or Vercel) and record URLs
+    - _Requirements: 1.6, 4.4_
+- [ ] 4. Submission
+  - [ ] 4.1 Record the 3-minute demo following the storyboard; upload to YouTube/Vimeo
+    - _Requirements: 4.3_
+  - [ ] 4.2 Write the Devpost description with a concrete Kiro example per feature; select Skeleton Crew
+    - _Requirements: 4.1, 4.2, 4.4_
+  - [ ] 4.3 Re-read the Devpost Rules tab and verify credits and any extra requirements
+    - _Requirements: 4.1_
+  - [ ] 4.4 Submit by Dec 3 and verify the submission shows as complete
+    - _Requirements: 4.1_
+- [ ]* 5. Bonus
+  - [ ]* 5.1 Publish a build blog post and a social post
+    - _Requirements: 5.1_
+  - [ ]* 5.2 Verify the Power manifest against the Powers docs and package `powers/phaserkit`
+    - _Requirements: 5.2_

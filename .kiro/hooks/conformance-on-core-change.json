@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run conformance when core changes",
+      "description": "Re-run the conformance suite whenever blocks, effects, interactions or adapters change.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/phaserkit/src/(blocks|effects|interactions|grid|platformer)/.*\\.ts$",
+      "action": { "type": "command", "command": "npm run test:conformance --silent" },
+      "timeout": 120
+    }
+  ]
+}

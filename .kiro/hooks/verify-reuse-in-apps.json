@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify apps contain no block logic",
+      "description": "Proof of reuse for Skeleton Crew: apps must not compare against block ids in code.",
+      "trigger": "PostFileSave",
+      "matcher": "apps/.*/src/.*\\.(ts|tsx)$",
+      "action": { "type": "command", "command": "node scripts/verify-no-block-logic.mjs" },
+      "timeout": 30
+    }
+  ]
+}

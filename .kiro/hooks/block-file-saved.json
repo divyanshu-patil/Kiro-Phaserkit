@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block file saved: verify pipeline",
+      "description": "When a block definition file changes, make sure it is registered, checked, documented and skinned.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/phaserkit/src/blocks/[^/]+\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A PhaserKit block definition file was just saved. Do the following and report briefly: (1) confirm the block is exported and registered in packages/phaserkit/src/blocks/index.ts; (2) call the phaserkit MCP tool check_block with the block's definition and list any failed checks; (3) make sure docs/blocks.md has a row for it and each app's skin.ts has a visual entry; (4) do NOT add behavior code to apps/ and do NOT edit unrelated files. If everything passes, reply with one line."
+      }
+    }
+  ]
+}
