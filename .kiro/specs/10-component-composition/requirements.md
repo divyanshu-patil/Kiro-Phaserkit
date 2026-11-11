@@ -6,6 +6,8 @@ PhaserKit is a reusable gameplay-component toolkit for Phaser 4, not a complete 
 
 This specification extends the existing block model and adapter architecture. It does not replace the pure core, grid adapter, interaction engine or conformance model.
 
+Composition is consumed by plain Phaser scenes and, optionally, by React web applications through `@phaserkit/react`. React is never a dependency of the composition runtime.
+
 ## Requirement 1: Independent component modules
 
 **User Story:** As a game developer, I want a gameplay component's visuals, behavior, physics and effects to be independently configurable, so that I can customize one aspect without rewriting the others.
@@ -120,3 +122,18 @@ This specification extends the existing block model and adapter architecture. It
 3. THE documentation SHALL show custom collision geometry independently of visual configuration.
 4. THE documentation SHALL show an optional per-component Phaser rendering effect or custom shader.
 5. THE documentation SHALL explain asset registration, animation definitions, custom behavior registration, module replacement and lifecycle cleanup.
+
+## Requirement 10: React integration boundary
+
+**User Story:** As a React web developer, I want to compose and customize PhaserKit components without letting React own the game runtime, so that I can build a React application around reusable gameplay components.
+
+### Acceptance Criteria
+1. THE composition contracts and runtime component API SHALL remain usable without React; no composition module SHALL import `react` or `react-dom`.
+2. THE optional `@phaserkit/react` package SHALL consume composition through public PhaserKit entry points only and SHALL NOT deep-import composition internals.
+3. React components, hooks and overlays SHALL NOT branch on block IDs; per-game visual skins SHALL be supplied as data (for example a skin mapping or component configuration), resolved by the runtime.
+4. Runtime composition state — Game Objects, physics bodies, animation state, effect handles and behavior instances — SHALL remain inside Phaser and SHALL NOT be stored in React state or recreated during React renders.
+5. WHEN React UI changes a visual, animation, behavior, physics or effect module THE change SHALL be requested through a typed command (or an explicit imperative call from an event handler) and applied by the runtime; React SHALL NOT mutate Phaser objects during render.
+6. THE system SHALL expose only typed, low-frequency module summaries or gameplay events to React; per-frame animation, body or physics updates SHALL NOT cross into React.
+7. WHEN a React application unmounts THE composed runtime components, their listeners, animation bindings, bodies and effect resources SHALL be disposed deterministically before the Phaser game is destroyed.
+8. TESTS SHALL verify that composition works headlessly without React, and that a React integration test can mount a composed component in a real Phaser instance, change a module through the public API, and unmount without leaks.
+9. THE documentation and example app SHALL show the same composed block rendered with two skins under a React shell with unchanged gameplay behavior.

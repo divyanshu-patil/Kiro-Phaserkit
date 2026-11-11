@@ -62,10 +62,20 @@ Implementation must follow the existing specs and adapter boundaries. Complete p
   - [ ] 8.6 Document public APIs and export them through supported package entry points.
   - _Requirements: 1–9_
 
+- [ ] 9. React integration boundary
+  - [ ] 9.1 Confirm every composition module is usable without React and is exported from a documented public entry point; add a check that core/runtime do not import React.
+  - [ ] 9.2 Define the typed command/handle path for React-initiated module updates (skin swap, behavior toggle, effect toggle) and the low-frequency summaries returned to React.
+  - [ ] 9.3 Ensure `@phaserkit/react` imports only public PhaserKit entries and never composition internals.
+  - [ ] 9.4 Add an example under `examples/react-example` that composes one block, shows two skins with identical behavior, toggles a behavior through the public path and disposes on unmount.
+  - [ ] 9.5 Add React boundary tests: headless composition tests, a real-Phaser React test for a module change, and an unmount leak check.
+  - [ ] 9.6 Document the React boundary in `docs/react.md` and the README.
+  - _Requirements: 10_
+
 ## Sequencing notes
 
 - Tasks 1–6 establish contracts and verify capabilities; keep pure-core work Phaser-free.
 - Task 7 depends on the Phaser adapter foundation in Spec 04. Do not duplicate or bypass its glue layer.
+- Task 9 depends on Spec 11 (`@phaserkit/react`) and must not introduce React into composition modules.
 - Use the existing `packages/phaserkit/assets/default/` directory. Do not create a second bundled asset root.
 - The grid adapter remains pure; grid rendering may consume logical visual mappings in the application layer.
 - Keep the implementation lean. Optional effects and custom physics extensions must not become mandatory dependencies.

@@ -11,6 +11,11 @@
   "peerDependencies": {
     "phaser": "^4.2.0"
   },
+  "peerDependenciesMeta": {
+    "phaser": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "phaser": "^4.2.1"
   }

@@ -10,6 +10,8 @@ The key invariant is:
 
 The pure TypeScript core owns serializable definitions, schemas, IDs and validation. Phaser 4 runtime integration owns textures, animation managers, Game Objects, physics bodies, event subscriptions, pipelines and shader resources.
 
+An optional React layer (`@phaserkit/react`, Spec 11) may mount the game and drive module changes through typed commands, but composition itself never depends on React.
+
 ## Architecture
 
 ```text
@@ -199,6 +201,22 @@ component.destroy();
 
 Final names/signatures must align with current package naming conventions and public exports.
 
+## React integration boundary
+
+`@phaserkit/react` is an optional consumer of the composition runtime, not part of it. The dependency direction is one-way:
+
+```text
+React app / @phaserkit/react  ->  public PhaserKit entries  ->  composition runtime (Phaser)
+                              ->  phaserkit/bridge (framework-agnostic)
+```
+
+- Composition, asset, animation, behavior, physics and effect modules stay React-free. `packages/phaserkit/src/**` must not import `react` or `react-dom`.
+- A React application mounts the game through `<PhaserGame>` (Spec 11). The scene composes components and owns every runtime handle. React receives a `PhaserGameHandle`, typed snapshots and events only.
+- UI-driven module changes (skin swap, behavior toggle, effect on/off) are expressed as typed bridge commands or explicit handle calls from React event handlers. They are never performed during render and never mutate a Phaser object directly.
+- A per-game skin is data: `skin.ts` or a `ComponentConfig` passed into the scene. React components read labels/metadata from the registry but do not contain per-block branches.
+- Runtime snapshots exposed to React are summaries at meaningful boundaries (for example the active skin id, enabled behavior id, or a gameplay status). Animation frames, physics bodies and effect uniforms stay inside Phaser.
+- On unmount the integration disposes the composed components (reverse of creation order) and then destroys the game. Scene shutdown must also dispose components when the scene restarts inside a still-mounted game.
+
 ## Grid adapter compatibility
 
 The grid adapter remains pure and does not create Phaser Game Objects. It continues to resolve gameplay semantics from block definitions. A grid game's renderer may use the same logical asset registry/skin concepts through its own rendering layer, but Phaser runtime handles must not leak into the grid world.
@@ -233,10 +251,17 @@ Use stable `PhaserKitError` codes consistent with the existing core. Define erro
 ### Conformance
 Existing block conformance remains independent of art, animation, shader and custom skins. The same gameplay block must continue to behave consistently in grid and platformer adapters.
 
+### React boundary tests
+- Composition and module-replacement tests run without React and without a DOM.
+- A boundary check fails if `packages/phaserkit/src/**` imports React or if `packages/react` imports PhaserKit internals.
+- A React integration test mounts a composed component in a real Phaser instance through `@phaserkit/react`, swaps a visual skin and toggles a behavior through the public command/API path, asserts gameplay semantics are unchanged, and unmounts without leaking the game, canvas, listeners or effects.
+- A high-frequency guard asserts that animation frames and physics bodies do not trigger React state updates.
+
 ## Implementation constraints
 
 - Do not turn PhaserKit into a scene editor, general-purpose game engine or full asset pipeline product.
 - Do not make Phaser a dependency of the pure core.
+- Do not make React a dependency of the composition runtime, Phaser runtime or pure core.
 - Do not serialize executable functions.
 - Do not embed shader code in gameplay behavior.
 - Do not hardcode default artwork paths in block definitions.

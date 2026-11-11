@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Skeleton Crew reuse proof: apps must not contain block-specific logic.
-// Block ids may appear only in level JSON and in each app's skin.ts.
+// Skeleton Crew reuse proof: apps, examples and playground must not contain
+// block-specific logic. Block ids may appear only in level JSON and in each
+// app's skin.ts. The examples/ directory is included because the React example
+// is in scope for the reuse check and the verify-reuse-in-apps hook watches it.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
 
 const BLOCK_IDS = ['ice', 'spring', 'fire', 'water', 'spikes', 'conveyor'];
 const pattern = new RegExp(`['"\`](${BLOCK_IDS.join('|')})[a-z-]*['"\`]`, 'i');
-const roots = ['apps', 'playground/src'];
+const roots = ['apps', 'examples', 'playground/src'];
 const problems = [];
 
 function walk(dir) {
@@ -26,7 +28,7 @@ function walk(dir) {
 
 roots.forEach(walk);
 if (problems.length) {
-  console.error('Block-specific logic found in apps:\n' + problems.join('\n'));
+  console.error('Block-specific logic found in apps/examples/playground:\n' + problems.join('\n'));
   process.exit(1);
 }
-console.log('verify:reuse OK (no block-specific logic in apps)');
+console.log('verify:reuse OK (no block-specific logic in apps, examples or playground)');

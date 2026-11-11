@@ -3,9 +3,9 @@
   "hooks": [
     {
       "name": "Verify apps contain no block logic",
-      "description": "Proof of reuse for Skeleton Crew: apps must not compare against block ids in code.",
+      "description": "Proof of reuse for Skeleton Crew: React and TypeScript app code must not compare against block ids.",
       "trigger": "PostFileSave",
-      "matcher": "apps/.*/src/.*\\.(ts|tsx)$",
+      "matcher": "(apps|examples)/.*/src/.*\\.(ts|tsx)$|playground/src/.*\\.(ts|tsx)$",
       "action": { "type": "command", "command": "node scripts/verify-no-block-logic.mjs" },
       "timeout": 30
     }
