@@ -27,7 +27,7 @@ Rules:
 ## Differentiators
 1. One block definition, two interpreters (grid adapter and platformer adapter), demonstrated in two separately playable React applications.
 2. A first-class React integration (`@phaserkit/react`) with typed components, hooks, lifecycle management and event/command communication — without letting React drive the game loop.
-3. Two deliberately different applications prove the toolkit is reusable beyond a single genre: **Crypt Slide** (turn-based grid puzzle) and **Graveyard Dash** (real-time physics platformer). They share PhaserKit block definitions and semantics, not game-specific controls, level layouts, or presentation.
+3. Two deliberately different applications prove the toolkit is reusable beyond a single genre: **Elemental Escape** (turn-based grid puzzle adventure, replaces Crypt Slide) and **Graveyard Dash** (real-time physics platformer). They share PhaserKit block definitions and semantics, not game-specific controls, level layouts, or presentation.
 4. A shared v1 element interaction table (water extinguishes fire, fire melts ice) used by both games; the engine is extensible, but the initial catalogue stays intentionally small.
 5. Verified blocks: every block passes a conformance suite in both adapters, and agent-authored blocks are checked before they are written to disk.
 6. Lean core that stays readable (Kiroween Skeleton Crew category).
@@ -69,3 +69,13 @@ V1 ships with the two explicit elemental transformations: water extinguishes fir
 - Core and Phaser runtime remain React-free; `@phaserkit/react` remains optional.
 - Adding a block means one data file plus automated checks (the `/add-block` workflow), with no app or React component branching on block ids.
 - A 3-minute demo shows at least three shared blocks interpreted in both games, one elemental interaction, the two distinct gameplay loops, the React integration, and an agent adding a block that must pass conformance.
+
+
+## v2 direction (component catalog, polished games)
+- The unit of reuse is the **component** (`ComponentDef`): data + registered behaviors. Blocks remain as the tile-level projection. See `docs/GAME_DESIGN.md` (authoritative for games, art, audio, component contract).
+- Three surfaces: Elemental Escape (`apps/puzzle-game`), Graveyard Dash (`apps/platformer`), Component Playground (`playground/`).
+- A custom component (Charged Crystal) is registered through the public plugin API and used in both games; games never switch on component ids.
+- Both games are polished indie experiences: real art (existing Kenney assets first, generated art for gaps), animation, SFX and music via the shared audio layer.
+
+## Positioning rule (binding): PhaserKit is "drei for Phaser"
+Phaser = three.js (the engine). PhaserKit = drei (premade, customizable components + defaults). Never change how people make Phaser games: no required Scene base class, no loop/config takeover; helpers take a plain `Phaser.Scene`, return real Phaser objects (sprite/body), are opt-in and piecemeal, and ship default art/audio with per-component overrides. New APIs are additive and backward compatible. Details: `docs/GAME_DESIGN.md` §0.

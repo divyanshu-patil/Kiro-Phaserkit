@@ -137,3 +137,45 @@ Composition is consumed by plain Phaser scenes and, optionally, by React web app
 7. WHEN a React application unmounts THE composed runtime components, their listeners, animation bindings, bodies and effect resources SHALL be disposed deterministically before the Phaser game is destroyed.
 8. TESTS SHALL verify that composition works headlessly without React, and that a React integration test can mount a composed component in a real Phaser instance, change a module through the public API, and unmount without leaks.
 9. THE documentation and example app SHALL show the same composed block rendered with two skins under a React shell with unchanged gameplay behavior.
+
+## Requirement 11: Cross-genre component reuse (v2 addition)
+
+**User Story:** As a developer, I want to define a component once and use it in a grid game and a physics platformer, so that I do not rewrite gameplay objects per genre.
+
+### Acceptance Criteria
+1. THE core SHALL expose a serializable `ComponentDef` (identity, category, kind, tags, visual with logical asset ids, collision, behaviors with params, properties, events, adapter coverage) per `docs/GAME_DESIGN.md` §5 and a `ComponentRegistry` (`createComponentRegistry`) with `registerComponent`, `defineBehavior`, `use(plugin)`, `get`, `list`, `validate`.
+2. THE registry SHALL reject unknown behavior kinds, invalid params, duplicate ids and missing adapter coverage with stable error codes (`UNKNOWN_BEHAVIOR`, `INVALID_BEHAVIOR_PARAM`, `DUPLICATE_COMPONENT`, `ADAPTER_COVERAGE_MISSING`).
+3. THE shared catalog SHALL define Explosive Barrel, Crate, Fire, Water, Ice, Spring, Conveyor, Pressure Plate, Door, Portal, Magnetic Object and Hazard once, with grid and platformer interpretations registered through the same public behavior contract (no private built-in fast path).
+4. THE same `ComponentDef` object SHALL be resolvable by both adapters; adapter-specific behavior SHALL live in registered handlers, not duplicated definitions.
+5. GAME code SHALL NOT switch on component ids; behavior is dispatched by behavior kind through the registry.
+
+## Requirement 12: Grid and platformer behavior contracts
+
+### Acceptance Criteria
+1. THE grid adapter SHALL provide `createScene`/`resolveTurn` with the phases in GAME_DESIGN §3.1; behaviors register for a phase and run in deterministic order; scenes are JSON-serializable; same input gives same output.
+2. THE platformer runtime SHALL provide `createPlatformerRuntime` instantiating objects from definitions with lifecycle hooks `create/update/onOverlap/onCollide/onEvent/destroy`, deterministic cleanup, and an event emitter.
+3. Behaviors SHALL communicate via named events (`ignite`, `extinguish`, `freeze`, `melt`, `explode`, `activate`, `deactivate`, `push`, `teleport`, `collect`, `charge`); games map events to audio/presentation.
+4. Pure parts of platformer handlers (force calculations, trigger decisions) SHALL be testable without Phaser.
+
+## Requirement 13: Custom component extensibility
+
+### Acceptance Criteria
+1. A custom component (**Charged Crystal**) SHALL be defined with public APIs, registered with `registry.use(plugin)` without modifying core, configured via level/object properties, and used in both games.
+2. Its grid handler SHALL act deterministically in the `fields` phase; its platformer handler SHALL create a force field affecting `metal`-tagged bodies and stun enemies.
+3. Registering a custom component whose behavior lacks a handler for an adapter SHALL fail unless that adapter is declared `none` with a reason.
+4. Documentation SHALL show the full plugin example and a test SHALL prove registration, level use and both interpretations.
+
+## Requirement 14: Audio architecture
+
+### Acceptance Criteria
+1. THE core SHALL provide a pure audio layer (`phaserkit/audio`): `SoundSpec` registration, `AudioMap` event→sound mapping, `createAudioController` with master/music/sfx volume, mute, persisted preferences through an injected storage, per-sound cooldown, music crossfade and `dispose`.
+2. THE runtime SHALL provide a Phaser/Web Audio player (file playback plus procedural synth recipes) and SHALL not require React.
+3. Components SHALL emit events only; mapping to sound happens in per-game `AudioMap`s.
+4. Tests SHALL cover mapping resolution, cooldown spam prevention, persistence, mute/volume, music switching and dispose.
+
+## Requirement 15: Asset organization
+
+### Acceptance Criteria
+1. Existing assets under `packages/phaserkit/assets/default/` SHALL be used first; generated missing assets SHALL live in `packages/phaserkit/assets/generated/` with their generator script.
+2. `ASSET_MANIFEST.json` SHALL record path, type, source (kenney/generated), license, dimensions, frame layout, animations and consuming game/component; `docs/ASSETS.md` SHALL summarise the audit.
+3. Visual definitions SHALL use logical asset ids resolved by each game's skin (see Req 2.3).

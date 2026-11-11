@@ -2,13 +2,27 @@
   "mcpServers": {
     "phaserkit": {
       "command": "npx",
-      "args": ["tsx", "packages/mcp-server/src/index.ts"],
+      "args": [
+        "tsx",
+        "packages/mcp-server/src/index.ts"
+      ],
       "disabled": false,
-      "autoApprove": ["list_blocks", "describe_block", "validate_level", "check_block"]
+      "autoApprove": [
+        "list_blocks",
+        "describe_block",
+        "validate_level",
+        "check_block",
+        "list_components",
+        "describe_component",
+        "check_component"
+      ]
     },
     "context7": {
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"],
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ],
       "disabled": false
     }
   }

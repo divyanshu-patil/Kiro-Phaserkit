@@ -17,6 +17,8 @@ phaserkit/
 │   │       ├── interactions/ # element rules + step/settle (pure)
 │   │       ├── grid/         # grid adapter (pure)
 │   │       ├── platformer/   # pure resolver + Phaser 4 glue (runtime subpath)
+│   │       ├── components/   # ComponentDef, registry, shared catalog, plugin contract (pure)
+│   │       ├── audio/        # AudioMap, controller, persisted prefs (pure); web.ts is browser-only
 │   │       ├── bridge/       # framework-agnostic typed command/event/snapshot bridge (pure)
 │   │       └── testing/      # conformance suite + kinematic sim (pure, subpath export)
 │   ├── react/                # Optional React integration (package name: @phaserkit/react)
@@ -28,7 +30,7 @@ phaserkit/
 │   │       └── types.ts            # public generic types
 │   └── mcp-server/           # PhaserKit MCP server (stdio)
 ├── apps/
-│   ├── puzzle-game/          # APPLICATION 1: Crypt Slide (React + Phaser)
+│   ├── puzzle-game/          # APPLICATION 1: Elemental Escape (React + Phaser)
 │   │   └── src/
 │   │       ├── main.tsx      # React root
 │   │       ├── App.tsx       # menus, level select, HUD, overlays
@@ -72,3 +74,8 @@ phaserkit/
 - Communication uses the typed bridge: React sends commands; Phaser publishes low-frequency snapshots and meaningful events.
 - Tests sit next to code as `*.test.ts` or `*.test.tsx`. Conformance and shared simulation tests live under `packages/phaserkit/src/testing/`.
 - `apps/*`, `playground/` and `examples/*` are scanned by `npm run verify:reuse`; `skin.ts` is the only permitted block-id mapping location.
+
+## v2 additions
+- `phaserkit/components` and `phaserkit/audio` are new public subpaths. Games read component ids only in level data and `skin.ts`.
+- Generated art lives in `packages/phaserkit/assets/generated/` (with `scripts/generate-assets.ts`); Kenney assets stay untouched in `assets/default/`.
+- Design source of truth: `docs/GAME_DESIGN.md`; asset audit: `docs/ASSETS.md`; screenshots: `docs/screenshots/`.

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Component file saved: verify registry and reuse",
+      "description": "When a shared component definition or behavior changes, validate the registry and run the cross-adapter tests.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/phaserkit/src/components/.*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A PhaserKit component file was saved. (1) Run `npx vitest run packages/phaserkit/src/components` and report failures. (2) Confirm the component is exported from components/catalog/index.ts, has a grid and platformer interpretation (or adapters.<x>='none' with reason), and has a skin entry in each app's skin.ts. (3) Do NOT add component-specific logic to apps/, packages/react or playground. Reply with one line if all pass."
+      }
+    }
+  ]
+}

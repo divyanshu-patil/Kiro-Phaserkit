@@ -40,3 +40,10 @@ Equivalent pnpm filters are allowed, for example `pnpm --filter @phaserkit/react
 
 ## Style
 Small modules, named exports, no default exports except React components where a default export improves ergonomics, no classes unless state requires it. Errors are `PhaserKitError` with a stable `code`. Public React APIs are generic and typed; no `any` in exported signatures.
+
+## v2 additions
+- Audio: pure controller in `phaserkit/audio`; `audio/web.ts` (Web Audio) is runtime-only. SFX = existing Kenney `.ogg` + original procedural recipes (CC0).
+- Component code: `packages/phaserkit/src/components/**` is pure (same ban list as core). Platformer handlers live under `src/platformer/`.
+- Browser verification uses Playwright/Chrome scripts in `scripts/`; screenshots go to `docs/screenshots/`.
+
+- Compatibility: PhaserKit helpers must work in an unmodified Phaser 4 scene (preload/create/update owned by the user). Do not subclass or monkey-patch Phaser classes, do not require a custom `Phaser.Game` config, and expose underlying Phaser objects on every handle.

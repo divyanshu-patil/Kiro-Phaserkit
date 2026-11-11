@@ -45,3 +45,5 @@
     - _Requirements: 5.1_
   - [ ]* 5.2 Verify the Power manifest against the Powers docs and package `powers/phaserkit`
     - _Requirements: 5.2_
+
+- [ ] v2. Component Playground: catalog, scene painter, inspector, dual previews, custom component registration, conformance panel (Req 6)

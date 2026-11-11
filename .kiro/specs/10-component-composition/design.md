@@ -267,3 +267,12 @@ Existing block conformance remains independent of art, animation, shader and cus
 - Do not hardcode default artwork paths in block definitions.
 - Do not couple block IDs to specific sprite filenames.
 - Keep optional modules optional and avoid unnecessary runtime overhead.
+
+## v2: Cross-genre components, plugin contract, audio (authoritative detail in `docs/GAME_DESIGN.md` §5–9)
+
+- `packages/phaserkit/src/components/` (pure): `types.ts` (ComponentDef/BehaviorDef/Plugin), `registry.ts`, `catalog/*.ts` (one data file per component), `behaviors/` (grid handlers as `GridBehavior`, registered through `reg.use`).
+- Grid engine in `packages/phaserkit/src/grid/scene.ts` + `turn.ts`; the legacy `move` adapter is retained for the original block conformance suite.
+- Platformer behaviors in `packages/phaserkit/src/platformer/runtime.ts` + `behaviors/`, with pure decision helpers in separate files that the conformance/tests import without Phaser.
+- Audio in `packages/phaserkit/src/audio/` (pure controller) and `.../audio/web.ts` (Web Audio player; browser-only, no React). Added to package exports as `phaserkit/audio` and `phaserkit/components`.
+- Dependency rule: `components` and `audio` core files obey the pure-core ban (no Phaser/React/DOM/Math.random/Date.now); `audio/web.ts` and platformer files are runtime-only.
+- Backward compatibility: a tile-kind `ComponentDef` can be projected to the legacy `BlockDef` (`toBlockDef`) so existing registry, MCP `check_block` and conformance keep working.

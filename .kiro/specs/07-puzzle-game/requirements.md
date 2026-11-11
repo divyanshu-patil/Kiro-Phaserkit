@@ -1,68 +1,51 @@
-# Requirements: Puzzle Game (Application 1)
+# Requirements: Elemental Escape (Application 1, `apps/puzzle-game`)
 
 ## Introduction
-"Crypt Slide" is a turn-based grid puzzle **React web application** that embeds a PhaserKit-powered Phaser game instance. React owns the application shell, menus, level selection, HUD and overlays. Phaser owns the grid world, its rendering and turn resolution. Game state is the pure `GridWorld`; the Phaser scene applies `move`/undo and publishes meaningful snapshots to React through a typed bridge. All block behavior comes from PhaserKit; neither layer implements block-specific behavior.
+Elemental Escape replaces the earlier "Crypt Slide" prototype. It is a turn-based grid puzzle adventure, a **React web application** embedding a PhaserKit-powered Phaser game. React owns the shell (title, level select, HUD, overlays, settings); Phaser owns the world, rendering, animation and audio playback; the pure grid engine in `phaserkit/grid` owns turn resolution. All component behavior comes from the shared PhaserKit component catalog. Full design: `docs/GAME_DESIGN.md` (sections 2, 3, 9–12).
+
+Reused from the prototype: React shell structure, bridge pattern, `PhaserGame` integration, session/history idea, test harness. Replaced: block-only world, five-level set, primitive rendering.
 
 ## Requirements
 
-### Requirement 1: Gameplay
-**User Story:** As a player, I want to guide a ghost to the exit through tricky blocks, so that I enjoy clever short puzzles.
-
+### Requirement 1: Core gameplay
+**User Story:** As a player, I want to manipulate elements and objects in a room and see the chain reaction, so that puzzles feel clever and fair.
 #### Acceptance Criteria
-1. WHEN the player presses an arrow key, WASD, or an on-screen direction button THE React UI SHALL send a typed move command through the game bridge; the Phaser scene SHALL call `move` from `phaserkit/grid`, render the resulting world, and publish the resulting snapshot and events.
-2. WHEN the world status becomes `dead` THE React UI SHALL show a death overlay naming the cause block, and pressing `R` or the overlay button SHALL send a restart command that resets the scene and history.
-3. WHEN the world status becomes `won` THE React UI SHALL show a completion overlay with the move count and a Next Level button; the button SHALL send a command that loads the next level.
-4. WHEN the player presses `Z` or the on-screen undo button THE React UI SHALL send an undo command; the scene SHALL restore the previous world using the grid adapter's history.
-5. THE React HUD SHALL show the level name, move count, and hint text when present.
-6. THE Phaser scene SHALL own the authoritative `GridWorld`, undo history and current level index. React SHALL NOT hold, mutate or mirror the authoritative world and SHALL NOT subscribe to per-frame updates.
-7. THE React application SHALL mount the game through `<PhaserGame>` from `@phaserkit/react`, and unmounting the application or navigating away SHALL destroy the Phaser game instance.
+1. WHEN the player presses an arrow key, WASD or an on-screen D-pad THE game SHALL resolve exactly one deterministic turn through `resolveTurn` (`phaserkit/grid`) and animate its events in order.
+2. THE turn SHALL support pushing crates and barrels, sliding on ice, conveyors, springs, magnets, portals, pressure plates/doors, fire spread, water, freezing, explosions, lasers and mirrors, as defined in GAME_DESIGN §3.3.
+3. Undo (`Z`) SHALL restore the previous scene exactly (unlimited), restart (`R`) SHALL reset the level; neither requires confirmation.
+4. WHEN the player enters a lethal cell or blast THE game SHALL show a failure state naming the cause, allow undo or restart, and play a failure effect.
+5. WHEN the player reaches the exit THE game SHALL show a victory sequence with moves, par, Sparks collected and star rating, and persist progress.
+6. Optional objectives: 3 collectible Sparks per level and a par move count.
+7. THE Phaser scene SHALL own the authoritative scene state and history; React SHALL receive snapshots at turn/status/level boundaries only.
 
-### Requirement 2: Levels
-#### Acceptance Criteria
-1. THE game SHALL ship five levels as JSON files in the shared level format with `mode: 'grid'`.
-2. THE levels SHALL introduce blocks progressively: 1 ice, 2 spring, 3 spikes and conveyor, 4 fire and water, 5 fire melting ice into water that extinguishes fire.
-3. EACH level SHALL include a `solution` string and a Vitest test SHALL replay every solution headlessly and assert the goal is reached.
-4. WHEN levels are loaded THE React app SHALL validate them with `parseLevel` before mounting the game and SHALL show a clear React error screen if any level is invalid.
-5. WHEN a level is selected THE React UI SHALL send a load-level command; the Phaser scene SHALL create a fresh world from the validated level and publish an initial snapshot.
+### Requirement 2: Campaign
+1. THE game SHALL ship 16 curated levels in 4 worlds (Cinder Cellar, Frost Vault, Powder Foundry, Arc Sanctum) per GAME_DESIGN §3.4.
+2. EVERY level SHALL declare `purpose`, `objective`, `introduces`, `combines`, `difficulty`, `par`, `learns`, an intended `solution`, and optional bonus.
+3. A Vitest test SHALL replay every `solution` headlessly and assert it wins; a solver test SHALL assert the minimal solution length equals `par`.
+4. Mechanics SHALL be introduced progressively: each world's first levels isolate a mechanic before combining.
+5. Levels SHALL be validated before mount; an invalid level SHALL show a React error screen.
+6. Completing level 16 SHALL show an ending screen; level unlocking is sequential with world-select.
 
-### Requirement 3: Reuse proof
-#### Acceptance Criteria
-1. THE app SHALL import only from public entry points: `phaserkit`, `phaserkit/grid`, `phaserkit/bridge`, and `@phaserkit/react`.
-2. THE app source, including `.tsx` files, SHALL contain no block-specific logic, verified by `npm run verify:reuse`.
-3. THE app SHALL map block ids to visuals only in `skin.ts` (colors/shapes/emoji), so a spooky skin can be swapped without touching game logic.
-4. React components, hooks, overlays and HUD code SHALL NOT branch on block ids; they display snapshots and send commands.
-5. THE game SHALL use the same registered PhaserKit block definitions as `apps/platformer`; it SHALL NOT maintain a puzzle-specific copy of block definitions or effects.
+### Requirement 3: Presentation
+1. Title screen, level select (worlds, stars, locks), HUD (level, moves/par, sparks, undo/restart/pause), pause, settings, victory, failure, ending, smooth fade/iris transitions.
+2. Visuals SHALL use the existing Tiny Dungeon sheet (hero, walls, floors, doors, crates, barrel, chests, potions) plus generated element art (fire, water, ice, portal, laser, mirror, plate, crystal, spark) that match its style. Primitive shapes MAY be used only for debug overlays.
+3. Hero and environment animations per GAME_DESIGN §11; every important action produces a visible response (flash, particles, tween, camera shake as appropriate).
+4. Distinct looks per component state (door open/closed, plate pressed, fire/ice/water, powered, charged).
+5. Layout SHALL be responsive (desktop, mobile < 768 px with touch D-pad).
 
-### Requirement 4: Feedback and polish
-#### Acceptance Criteria
-1. WHEN the interaction step returns `changes` THE Phaser scene SHALL animate the affected tiles (for example a short flash or particle) and publish a meaningful status event; React may show a brief non-block-specific notice.
-2. THE game SHALL use procedural shapes or CC0 assets and credit them in the README.
-3. THE game SHALL work with keyboard and with React-rendered on-screen buttons on mobile.
-4. React overlays and buttons SHALL be keyboard focusable and usable without requiring the canvas to capture focus.
+### Requirement 4: Audio
+1. THE game SHALL provide SFX for: move, push, slide, ignite, water, freeze, ice break, explosion, plate, door, portal, collect, puzzle complete, victory, failure/reset, UI hover/click.
+2. THE game SHALL play per-world music loops and a menu track; music/SFX volumes and mute SHALL persist and be editable in Settings and Pause.
+3. Sounds SHALL be triggered only through the shared `AudioMap` event mapping (GAME_DESIGN §9); component code never plays audio directly. Anti-spam cooldowns apply.
+4. Scene shutdown SHALL dispose audio nodes/timers.
 
-### Requirement 5: Cross-game reuse demonstration
-**User Story:** As a developer evaluating PhaserKit, I want to see blocks from the shared catalogue used in a different genre, so that I can verify the toolkit is reusable rather than tailored to this puzzle game.
+### Requirement 5: Reuse proof
+1. THE app SHALL import only public entries (`phaserkit`, `phaserkit/grid`, `phaserkit/bridge`, `phaserkit/audio`, `@phaserkit/react`).
+2. THE app SHALL contain no component-specific gameplay logic (`verify:reuse`); component ids appear only in level data and `skin.ts`.
+3. THE game SHALL use the same shared component definitions as Graveyard Dash and SHALL use the custom Charged Crystal registered through the public plugin API.
+4. React SHALL NOT own gameplay state or branch on component ids.
 
-#### Acceptance Criteria
-1. THE game SHALL use the same registered block definitions as `apps/platformer`; it SHALL NOT maintain a puzzle-specific copy of block definitions or effects.
-2. THE shipped levels SHALL visibly demonstrate at least four shared block types that are also used by the platformer (ice, spring, fire, water, spikes, or conveyors).
-3. THE README or demo guide SHALL identify the corresponding platformer example for each demonstrated shared block and explain that the grid adapter interprets its effect in turn-based grid movement.
-4. THE game SHALL remain independently playable with its own puzzle levels, React UI, controls, undo, and win/death flow; it SHALL NOT be a mode embedded in the platformer app.
-
-### Requirement 6: React integration and lifecycle
-**User Story:** As a React developer, I want the puzzle game's UI to be ordinary React while the game stays in Phaser, so that I can reuse the integration pattern.
-
-#### Acceptance Criteria
-1. THE app SHALL be a React 19 web application built with Vite and `@vitejs/plugin-react`.
-2. THE React root SHALL render the application shell and embed the game through `<PhaserGame>` with a scene class, game configuration and a typed bridge.
-3. THE integration SHALL survive React Strict Mode double mounting and SHALL destroy the previous game, listeners, canvas and observers on cleanup.
-4. THE app SHALL define a typed bridge with a low-frequency snapshot, meaningful events and commands; the scene SHALL publish snapshots only on turn/status/level changes.
-5. THE app SHALL show a React error boundary or fallback if the Phaser game fails to boot or a level fails to load.
-6. THE React application SHALL NOT run the game loop, update the world per frame, or recreate the Phaser game on ordinary state changes.
-7. THE game container SHALL be responsive and SHALL resize with its React layout.
-
-### Requirement 7: Delivery
-#### Acceptance Criteria
-1. THE game SHALL build to static files with `vite build` and be hosted at a public URL.
-2. THE built app SHALL run without a backend.
-3. THE app SHALL depend on the workspace `phaserkit` package and the optional `@phaserkit/react` package, both through public entry points.
+### Requirement 6: Lifecycle
+1. Strict Mode double mount, unmount-during-boot and remount SHALL leave no game, canvas, listener, timer, observer or audio node behind.
+2. A real Phaser smoke test SHALL mount the scene, receive a snapshot, send commands, unmount and assert cleanup.
+3. A React error boundary SHALL handle boot/level failures.

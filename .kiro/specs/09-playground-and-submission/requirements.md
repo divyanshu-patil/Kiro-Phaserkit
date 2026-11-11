@@ -46,3 +46,8 @@ The hosted playground is the project's working-app URL and the fastest way for a
 #### Acceptance Criteria
 1. WHERE time allows THE team SHOULD publish a blog post about the build and a social post, and check the Devpost rules for the exact bonus-prize requirements.
 2. WHERE time allows THE team SHOULD package the `powers/phaserkit` directory as a Kiro Power after verifying the manifest against the Powers documentation.
+
+### Requirement 6 (v2): Component Playground
+1. THE playground SHALL be a developer-facing surface (not a game) with: component catalog, shared scene painter, property/behavior inspector, interaction table, grid and platformer previews, and a live custom-component registration example (Charged Crystal) that appears in both previews.
+2. Both previews SHALL be built from the same component definitions and scene data; switching runtime context SHALL not change definitions.
+3. Scope is a practical showcase, not a full editor. See `docs/GAME_DESIGN.md` §13.

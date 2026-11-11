@@ -71,6 +71,39 @@ Implementation must follow the existing specs and adapter boundaries. Complete p
   - [ ] 9.6 Document the React boundary in `docs/react.md` and the README.
   - _Requirements: 10_
 
+## v2 additions: shared components, adapters, plugin contract, audio (Requirements 11–15)
+
+- [ ] 11. Component contract and registry (pure core, `packages/phaserkit/src/components/`)
+  - [ ] 11.1 `ComponentDef`, `BehaviorDef`, `ComponentPlugin` types + zod schemas + error codes
+  - [ ] 11.2 `createComponentRegistry` (register, defineBehavior, use, validate incl. adapter coverage) + tests
+  - [ ] 11.3 Shared catalog of the 12 components + Spark, Cracked Wall, Brush, Frost Vent, Laser Emitter, Mirror, Receiver, Magnet Block
+  - [ ] 11.4 Tests: reuse of one definition by both adapters; invalid/duplicate/coverage failures
+  - _Requirements: 11_
+- [ ] 12. Grid engine (`phaserkit/grid`)
+  - [ ] 12.1 `GridScene`, `createScene`, `resolveTurn` with phases; behavior registration for grid
+  - [ ] 12.2 Grid behaviors: push, slide, conveyor, spring, magnet, element rules, explosive, plate/door, portal, laser/mirror/receiver, hazard, collectible, goal
+  - [ ] 12.3 Determinism property tests, per-mechanic tests, BFS solver in `phaserkit/testing`
+  - _Requirements: 12_
+- [ ] 13. Platformer runtime behaviors (`phaserkit/platformer`)
+  - [ ] 13.1 `createPlatformerRuntime` + lifecycle hooks + event emitter
+  - [ ] 13.2 Platformer behaviors for the shared catalog (pure decision helpers tested headlessly)
+  - [ ] 13.3 Explosion radial impulse, portals, magnets, conveyors, springs, plates/doors, fire/ice/water
+  - _Requirements: 12_
+- [ ] 14. Custom component Charged Crystal
+  - [ ] 14.1 Plugin definition + grid and platformer handlers
+  - [ ] 14.2 Tests, docs example (`docs/components.md`), used in both games and the playground
+  - _Requirements: 13_
+- [ ] 15. Audio (`phaserkit/audio`)
+  - [ ] 15.1 SoundSpec/AudioMap/controller + tests (cooldown, persistence, mute, music switching, dispose)
+  - [ ] 15.2 Web Audio / Phaser player, procedural synth + music sequencer
+  - [ ] 15.3 React-free settings bridge command
+  - _Requirements: 14_
+- [ ] 16. Asset pipeline
+  - [ ] 16.1 `scripts/generate-assets.ts` creating missing element/prop sheets; manifest update; `docs/ASSETS.md`
+  - _Requirements: 15_
+- [ ] 17. Playground (Spec 09 task) consuming the registry, catalog, inspector and custom registration
+- [ ] 18. MCP: `list_components` / `describe_component` / `check_component` tools; conformance extended for component definitions
+
 ## Sequencing notes
 
 - Tasks 1–6 establish contracts and verify capabilities; keep pure-core work Phaser-free.
