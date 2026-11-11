@@ -11,7 +11,8 @@
     "./components": "./src/components/index.ts",
     "./audio": "./src/audio/index.ts",
     "./audio/web": "./src/audio/web.ts",
-    "./skin": "./src/skin/index.ts"
+    "./skin": "./src/skin/index.ts",
+    "./grid-view": "./src/view/grid-view.ts"
   },
   "peerDependencies": {
     "phaser": "^4.2.0"
