@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Beam Me Up",
+  "world": "Arc Sanctum",
+  "tiles": [
+    "############",
+    "#........#.#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "############"
+  ],
+  "objects": [
+    "............",
+    "..s.......E.",
+    ".a..c.dG..T.",
+    "............",
+    "..s.......s.",
+    ".@.m....pK..",
+    "............",
+    "............"
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "m": "magnetic-object",
+    "s": "spark",
+    "p": {
+      "c": "pressure-plate",
+      "props": {
+        "channel": "A"
+      }
+    },
+    "d": {
+      "c": "door",
+      "props": {
+        "channel": "A"
+      }
+    },
+    "T": {
+      "c": "door",
+      "props": {
+        "channel": "R1"
+      }
+    },
+    "G": {
+      "c": "receiver",
+      "props": {
+        "channel": "R1"
+      }
+    },
+    "a": {
+      "c": "laser-emitter",
+      "props": {
+        "dir": "R"
+      }
+    },
+    "K": {
+      "c": "charged-crystal",
+      "props": {
+        "radius": 3,
+        "polarity": "attract"
+      }
+    }
+  },
+  "meta": {
+    "purpose": "Teach lasers, receivers and the Charged Crystal.",
+    "objective": "Clear the beam so it reaches the receiver, then take the opened gate.",
+    "introduces": [
+      "laser-emitter",
+      "receiver",
+      "charged-crystal"
+    ],
+    "combines": [
+      "crate",
+      "pressure-plate",
+      "door",
+      "magnetic-object"
+    ],
+    "difficulty": "hard",
+    "learns": "Beams stop at crates and doors; the crystal drags metal onto plates.",
+    "optional": "Collect all 3 sparks",
+    "par": 17
+  },
+  "hint": "The beam is blocked by crates and closed doors. The crystal pulls metal toward itself.",
+  "solution": "RRRRUULUDRRRRURRU"
+}

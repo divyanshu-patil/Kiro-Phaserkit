@@ -93,6 +93,12 @@ describe('grid engine', () => {
     const { s } = run(make(['#######', '#.....#', '#######'], ['.......', '.M..m.E', '.@.....']), 'R');
     expect(at(s, 'magnetic-object').x).toBe(3);
   });
+  it('repelling magnet instances push metal away (regression: instance polarity was ignored)', () => {
+    const t = ['#######', '#.....#', '#######'];
+    const o = { ...OL, N: { c: 'magnet-block', props: { polarity: 'repel' } } };
+    const s = createScene({ version: 2, mode: 'grid', name: 't', tiles: t, objects: ['.......', '.N.m.E.', '.@.....'], objectLegend: o }, reg);
+    expect(at(run(s, 'D').s, 'magnetic-object').x).toBe(4);
+  });
   it('laser reflects off mirror and powers a receiver that opens a door', () => {
     const t = ['#######', '#.....#', '#.....#', '#.....#', '#######'];
     const s = make(t, ['.......', '.L../..', '.....r.', '.@..DE.', '.......']);

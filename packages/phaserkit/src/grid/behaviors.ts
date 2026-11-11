@@ -134,7 +134,8 @@ export const gridBehaviors: BehaviorDef[] = [
     grid: {
       phase: 'forces', order: 0,
       run(ctx) {
-        const { x, y, params } = ctx.self;
+        const { x, y, params, obj } = ctx.self;
+        const polarity = (obj?.props.polarity as string | undefined) ?? params.polarity; // per-instance property wins
         for (const dir of Object.keys(DIRS) as Dir[]) {
           for (let d = 1; d <= (params.range as number); d++) {
             const cx = x + DIRS[dir].dx * d, cy = y + DIRS[dir].dy * d;
@@ -142,7 +143,7 @@ export const gridBehaviors: BehaviorDef[] = [
             const occ = ctx.occupantAt(cx, cy);
             if (!occ) { if (ctx.terrainAt(cx, cy)?.collision.solid) break; continue; }
             if (occ.kind === 'object' && hasBehavior(ctx, occ.obj, 'magnetic') && isMetal(ctx, occ.obj) && occ.obj.props._mag !== ctx.scene.turn) {
-              const move = params.polarity === 'attract' ? OPPOSITE[dir] : dir;
+              const move = polarity === 'attract' ? OPPOSITE[dir] : dir;
               if (ctx.tryMove(occ, move)) { occ.obj.props._mag = ctx.scene.turn; ctx.emit('magnetized', { dir: move }); }
             }
             break;

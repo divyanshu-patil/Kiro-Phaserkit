@@ -12,7 +12,15 @@ import {
 const PHASES: GridPhase[] = ['motion', 'elements', 'forces', 'fields', 'mechanisms', 'resolve'];
 const MAX_RERUN = 8;
 
-export const cloneScene = (s: GridScene): GridScene => JSON.parse(JSON.stringify(s)) as GridScene;
+const cloneVal = (v: unknown): unknown => (Array.isArray(v) ? v.map(cloneVal) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cloneVal(x)])) : v);
+/** Deep copy of a (JSON-shaped) scene; hand-rolled because the solver clones it millions of times. */
+export const cloneScene = (s: GridScene): GridScene => ({
+  ...s,
+  terrain: s.terrain.map((r) => r.slice()),
+  objects: s.objects.map((o) => ({ ...o, props: cloneVal(o.props) as GridObject['props'] })),
+  player: { ...s.player }, goal: { ...s.goal },
+  powered: s.powered.slice(), beams: s.beams.map((b) => ({ ...b })),
+});
 
 export interface TurnResult { scene: GridScene; events: GridEvent[] }
 
@@ -193,8 +201,10 @@ function makeEngine(scene: GridScene, registry: ComponentRegistry, events: GridE
     if (phase === 'fields') { scene.powered = []; scene.beams = []; for (const o of scene.objects) delete o.props.hitBy; }
     for (let wave = 0; wave < MAX_RERUN; wave++) {
       rerunFlag = false;
+      const list = collect(phase);
+      if (!list.length) break; // nothing to run: skip the snapshot
       const before = cloneScene(scene);
-      for (const { inst, beh } of collect(phase)) {
+      for (const { inst, beh } of list) {
         if (inst.obj && !scene.objects.includes(inst.obj)) continue;
         if (scene.status !== 'playing' && phase !== 'resolve') break;
         beh.run!(makeCtx(inst, before));

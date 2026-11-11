@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Portal Hop",
+  "world": "Powder Foundry",
+  "tiles": [
+    "############",
+    "#.....#.F###",
+    "#...#.#X####",
+    "#^....#.####",
+    "############",
+    "#.......####",
+    "############"
+  ],
+  "objects": [
+    "............",
+    ".4..s..2....",
+    "..sb........",
+    ".....1.E....",
+    "............",
+    ".@...3.s....",
+    "............"
+  ],
+  "objectLegend": {
+    "1": {
+      "c": "portal",
+      "props": {
+        "channel": "X"
+      }
+    },
+    "2": {
+      "c": "portal",
+      "props": {
+        "channel": "X"
+      }
+    },
+    "3": {
+      "c": "portal",
+      "props": {
+        "channel": "Y"
+      }
+    },
+    "4": {
+      "c": "portal",
+      "props": {
+        "channel": "Y"
+      }
+    },
+    "b": "explosive-barrel",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach portals as remote delivery.",
+    "objective": "Send the barrel through the portal to blow open the vault, then follow it.",
+    "introduces": [
+      "portal"
+    ],
+    "combines": [
+      "explosive-barrel",
+      "cracked-wall",
+      "fire"
+    ],
+    "difficulty": "hard",
+    "learns": "Portals deliver objects where you cannot reach, and exits must be clear.",
+    "optional": "Collect all 3 sparks",
+    "par": 14
+  },
+  "hint": "Portals link two cells. Whatever you push in comes out the other side, next to the fire.",
+  "solution": "RRRRRRDLDRRRDD"
+}

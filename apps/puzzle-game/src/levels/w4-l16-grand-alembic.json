@@ -1,0 +1,113 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Grand Alembic",
+  "world": "Arc Sanctum",
+  "tiles": [
+    "#############",
+    "#...........#",
+    "#.....#####.#",
+    "#..........X#",
+    "#.....#...F.#",
+    "#.....#...#.#",
+    "#.....#######",
+    "#...........#",
+    "#.........###",
+    "#############"
+  ],
+  "objects": [
+    ".............",
+    ".a...s.....\\.",
+    ".............",
+    ".@....db>>...",
+    ".............",
+    "...m.....s.G.",
+    ".............",
+    "..........TE.",
+    ".N.....pKs...",
+    "............."
+  ],
+  "objectLegend": {
+    "b": "explosive-barrel",
+    "m": "magnetic-object",
+    "s": "spark",
+    "N": {
+      "c": "magnet-block",
+      "props": {
+        "polarity": "repel"
+      }
+    },
+    "p": {
+      "c": "pressure-plate",
+      "props": {
+        "channel": "A"
+      }
+    },
+    "d": {
+      "c": "door",
+      "props": {
+        "channel": "A"
+      }
+    },
+    "T": {
+      "c": "door",
+      "props": {
+        "channel": "R1"
+      }
+    },
+    "G": {
+      "c": "receiver",
+      "props": {
+        "channel": "R1"
+      }
+    },
+    ">": {
+      "c": "conveyor",
+      "props": {
+        "dir": "R"
+      }
+    },
+    "a": {
+      "c": "laser-emitter",
+      "props": {
+        "dir": "R"
+      }
+    },
+    "\\": {
+      "c": "mirror",
+      "props": {
+        "orient": "\\"
+      }
+    },
+    "K": {
+      "c": "charged-crystal",
+      "props": {
+        "radius": 3,
+        "polarity": "attract"
+      }
+    }
+  },
+  "meta": {
+    "purpose": "Finale: every mechanic works together.",
+    "objective": "Relay the metal crate onto the plate, send the barrel down the belt to shatter the wall, and let the laser open the exit.",
+    "introduces": [],
+    "combines": [
+      "magnet-block",
+      "charged-crystal",
+      "pressure-plate",
+      "door",
+      "conveyor",
+      "explosive-barrel",
+      "cracked-wall",
+      "laser-emitter",
+      "mirror",
+      "receiver"
+    ],
+    "difficulty": "finale",
+    "learns": "Chain simple machines: force fields feed plates, belts deliver blasts, beams carry the result.",
+    "optional": "Collect all 3 sparks",
+    "par": 26
+  },
+  "hint": "The repelling magnet kicks the metal crate into the crystal field. Mind the blast, and keep the beam clear.",
+  "solution": "DRRDDDUUUURRRRLLDDDDRRRRRR"
+}

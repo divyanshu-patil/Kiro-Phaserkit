@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Heavy Lifting",
+  "world": "Cinder Cellar",
+  "tiles": [
+    "###########",
+    "#.....W...#",
+    "#.....W...#",
+    "#...#.W...#",
+    "#.....W...#",
+    "#.....W...#",
+    "#.....W...#",
+    "###########"
+  ],
+  "objects": [
+    "...........",
+    "..s......s.",
+    "...........",
+    "...c.....E.",
+    "...........",
+    "........s..",
+    ".@.........",
+    "..........."
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach pushing and the crate-bridge.",
+    "objective": "Bridge the river with the crate.",
+    "introduces": [
+      "crate",
+      "water"
+    ],
+    "combines": [
+      "movement"
+    ],
+    "difficulty": "easy",
+    "learns": "Crates fill water; a pillar means you must reposition the crate first.",
+    "optional": "Collect all 3 sparks",
+    "par": 15
+  },
+  "hint": "A crate pushed into water becomes a bridge. Line it up first.",
+  "solution": "UURRULURRRRRDRR"
+}

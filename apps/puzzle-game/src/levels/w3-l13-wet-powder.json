@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Wet Powder",
+  "world": "Powder Foundry",
+  "tiles": [
+    "#############",
+    "#....########",
+    "#....##F#F#.#",
+    "#....IIII.X.#",
+    "#....########",
+    "#....########",
+    "#############"
+  ],
+  "objects": [
+    ".............",
+    ".s..s........",
+    ".............",
+    "..cb.......E.",
+    ".............",
+    ".@.s.........",
+    "............."
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "b": "explosive-barrel",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Order puzzle: water, fire and powder.",
+    "objective": "Plug the melted gap with the crate first, then slide the barrel into the second fire from a safe distance.",
+    "introduces": [
+      "ordering"
+    ],
+    "combines": [
+      "ice",
+      "fire",
+      "water",
+      "crate",
+      "explosive-barrel",
+      "cracked-wall"
+    ],
+    "difficulty": "hard",
+    "learns": "Meltwater extinguishes fire, and a blast needs two cells of clearance.",
+    "optional": "Collect all 3 sparks",
+    "par": 24
+  },
+  "hint": "The fire melts the lane and the meltwater puts it out. A crate must plug the gap before the barrel can pass.",
+  "solution": "URRUDLLURRRUULDLDRRRRRRR"
+}

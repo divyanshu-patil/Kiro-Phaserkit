@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Cold Snap",
+  "world": "Frost Vault",
+  "tiles": [
+    "######V#####",
+    "#....WWW...#",
+    "#....WWW...#",
+    "#....WWW...#",
+    "#....WWW...#",
+    "#....WWW...#",
+    "#....WWW...#",
+    "############"
+  ],
+  "objects": [
+    "............",
+    "............",
+    "..c......s..",
+    "..........E.",
+    "...c.....s..",
+    "............",
+    ".@........s.",
+    "............"
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach the frost vent and freezing water.",
+    "objective": "Cross the river using the frozen cell and two crates.",
+    "introduces": [
+      "frost-vent"
+    ],
+    "combines": [
+      "water",
+      "ice",
+      "crate"
+    ],
+    "difficulty": "medium",
+    "learns": "Only the water touching the vent freezes, so the crossing row is fixed.",
+    "optional": "Collect all 3 sparks",
+    "par": 27
+  },
+  "hint": "The frost vent freezes the water beside it. Ice carries a crate further than you expect.",
+  "solution": "URRUULULURRRDDLULURRRRRDDRR"
+}

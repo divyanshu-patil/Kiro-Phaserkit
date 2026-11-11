@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Fire & Brush",
+  "world": "Cinder Cellar",
+  "tiles": [
+    "####FBBB####",
+    "#######B####",
+    "#.....#B####",
+    "#...BBBB####",
+    "#..........#",
+    "#.....#WW###",
+    "############"
+  ],
+  "objects": [
+    "............",
+    "............",
+    "............",
+    "....s.......",
+    ".@.....cc.E.",
+    "..s..s......",
+    "............"
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach fire spread and burning.",
+    "objective": "Let the brush fire burn the crates blocking the corridor, then walk through once the flames die.",
+    "introduces": [
+      "fire",
+      "brush"
+    ],
+    "combines": [
+      "crate",
+      "water"
+    ],
+    "difficulty": "easy",
+    "learns": "Fire follows brush, burns wood, and is quenched by adjacent water.",
+    "optional": "Collect all 3 sparks",
+    "par": 11
+  },
+  "hint": "Fire creeps along dry brush and burns wooden crates. Water puts it out.",
+  "solution": "UDRRRRRRRRR"
+}

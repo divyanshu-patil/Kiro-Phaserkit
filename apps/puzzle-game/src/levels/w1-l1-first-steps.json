@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "First Steps",
+  "world": "Cinder Cellar",
+  "tiles": [
+    "##########",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "##########"
+  ],
+  "objects": [
+    "..........",
+    "..s....s..",
+    "..........",
+    ".@......E.",
+    "..........",
+    "....s.....",
+    ".........."
+  ],
+  "objectLegend": {
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach movement and the exit.",
+    "objective": "Reach the stairs.",
+    "introduces": [
+      "movement",
+      "exit",
+      "spark"
+    ],
+    "combines": [],
+    "difficulty": "intro",
+    "learns": "Every key press is one turn.",
+    "optional": "Collect all 3 sparks",
+    "par": 7
+  },
+  "hint": "Arrow keys or WASD move one cell per turn. Walk to the stairs.",
+  "solution": "RRRRRRR"
+}

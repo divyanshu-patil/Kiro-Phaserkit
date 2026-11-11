@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Conveyor Shuffle",
+  "world": "Frost Vault",
+  "tiles": [
+    "############",
+    "#..........#",
+    "#.##########",
+    "#.##########",
+    "#.##########",
+    "#..........#",
+    "#..........#",
+    "#...^^...^.#",
+    "############"
+  ],
+  "objects": [
+    "............",
+    "..i<<.s...E.",
+    "............",
+    ".d..........",
+    "............",
+    ".........s..",
+    "..c.>>>>p...",
+    ".@s.........",
+    "............"
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark",
+    "p": {
+      "c": "pressure-plate",
+      "props": {
+        "channel": "A"
+      }
+    },
+    "d": {
+      "c": "door",
+      "props": {
+        "channel": "A"
+      }
+    },
+    ">": {
+      "c": "conveyor",
+      "props": {
+        "dir": "R"
+      }
+    },
+    "<": {
+      "c": "conveyor",
+      "props": {
+        "dir": "L"
+      }
+    },
+    "i": {
+      "c": "spring",
+      "props": {
+        "dir": "R"
+      }
+    }
+  },
+  "meta": {
+    "purpose": "Combine conveyor, spring and crate-on-plate.",
+    "objective": "Ride a crate to the plate, then spring over the belts to the exit.",
+    "introduces": [
+      "conveyor",
+      "spring"
+    ],
+    "combines": [
+      "crate",
+      "pressure-plate",
+      "door"
+    ],
+    "difficulty": "medium",
+    "learns": "Belts move crates for you; springs hop you over belts.",
+    "optional": "Collect all 3 sparks",
+    "par": 16
+  },
+  "hint": "Belts carry anything standing on them. Springs fling you three cells. Let the crate do the work on the plate.",
+  "solution": "URRULLUUUURRRRRR"
+}

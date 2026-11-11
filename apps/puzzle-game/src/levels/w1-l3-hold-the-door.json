@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Hold the Door",
+  "world": "Cinder Cellar",
+  "tiles": [
+    "###########",
+    "#.....#...#",
+    "#.....#...#",
+    "#.........#",
+    "#.....#...#",
+    "#.....#...#",
+    "#.....#...#",
+    "###########"
+  ],
+  "objects": [
+    "...........",
+    ".........s.",
+    "...........",
+    "..c...d..E.",
+    "...........",
+    ".@..p....s.",
+    "..s........",
+    "..........."
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark",
+    "p": {
+      "c": "pressure-plate",
+      "props": {
+        "channel": "A"
+      }
+    },
+    "d": {
+      "c": "door",
+      "props": {
+        "channel": "A"
+      }
+    }
+  },
+  "meta": {
+    "purpose": "Teach plate, door and weight.",
+    "objective": "Park the crate on the plate, then walk through the door.",
+    "introduces": [
+      "pressure-plate",
+      "door"
+    ],
+    "combines": [
+      "crate"
+    ],
+    "difficulty": "easy",
+    "learns": "Standing on a plate is not enough, you must leave something on it.",
+    "optional": "Collect all 3 sparks",
+    "par": 14
+  },
+  "hint": "A door stays open only while something heavy sits on its plate. You will want to leave a crate behind.",
+  "solution": "UURRURDDURRRRR"
+}

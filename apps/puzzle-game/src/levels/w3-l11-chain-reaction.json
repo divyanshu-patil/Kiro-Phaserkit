@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Chain Reaction",
+  "world": "Powder Foundry",
+  "tiles": [
+    "############",
+    "######..####",
+    "######X#####",
+    "#......#####",
+    "#......X..##",
+    "#.....F#####",
+    "#......#####",
+    "############"
+  ],
+  "objects": [
+    "............",
+    ".......E....",
+    "............",
+    "....b.......",
+    "..b>>>..ss..",
+    "............",
+    ".@.s........",
+    "............"
+  ],
+  "objectLegend": {
+    "b": "explosive-barrel",
+    "s": "spark",
+    ">": {
+      "c": "conveyor",
+      "props": {
+        "dir": "R"
+      }
+    }
+  },
+  "meta": {
+    "purpose": "Teach barrel chains.",
+    "objective": "Set up two barrels so one belt-delivered detonation destroys both cracked walls.",
+    "introduces": [
+      "chain-explosion"
+    ],
+    "combines": [
+      "explosive-barrel",
+      "conveyor",
+      "cracked-wall",
+      "fire"
+    ],
+    "difficulty": "medium",
+    "learns": "A blast ignites barrels in its 3x3 area, so order and placement matter.",
+    "optional": "Collect all 3 sparks",
+    "par": 16
+  },
+  "hint": "Explosions set off neighbouring barrels. Place one barrel next to where the other will land.",
+  "solution": "UUURRRLLLDRRUUUR"
+}

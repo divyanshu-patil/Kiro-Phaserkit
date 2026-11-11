@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Mirror Maze",
+  "world": "Arc Sanctum",
+  "tiles": [
+    "############",
+    "#..........#",
+    "#.......#.##",
+    "#.......#.##",
+    "#.......#.##",
+    "#...#####.##",
+    "##.........#",
+    "#..........#",
+    "############"
+  ],
+  "objects": [
+    "............",
+    ".a..c....\\..",
+    ".@..........",
+    ".s.......c..",
+    "............",
+    "............",
+    "...G..c../..",
+    ".ET....s.s..",
+    "............"
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark",
+    "T": {
+      "c": "door",
+      "props": {
+        "channel": "R1"
+      }
+    },
+    "G": {
+      "c": "receiver",
+      "props": {
+        "channel": "R1"
+      }
+    },
+    "a": {
+      "c": "laser-emitter",
+      "props": {
+        "dir": "R"
+      }
+    },
+    "/": {
+      "c": "mirror",
+      "props": {
+        "orient": "/"
+      }
+    },
+    "\\": {
+      "c": "mirror",
+      "props": {
+        "orient": "\\"
+      }
+    }
+  },
+  "meta": {
+    "purpose": "Teach mirrors and blockers.",
+    "objective": "Clear three crates from the beam path so it bounces to the receiver.",
+    "introduces": [
+      "mirror"
+    ],
+    "combines": [
+      "laser-emitter",
+      "receiver",
+      "crate",
+      "door"
+    ],
+    "difficulty": "hard",
+    "learns": "Push blockers past the mirror cells, not onto them.",
+    "optional": "Collect all 3 sparks",
+    "par": 33
+  },
+  "hint": "Mirrors bend the beam ninety degrees. Anything solid in its way must be shoved out of the line.",
+  "solution": "RURRRRRRRDDDDDLDLLLURRRRLDLLLLLLL"
+}

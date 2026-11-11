@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Thaw",
+  "world": "Frost Vault",
+  "tiles": [
+    "############",
+    "#....F..F.##",
+    "#..IIIIIII.#",
+    "#...######.#",
+    "#...######.#",
+    "#...######.#",
+    "#...########",
+    "############"
+  ],
+  "objects": [
+    "............",
+    ".s.....s....",
+    "............",
+    "..c.........",
+    "............",
+    "..c.......E.",
+    ".@.s........",
+    "............"
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Combine ice, fire melt and crate bridging.",
+    "objective": "Slide crates down the ice lane to fill the melted gaps.",
+    "introduces": [
+      "melting"
+    ],
+    "combines": [
+      "ice",
+      "fire",
+      "crate",
+      "water"
+    ],
+    "difficulty": "medium",
+    "learns": "Ice melts one turn after fire touches it; a crate sliding on ice does not stop until it hits something.",
+    "optional": "Collect all 3 sparks",
+    "par": 17
+  },
+  "hint": "Fire melts ice into water. A crate sliding down the lane will plug the gap.",
+  "solution": "UUUURRURRRRRDRDDD"
+}

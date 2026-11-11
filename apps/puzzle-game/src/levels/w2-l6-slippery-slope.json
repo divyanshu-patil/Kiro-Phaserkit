@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Slippery Slope",
+  "world": "Frost Vault",
+  "tiles": [
+    "############",
+    "#.II##.I#II#",
+    "#I^I.#I..I##",
+    "#.###I.#####",
+    "#I.I.#I...##",
+    "###II...#II#",
+    "#I.I##^###.#",
+    "############"
+  ],
+  "objects": [
+    "............",
+    ".@........s.",
+    "............",
+    ".....s......",
+    "............",
+    "............",
+    ".s........E.",
+    "............"
+  ],
+  "objectLegend": {
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach ice and sliding.",
+    "objective": "Slide from stop to stop to reach the stairs.",
+    "introduces": [
+      "ice",
+      "sliding"
+    ],
+    "combines": [
+      "spikes"
+    ],
+    "difficulty": "easy",
+    "learns": "You slide until you hit a wall or leave the ice, so plan where you will stop.",
+    "optional": "Collect all 3 sparks",
+    "par": 14
+  },
+  "hint": "Ice keeps you sliding until something stops you. Use walls and bare floor as brakes, and keep away from spikes.",
+  "solution": "DDRRDRRRURRDRD"
+}

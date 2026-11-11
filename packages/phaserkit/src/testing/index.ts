@@ -23,3 +23,6 @@ export { runConformance, runAll, CHECK_NAMES } from './conformance.js';
 export type { Check, CheckName, ConformanceReport } from './conformance.js';
 
 export { toMarkdownTable } from './report.js';
+
+export { solveScene, solveWithSparks, stateKey } from './solver.js';
+export type { SolveResult, SolveOptions } from './solver.js';

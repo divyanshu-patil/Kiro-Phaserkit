@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Fuse",
+  "world": "Powder Foundry",
+  "tiles": [
+    "############",
+    "#.......####",
+    "#.......####",
+    "#.......X..#",
+    "#......B####",
+    "#......B####",
+    "#FBBBBBB####",
+    "############"
+  ],
+  "objects": [
+    "............",
+    "..s...s.....",
+    "............",
+    ".@..b.....E.",
+    "............",
+    "......s.....",
+    "............",
+    "............"
+  ],
+  "objectLegend": {
+    "b": "explosive-barrel",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach barrels, cracked walls and fuse timing.",
+    "objective": "Park the barrel by the cracked wall, step back, and let the brush fire set it off.",
+    "introduces": [
+      "explosive-barrel",
+      "cracked-wall"
+    ],
+    "combines": [
+      "fire",
+      "brush"
+    ],
+    "difficulty": "medium",
+    "learns": "The blast covers a 3x3 area, so you must be two cells away when the fuse arrives.",
+    "optional": "Collect all 3 sparks",
+    "par": 14
+  },
+  "hint": "Barrels explode when fire touches them, and the blast reaches one cell all around. Light the fuse from a distance.",
+  "solution": "UDLRRRRRLRRRRR"
+}

@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "mode": "grid",
+  "name": "Mind the Spikes",
+  "world": "Cinder Cellar",
+  "tiles": [
+    "############",
+    "#.......W..#",
+    "#...^^^.W^.#",
+    "#...^^^.W..#",
+    "#...^^^.W^.#",
+    "#...^^^.W..#",
+    "#.......W..#",
+    "############"
+  ],
+  "objects": [
+    "............",
+    "..s.......s.",
+    "............",
+    "..c.........",
+    "..........E.",
+    "............",
+    ".@.s........",
+    "............"
+  ],
+  "objectLegend": {
+    "c": "crate",
+    "s": "spark"
+  },
+  "meta": {
+    "purpose": "Teach hazards and route planning.",
+    "objective": "Bridge the river along a spike-free row.",
+    "introduces": [
+      "spikes"
+    ],
+    "combines": [
+      "crate",
+      "water"
+    ],
+    "difficulty": "easy",
+    "learns": "Plan a push lane that does not pass over spikes.",
+    "optional": "Collect all 3 sparks",
+    "par": 19
+  },
+  "hint": "Spikes are lethal to you, not to crates. Which rows are safe to push along?",
+  "solution": "UURUULURRRRRRRRRDDD"
+}
