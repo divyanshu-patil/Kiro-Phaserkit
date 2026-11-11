@@ -1,0 +1,24 @@
+import { Stage, WORLDS } from './builder.js';
+
+// 96x18. Floor top 15 => standing row 14.
+const s = new Stage(96, 18);
+s.ground(0, 58, 15);
+s.rect(19, 0, 19, 13, '#'); // wall with a 1-cell opening closed by a door
+s.obj('door', 19, 14, { channel: 'A' });
+s.obj('crate', 8, 14).obj('pressure-plate', 14, 14, { channel: 'A' }); // first screen: push the crate onto the plate
+s.rect(36, 8, 46, 10, '#'); // floating slab: only the spring reaches its top
+s.obj('spring', 32, 14, { dir: 'U', power: 4 });
+s.rect(48, 14, 50, 14, '^'); s.plat(47, 51, 12); // spike strip with a safe one-way bypass
+s.ground(63, 75, 12); // after a 4-wide lethal pit, 3 tiles higher
+s.obj('spring', 74, 11, { dir: 'U', power: 4 });
+s.plat(80, 84, 6); s.ground(86, 95, 7);
+s.spawn = { x: 2, y: 14 }; s.goal = { x: 93, y: 6 };
+s.checkpoint(28, 14).checkpoint(68, 11);
+s.soul(45, 6).soul(49, 9).soul(82, 3);
+s.enemy('bat', 30, 9).enemy('bat', 70, 6);
+export default s.build('crates-and-springs', 'Crates & Springs', WORLDS.gate, {
+  purpose: 'Introduce pushable crates on plates, springs as vertical movement, and the first enemy (bat).',
+  objective: 'Open the door, ride the springs and reach the gate.',
+  introduces: ['crate', 'pressure-plate', 'door', 'spring', 'bat', 'checkpoint'], combines: ['crate+plate+door'],
+  difficulty: 2, parSeconds: 70, learns: 'Weight opens doors; springs reach what jumps cannot; bats telegraph before they swoop.',
+}, 'Push the crate onto the plate to open the door.');
