@@ -31,8 +31,8 @@
   - [x] 4.2 Write property tests for Properties 4 and 5
     - _Requirements: 4.2, 4.5_
 
-- [ ] 5. Public API
-  - [ ] 5.1 Create `index.ts` exports and `package.json` `exports` map for `phaserkit`, `phaserkit/grid`, `phaserkit/platformer`, `phaserkit/testing`
+- [x] 5. Public API
+  - [x] 5.1 Create `index.ts` exports and `package.json` `exports` map for `phaserkit`, `phaserkit/grid`, `phaserkit/platformer`, `phaserkit/testing`
     - _Requirements: 5.1_
-  - [ ] 5.2 Add an ESLint rule or test that forbids importing `phaser` in `core/`, `effects/`, `interactions/`
+  - [x] 5.2 Add an ESLint rule or test that forbids importing `phaser` in `core/`, `effects/`, `interactions/`
     - _Requirements: 5.2_
