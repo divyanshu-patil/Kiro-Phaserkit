@@ -3,7 +3,7 @@
 
 import { BlockDefSchema, type BlockDef } from './schema.js';
 import { PhaserKitError, PhaserKitErrorCode } from './errors.js';
-import { getEffectVocabulary } from '../effects/vocabulary.js';
+import { checkEffectParameters } from '../effects/vocabulary.js';
 import { builtins } from '../blocks/index.js';
 
 interface RegistryData {
@@ -19,48 +19,24 @@ export interface Registry {
 }
 
 function validateBlockDef(def: BlockDef): void {
-  // Validate effect kinds are in vocabulary
+  // Validate effect kinds and parameters against the shared vocabulary.
   for (const effect of def.effects) {
-    const vocab = getEffectVocabulary(effect.kind);
-    if (!vocab) {
-      throw new PhaserKitError(
-        PhaserKitErrorCode.UNKNOWN_EFFECT,
-        `Unknown effect kind: ${effect.kind}`,
-        { blockId: def.id, effectKind: effect.kind }
-      );
-    }
+    const issue = checkEffectParameters(effect as unknown as {
+      kind: string;
+      [key: string]: unknown;
+    });
 
-    // Validate parameters
-    for (const param of vocab.params) {
-      const value = (effect as Record<string, unknown>)[param.name];
-      if (param.min !== undefined && typeof value === 'number' && !Number.isNaN(value) && value < param.min) {
-        throw new PhaserKitError(
-          PhaserKitErrorCode.INVALID_EFFECT_PARAM,
-          `Parameter ${param.name} out of range for effect ${effect.kind}: ${value} < ${param.min}`,
-          { blockId: def.id, effectKind: effect.kind, paramName: param.name }
-        );
-      }
-      if (param.max !== undefined && typeof value === 'number' && !Number.isNaN(value) && value > param.max) {
-        throw new PhaserKitError(
-          PhaserKitErrorCode.INVALID_EFFECT_PARAM,
-          `Parameter ${param.name} out of range for effect ${effect.kind}: ${value} > ${param.max}`,
-          { blockId: def.id, effectKind: effect.kind, paramName: param.name }
-        );
-      }
-      if (param.integer && typeof value === 'number' && !Number.isInteger(value)) {
-        throw new PhaserKitError(
-          PhaserKitErrorCode.INVALID_EFFECT_PARAM,
-          `Parameter ${param.name} must be integer for effect ${effect.kind}`,
-          { blockId: def.id, effectKind: effect.kind, paramName: param.name }
-        );
-      }
-      if (param.values && typeof value === 'string' && !param.values.includes(value)) {
-        throw new PhaserKitError(
-          PhaserKitErrorCode.INVALID_EFFECT_PARAM,
-          `Parameter ${param.name} must be one of ${param.values.join(', ')} for effect ${effect.kind}`,
-          { blockId: def.id, effectKind: effect.kind, paramName: param.name }
-        );
-      }
+    if (issue) {
+      const code =
+        issue.code === 'UNKNOWN_EFFECT'
+          ? PhaserKitErrorCode.UNKNOWN_EFFECT
+          : PhaserKitErrorCode.INVALID_EFFECT_PARAM;
+
+      throw new PhaserKitError(code, issue.message, {
+        blockId: def.id,
+        effectKind: effect.kind,
+        paramName: issue.paramName,
+      });
     }
   }
 

@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:conformance": "vitest run packages/phaserkit/test/conformance",
+    "test:conformance": "tsx packages/phaserkit/src/testing/conformance-cli.ts",
     "verify:reuse": "node scripts/verify-no-block-logic.mjs",
     "loc": "node scripts/loc.mjs",
     "mcp": "tsx packages/mcp-server/src/index.ts"
