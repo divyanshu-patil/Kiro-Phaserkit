@@ -18,3 +18,11 @@ export { BlockDefSchema, EffectSchema, LevelSchema } from './core/schema.js';
 export type { BlockDef, Effect } from './core/schema.js';
 
 export { builtins } from './blocks/index.js';
+
+// Interaction engine: deterministic, simultaneous rule transformations shared
+// by the grid and platformer adapters.
+export { step, settle } from './interactions/step.js';
+export type { BlockGrid, Change, StepResult, SettleResult } from './interactions/step.js';
+
+export { builtinRules, validateRules } from './interactions/rules.js';
+export type { InteractionRule } from './interactions/rules.js';

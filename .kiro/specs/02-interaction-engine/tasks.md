@@ -20,17 +20,17 @@
   - [x] 2.4 Add settle tests for immediate fixpoint, multi-step chain, zero limit, and exhausted limit
     - _Requirements: 3.1–3.4_
 
-- [ ] 3. Integration
-  - [ ] 3.1 Export `step`, `settle`, `builtinRules`, and `validateRules` from the public API
+- [x] 3. Integration
+  - [x] 3.1 Export `step`, `settle`, `builtinRules`, and `validateRules` from the public API
     - _Requirements: 1.7, 4.4_
-  - [ ] 3.2 Confirm both adapters call the same interaction engine and do not reimplement its rules
+  - [x] 3.2 Confirm both adapters call the same interaction engine and do not reimplement its rules
     - _Requirements: 5.1, 5.2_
-  - [ ] 3.3 Add a worked documentation example showing fire melts ice, then water extinguishes fire on a later step
+  - [x] 3.3 Add a worked documentation example showing fire melts ice, then water extinguishes fire on a later step
     - _Requirements: 1.7, 2.1, 5.1_
-  - [ ] 3.4 Document future interaction candidates as deferred; do not implement electricity, switches, or explosives in v1
+  - [x] 3.4 Document future interaction candidates as deferred; do not implement electricity, switches, or explosives in v1
     - _Requirements: 1.8, 5.3_
 
-- [ ] 4. Release verification
-  - [ ] 4.1 Run the full core test suite and typecheck
-  - [ ] 4.2 Verify no Phaser imports or I/O were introduced into the interaction engine
+- [x] 4. Release verification
+  - [x] 4.1 Run the full core test suite and typecheck
+  - [x] 4.2 Verify no Phaser imports or I/O were introduced into the interaction engine
     - _Requirements: 4.1_
