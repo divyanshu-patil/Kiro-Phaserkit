@@ -14,7 +14,7 @@ import '@phaserkit/react/ui.css';
 import { Hud } from './ui/Hud.js';
 import { LevelSelect } from './ui/LevelSelect.js';
 import { DamageFlash, EndingScreen, VictoryOverlay } from './ui/Overlays.js';
-import { Title } from './ui/Title.js';
+import { Scenery, Title } from './ui/Title.js';
 import { TouchControls } from './ui/TouchControls.js';
 import './ui/styles.css';
 
@@ -149,7 +149,7 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
           onPlay={() => enter(0)} onContinue={() => enter(continueIndex(progress))} onSelect={() => go(() => setScreen('select'))} onSettings={() => setSettings(true)} />
       )}
       {screen === 'select' && <LevelSelect levels={levels} progress={progress} onPick={enter} onBack={() => go(() => setScreen('title'))} />}
-      {screen === 'ending' && <EndingScreen souls={totalSouls(progress)} seconds={allBest} onMenu={() => go(() => setScreen('title'))} />}
+      {screen === 'ending' && <><Scenery /><EndingScreen souls={totalSouls(progress)} seconds={allBest} onMenu={() => go(() => setScreen('title'))} /></>}
       {settings && <SettingsPanel audio={prefs} onChange={(p) => { dash.audio.setPrefs(p); setPrefs(dash.audio.prefs()); }} onClose={() => setSettings(false)} />}
       <ScreenTransition state={iris} />
     </div>

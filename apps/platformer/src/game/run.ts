@@ -33,7 +33,7 @@ export interface Run {
   setPaused(paused: boolean): void;
   readonly status: DashSnapshot['status'];
   /** Test/debug access. */
-  debug: { rt: PlatformerRuntime; teleport(cx: number, cy: number): void; state(): Record<string, unknown> };
+  debug: { rt: PlatformerRuntime; foes: readonly Foe[]; teleport(cx: number, cy: number): void; state(): Record<string, unknown>; snapshot(): unknown; restore(snap: unknown): void };
   destroy(): void;
 }
 
@@ -95,14 +95,17 @@ export function createRun(deps: RunDeps): Run {
     spr.setFrame(!isGround(x, y - 1) ? GROUND_FRAMES.top[edge]! : GROUND_FRAMES.body[(y % 2) * 2 + (x % 2)]!);
   }
   // one-way planks (game-specific terrain)
-  const planks = scene.physics.add.staticGroup();
-  cleanups.push(() => planks.destroy(true));
+  const planks: Phaser.GameObjects.Zone[] = [];
+  cleanups.push(() => planks.forEach((z) => z.destroy()));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (tileAt(x, y) !== ONE_WAY) continue;
     const l = tileAt(x - 1, y) === ONE_WAY, r = tileAt(x + 1, y) === ONE_WAY;
-    const img = scene.physics.add.staticImage(x * T, y * T, 'kit-platformer', l && r ? PLANK_FRAMES.mid : l ? PLANK_FRAMES.right : PLANK_FRAMES.left).setOrigin(0, 0).setDepth(1).setTint(NIGHT_TINT);
-    img.body.setSize(T, 6); img.body.checkCollision.down = false; img.body.checkCollision.left = false; img.body.checkCollision.right = false;
-    planks.add(img);
+    own(scene.add.image(x * T, y * T, 'kit-platformer', l && r ? PLANK_FRAMES.mid : l ? PLANK_FRAMES.right : PLANK_FRAMES.left).setOrigin(0, 0).setDepth(1).setTint(NIGHT_TINT));
+    const z = scene.add.zone(x * T + T / 2, y * T + 3, T, 6); // exact top-aligned collision strip (an image body would re-centre)
+    scene.physics.add.existing(z, true);
+    const zb = z.body as Phaser.Physics.Arcade.StaticBody;
+    zb.checkCollision.down = false; zb.checkCollision.left = false; zb.checkCollision.right = false;
+    planks.push(z);
   }
   // invisible floor under pools that reach the bottom of the map (water is safe; the void is not)
   const floors: Phaser.GameObjects.Zone[] = [];
@@ -181,6 +184,7 @@ export function createRun(deps: RunDeps): Run {
     throwBarrel(x, y, vx, vy) {
       const h = rt.add(PROJECTILE, x, y);
       (h.body as Phaser.Physics.Arcade.Body).setVelocity(vx, vy);
+      h.props.thrown = true; // lets tools and AI tell a lit projectile from a barrel lying around
       fuses.push({ h, t: 0, armed: false });
     },
     onDefeated: (kind) => { rt.setPower(kind, true); if (kind === 'gravedigger') { bossHp = 0; publish(); } },
@@ -350,9 +354,30 @@ export function createRun(deps: RunDeps): Run {
     },
     get status() { return status; },
     debug: {
-      rt,
+      rt, foes: foes.list,
       teleport(cx, cy) { player.place(cx * T + T / 2, (cy + 1) * T - 1); cam.centerOn(player.sprite.x, player.sprite.y); },
-      state: () => ({ x: player.sprite.x, y: player.sprite.y, vx: player.body.velocity.x, vy: player.body.velocity.y, hearts, souls, deaths, status, elapsedMs, cp, bossHp, foes: foes.list.map((f) => ({ kind: f.kind, state: f.st.state, x: f.sprite.x, y: f.sprite.y, alive: f.st.alive })) }),
+      /** Exact-enough world snapshot for replay planning: player, loose bodies, movers, enemies, counters. Removed objects are not resurrected. */
+      snapshot: () => ({
+        p: { x: player.sprite.x, y: player.sprite.y, vx: player.body.velocity.x, vy: player.body.velocity.y, st: { ...player.state }, iF: player.iFramesMs, hs: player.hitStunMs, bl: { ...player.body.blocked }, to: { ...player.body.touching } },
+        hearts, souls, deaths, elapsedMs, simMs, lastSecond, cp: { ...cp }, bossHp, status, lit: lamps.map((l) => l.lit),
+        dyn: rt.dynamics().filter((d) => d !== player.sprite && d.active).map((d) => ({ d, x: d.x, y: d.y, vx: (d.body as Phaser.Physics.Arcade.Body).velocity.x, vy: (d.body as Phaser.Physics.Arcade.Body).velocity.y, bl: { ...(d.body as Phaser.Physics.Arcade.Body).blocked }, to: { ...(d.body as Phaser.Physics.Arcade.Body).touching } })),
+        movers: movers.map((m) => ({ x: m.s.x, y: m.s.y, dir: m.dir })),
+        foes: foes.list.map((f) => ({ f, st: { ...f.st, target: f.st.target && { ...f.st.target } }, x: f.sprite.x, y: f.sprite.y, vx: f.body.velocity.x, vy: f.body.velocity.y })),
+        props: rt.handles().filter((h) => h.sprite.active).map((h) => ({ h, props: { ...h.props }, en: h.body.enable })),
+        fuses: fuses.map((f) => ({ f, t: f.t, armed: f.armed })),
+      }),
+      restore(snap: unknown) {
+        const k = snap as ReturnType<Run['debug']['snapshot']> as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+        player.setDead(false); player.place(k.p.x, k.p.y); player.body.setVelocity(k.p.vx, k.p.vy); player.state = { ...k.p.st }; player.iFramesMs = k.p.iF; player.hitStunMs = k.p.hs; Object.assign(player.body.blocked, k.p.bl); Object.assign(player.body.touching, k.p.to); // stale contact flags would change the first step's grounded test
+        hearts = k.hearts; souls = k.souls; deaths = k.deaths; elapsedMs = k.elapsedMs; simMs = k.simMs; lastSecond = k.lastSecond; cp = { ...k.cp }; bossHp = k.bossHp; status = k.status;
+        player.frozen = k.status === 'won'; lamps.forEach((l, i) => { l.lit = k.lit[i]; });
+        for (const e of k.dyn) if (e.d.active) { (e.d.body as Phaser.Physics.Arcade.Body).reset(e.x, e.y); (e.d.body as Phaser.Physics.Arcade.Body).setVelocity(e.vx, e.vy); Object.assign((e.d.body as Phaser.Physics.Arcade.Body).blocked, e.bl); Object.assign((e.d.body as Phaser.Physics.Arcade.Body).touching, e.to); }
+        movers.forEach((m, i) => { const q = k.movers[i]; m.body.reset(q.x, q.y); m.dir = q.dir; });
+        for (const e of k.foes) if (e.f.sprite.active && !e.f.dying) { e.f.st = { ...e.st, target: e.st.target && { ...e.st.target } }; e.f.body.reset(e.x, e.y); e.f.body.setVelocity(e.vx, e.vy); e.f.hits = []; }
+        for (const e of k.props) if (e.h.sprite.active) Object.keys(e.h.props).forEach((n) => { delete e.h.props[n]; }), Object.assign(e.h.props, e.props), (e.h.body.enable = e.en);
+        fuses.length = 0; for (const e of k.fuses) { e.f.t = e.t; e.f.armed = e.armed; fuses.push(e.f); }
+      },
+      state: () => ({ dead: player.dead, frozen: player.frozen, iF: player.iFramesMs, hs: player.hitStunMs, levelIndex: index, x: player.sprite.x, y: player.sprite.y, vx: player.body.velocity.x, vy: player.body.velocity.y, hearts, souls, deaths, status, elapsedMs, cp, bossHp, foes: foes.list.map((f) => ({ kind: f.kind, state: f.st.state, x: f.sprite.x, y: f.sprite.y, alive: f.st.alive, facing: f.st.facing, vx: f.body.velocity.x, bl: f.body.blocked.left || f.body.blocked.right, down: f.body.blocked.down, st: { ...f.st } })) }),
     },
     destroy() {
       if (destroyed) return;

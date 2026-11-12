@@ -17,6 +17,8 @@ const Hills = () => (
   </svg>
 );
 
+export const Scenery = () => <div className="scenery" aria-hidden="true"><div className="stars" /><div className="moon" /><div className="bat" /><div className="bat" /><Hills /><div className="fog" /><div className="fog b" /><div className="lantern" /></div>;
+
 export interface TitleProps { progress: Progress; canContinue: boolean; onPlay(): void; onContinue(): void; onSelect(): void; onSettings(): void }
 
 export function Title({ progress, canContinue, onPlay, onContinue, onSelect, onSettings }: TitleProps) {
@@ -24,7 +26,7 @@ export function Title({ progress, canContinue, onPlay, onContinue, onSelect, onS
   const best = progress.levels['run']?.bestSeconds;
   return (
     <>
-      <div className="scenery" aria-hidden="true"><div className="stars" /><div className="moon" /><div className="bat" /><div className="bat" /><Hills /><div className="fog" /><div className="fog b" /><div className="lantern" /></div>
+      <Scenery />
       <TitleScreen
         logo={<><span>Graveyard</span><span>Dash</span></>}
         tagline="Wisp must cross the haunted graveyard before dawn."

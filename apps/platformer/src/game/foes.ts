@@ -51,7 +51,9 @@ export function createFoes(d: FoeDeps): Foes {
     if (skin.tint) sprite.setTint(skin.tint);
     const body = sprite.body as Body, sc = skin.scale;
     body.setSize(bw / sc, bh / sc).setOffset((sprite.width - bw / sc) / 2, (sprite.height - bh / sc) / 2);
-    if (skin.flies) body.setAllowGravity(false); else d.addColliders(sprite);
+    // Walkers are pinned to their floor (no gravity): a body resting on tile seams with gravity re-collides sideways every step and snags.
+    body.setAllowGravity(false);
+    if (!skin.flies) d.addColliders(sprite);
     const handle = d.rt.addActor(sprite, { comp: 'enemy', tags: ['enemy', e.kind] });
     const f: Foe = { kind: e.kind, st: createEnemy(e.kind, cx, cy), sprite, body, skin, handle, hits: [], dying: false, flash: 0 };
     foes.push(f); byId.set(handle.id, f);
@@ -109,14 +111,14 @@ export function createFoes(d: FoeDeps): Foes {
         const b = f.body, st = f.st;
         st.x = b.center.x; st.y = b.center.y;
         let blocked = b.blocked.left || b.blocked.right;
-        if (!f.skin.flies && b.blocked.down) {
+        if (!f.skin.flies) {
           const ahead = st.x + st.facing * (b.halfWidth + 3);
           if (!d.solidAt(ahead, b.bottom + 4)) blocked = true;
         }
         const r = stepEnemy(st, { player: p, dtMs, hits: f.hits, blocked });
         f.hits = [];
         f.st = r.enemy; f.res = r;
-        if (f.skin.flies) b.setVelocity(r.vel.x, r.vel.y); else b.setVelocityX(r.vel.x);
+        if (f.skin.flies) b.setVelocity(r.vel.x, r.vel.y); else b.setVelocity(r.vel.x, 0);
         if (f.kind === 'ghost' && r.enemy.state === 'frozen') b.setVelocity(0, r.vel.y);
         react(f, r);
       }
@@ -134,16 +136,14 @@ export function createFoes(d: FoeDeps): Foes {
     frame(time) {
       for (const f of foes) {
         if (f.dying) continue;
-        const r = f.res, s = f.sprite, sc = f.skin.scale;
+        const r = f.res, s = f.sprite;
         if (!r) continue;
         s.setFlipX(f.st.facing > 0);
         const tint = f.flash > 0 ? 0xffffff : (ANIM_TINT[r.anim] ?? f.skin.tint ?? 0xffffff);
         s.setTint(tint);
         if (f.flash > 0) f.flash -= 16;
         if (f.skin.anim && s.anims.currentAnim?.key !== f.skin.anim && d.scene.anims.exists(f.skin.anim)) s.play(f.skin.anim);
-        const walking = r.anim === 'walk' || r.anim === 'charge';
-        const bob = walking ? Math.sin(time / 70) * 0.06 : r.anim === 'windup' || r.anim === 'telegraph' ? -0.14 : 0;
-        s.setScale(sc * (1 - bob * 0.5), sc * (1 + bob));
+        // no squash/stretch here: scaling a sprite rescales its Arcade body (hitbox), which would also differ between frames
         if (f.kind === 'ghost') s.setAlpha(r.anim === 'frozen' ? 0.95 : r.anim === 'stunned' ? 0.55 : 0.6 + 0.15 * Math.sin(time / 300));
         if (f.icon) (f.icon as Phaser.GameObjects.Image).setPosition(s.x, s.y - (f.kind === 'gravedigger' ? 38 : 18));
       }
