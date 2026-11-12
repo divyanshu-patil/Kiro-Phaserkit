@@ -26,17 +26,23 @@ export const platformerBehaviors: BehaviorDef[] = [
   { kind: 'launch', platformer: P({
     onOverlap(ctx, other) {
       const o = body(other);
-      if (o.vy < -50) return;
-      o.setVelocity(o.vx, -(ctx.params.power as number) * LAUNCH_UNIT);
+      if (o.moves === false || o.vy < -50) return; // terrain beside a spring is not launched
+      const key = `_launch${o.id}`, sp = ctx.self.props; // cooldown lives on the spring so it is part of the spring's own state
+      if (sp && ((sp[key] as number | undefined) ?? 0) > ctx.world.now) return; // one launch per 300 ms per body, not one per frame
+      if (sp) sp[key] = ctx.world.now + 300;
+      const power = (ctx.self.props?.power as number | undefined) ?? (ctx.params.power as number); // per-instance `power` prop overrides the default
+      o.setVelocity(o.vx, -power * LAUNCH_UNIT);
       ctx.world.emit('launched', { id: ctx.self.id, comp: ctx.self.comp });
     } }) },
   { kind: 'teleports', platformer: P({
     onOverlap(ctx, other) {
       const o = body(other);
-      if (o.props._tpUntil !== undefined && (o.props._tpUntil as number) > ctx.world.now) return;
+      if (o.moves === false) return; // terrain next to a portal is not a passenger
+      const key = `_tp${o.id}`; // cooldown lives on the portal pair (restorable state), keyed by the body
+      if (((ctx.self.props[key] as number | undefined) ?? 0) > ctx.world.now) return;
       const dest = ctx.world.bodies().find((b) => b !== ctx.self && b.comp === ctx.self.comp && b.props.channel === ctx.self.props.channel);
       if (!dest) return;
-      o.props._tpUntil = ctx.world.now + 500;
+      o.props._tpUntil = ctx.self.props[key] = dest.props[key] = ctx.world.now + 500;
       o.teleport(dest.x, dest.y);
       ctx.world.emit('teleported', { id: o.id, comp: o.comp });
     } }) },
@@ -80,6 +86,8 @@ export const platformerBehaviors: BehaviorDef[] = [
     update(ctx) {
       const s = ctx.self;
       if (!s.props.ignited) return;
+      const fuse = (s.props.fuse as number | undefined) ?? 0; // optional per-instance fuse (ms) between ignition and blast, so the player can run
+      if (fuse > 0) { s.props._litAt ??= ctx.world.now; if (ctx.world.now - (s.props._litAt as number) < fuse) return; }
       const r = (ctx.params.radius as number) * (ctx.world.unit ?? 32);
       ctx.world.emit('exploded', { id: s.id, x: s.x, y: s.y, radius: r });
       ctx.world.breakAt(s.x, s.y, r);

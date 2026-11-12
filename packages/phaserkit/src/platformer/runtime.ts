@@ -105,6 +105,7 @@ export function createPlatformerRuntime(scene: Phaser.Scene, opts: RuntimeOption
       this.id = id; this.comp = meta?.comp ?? def?.id ?? 'player'; this.tags = meta?.tags ?? def?.tags ?? ['player']; this.props = props;
     }
     get body() { return this.sprite.body as ArcadeBody; }
+    get moves() { return !this.isStatic; }
     get x() { return this.body.center.x; }
     get y() { return this.body.center.y; }
     set x(v: number) { this.moveTo(v, this.y); }

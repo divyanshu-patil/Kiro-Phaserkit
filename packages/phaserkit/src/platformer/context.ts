@@ -9,6 +9,8 @@ export interface PBody {
   x: number; y: number; vx: number; vy: number;
   readonly props: Record<string, unknown>;
   alive: boolean;
+  /** False for static terrain/zones (they must never be teleported or launched). Absent = movable. */
+  readonly moves?: boolean;
   setVelocity(vx: number, vy: number): void;
   addVelocity(dx: number, dy: number): void;
   setSurface(s: PSurface): void;

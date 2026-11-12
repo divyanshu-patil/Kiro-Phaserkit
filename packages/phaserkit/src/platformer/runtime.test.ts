@@ -99,3 +99,28 @@ describe('runtime additions (actors, held power, lists)', () => {
     expect(door.body.enable).toBe(true);
   });
 });
+
+describe('spring power', () => {
+  it('a per-instance power prop overrides the component default', async () => {
+    const s = await boot();
+    const rt = createPlatformerRuntime(s);
+    const sprite = s.physics.add.sprite(50, 100, '__WHITE'); rt.setPlayer(sprite); sprite.body!.setAllowGravity(false);
+    rt.add('spring', 50, 100, { power: 5 });
+    step(s, rt, 1);
+    expect((sprite.body as Phaser.Physics.Arcade.Body).velocity.y).toBe(-5 * 180);
+  });
+});
+
+describe('portals', () => {
+  it('teleport movable bodies only, never the terrain beside the portal', async () => {
+    const s = await boot();
+    const rt = createPlatformerRuntime(s);
+    const wall = rt.add('wall', 50, 70);
+    const a = rt.add('portal', 50, 50, { channel: 'Z' }); rt.add('portal', 250, 50, { channel: 'Z' });
+    const crate = rt.add('crate', 50, 50);
+    step(s, rt, 2);
+    expect(wall.sprite.x).toBe(50);
+    expect(crate.sprite.x).toBeGreaterThan(200);
+    expect(a.sprite.active).toBe(true);
+  });
+});
