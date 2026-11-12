@@ -126,7 +126,6 @@ function PhaserGameInner<
 
     const safeDestroyGame = (g: Phaser.Game) => {
       try {
-        g.events.removeAllListeners();
         // Prevent late asynchronous texture-ready events from trying to start a destroyed game loop
         const gInternal = g as unknown as { start?: () => void; texturesReady?: () => void };
         gInternal.start = () => {};
@@ -149,6 +148,26 @@ function PhaserGameInner<
         if (internal.pendingDestroy && typeof internal.runDestroy === 'function') {
           internal.runDestroy();
         }
+
+        // Defensive: ensure input listeners on window/document are stopped even if destroyed before boot
+        const inputInternal = (g as unknown as {
+          input?: {
+            destroy?: () => void;
+            keyboard?: { stopListeners?: () => void; clearCaptures?: () => void };
+          };
+        }).input;
+        if (inputInternal?.keyboard?.stopListeners) {
+          inputInternal.keyboard.stopListeners();
+        }
+        if (inputInternal?.keyboard?.clearCaptures) {
+          inputInternal.keyboard.clearCaptures();
+        }
+        if (inputInternal?.destroy) {
+          inputInternal.destroy();
+        }
+
+        // Clean up any remaining listeners on game events after DESTROY has emitted
+        g.events.removeAllListeners();
       } catch {
         // Defensive cleanup
       }
