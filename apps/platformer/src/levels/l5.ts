@@ -3,12 +3,12 @@ import { Stage, WORLDS } from './builder.js';
 // 110x18. Floor top 15 => standing row 14.
 const s = new Stage(110, 18);
 s.ground(0, 45, 15);
-s.rect(20, 0, 20, 12, '#'); s.rect(20, 13, 20, 14, 'X'); // cracked barricade (blast radius is ~2.5 tiles: keep it one column wide)
+s.rect(20, 0, 20, 11, '#'); s.rect(20, 12, 20, 14, 'X'); // cracked barricade: one column, 3 tiles high so the torch can be hopped and still fit through (blast radius ~2.5 tiles)
 s.obj('explosive-barrel', 12, 14, { fuse: 1100 }).put('F', [19, 14]); // push the barrel into the torch beside the wall, then back off: 1.1 s fuse
 s.obj('explosive-barrel', 26, 14, { fuse: 1100 }).plat(24, 28, 11); // second barrel for the skeleton
 s.plat(34, 38, 12);
 s.ground(50, 70, 15);
-s.rect(56, 0, 56, 12, '#'); s.rect(56, 13, 56, 14, 'X');
+s.rect(56, 0, 56, 11, '#'); s.rect(56, 12, 56, 14, 'X');
 s.obj('explosive-barrel', 52, 14, { fuse: 1100 }).put('F', [55, 14]);
 s.obj('explosive-barrel', 62, 14, { fuse: 1100 }).plat(60, 66, 11);
 s.ground(76, 80, 14).ground(81, 85, 12).ground(86, 90, 10).ground(91, 109, 8);

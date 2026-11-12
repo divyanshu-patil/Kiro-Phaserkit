@@ -65,7 +65,6 @@ export function createRun(deps: RunDeps): Run {
   const world = scene.physics.world;
   world.setBounds(0, -400, W * T, H * T + 800);
   world.setBoundsCollision(true, true, false, false);
-  world.forceX = true; // separate X before Y: with gravity Arcade goes Y-first and turns a wall brush into a phantom ceiling that eats jumps
   const rt = createPlatformerRuntime(scene, { registry, skin: SKIN_OVERRIDES, tileSize: T, gravityY: PHYSICS.gravity, hurtCooldownMs: PHYSICS.iFramesMs, fieldUnit: 48 });
   cleanups.push(() => rt.destroy());
   const fx = own(createFx(scene));
@@ -115,6 +114,7 @@ export function createRun(deps: RunDeps): Run {
     if (!wet && x0 >= 0) { const z = scene.add.zone(((x0 + x) / 2) * T, H * T + 4, (x - x0) * T, 8); scene.physics.add.existing(z, true); floors.push(z); x0 = -1; }
   }
   cleanups.push(() => floors.forEach((z) => z.destroy()));
+  const wallAt = (px: number, py: number) => SOLID_CHARS.includes(tileAt(Math.floor(px / T), Math.floor(py / T)));
   const solidAt = (px: number, py: number) => { const c = tileAt(Math.floor(px / T), Math.floor(py / T)); return SOLID_CHARS.includes(c) || c === ONE_WAY; };
 
   // decorations: tombstones on ground tops (deterministic)
@@ -286,7 +286,7 @@ export function createRun(deps: RunDeps): Run {
     if (status === 'playing') { elapsedMs += dtMs; const sec = Math.floor(elapsedMs / 1000); if (sec !== lastSecond) { lastSecond = sec; publish(); } }
     const surf = rt.surfaceOf(player.sprite);
     brakeCrates();
-    for (const e of player.step(status === 'playing' ? input.read() : NO_INPUT, dtMs, surf)) {
+    for (const e of player.step(status === 'playing' ? input.read() : NO_INPUT, dtMs, surf, { left: wallAt(player.body.left - 1, player.body.bottom - 3) || wallAt(player.body.left - 1, player.body.top + 3), right: wallAt(player.body.right + 1, player.body.bottom - 3) || wallAt(player.body.right + 1, player.body.top + 3) })) {
       if (e === 'splashed') { fx.burst('splash', player.sprite.x, player.sprite.y - 4); signal('splashed'); } else signal(e);
       if (e === 'jumped') fx.burst('puff', player.sprite.x, player.sprite.y, { scale: 0.7 });
       if (e === 'landed') fx.burst('dust', player.sprite.x, player.sprite.y, { dir: player.state.facing });
@@ -362,7 +362,7 @@ export function createRun(deps: RunDeps): Run {
         hearts, souls, deaths, elapsedMs, simMs, lastSecond, cp: { ...cp }, bossHp, status, lit: lamps.map((l) => l.lit),
         dyn: rt.dynamics().filter((d) => d !== player.sprite && d.active).map((d) => ({ d, x: d.x, y: d.y, vx: (d.body as Phaser.Physics.Arcade.Body).velocity.x, vy: (d.body as Phaser.Physics.Arcade.Body).velocity.y, bl: { ...(d.body as Phaser.Physics.Arcade.Body).blocked }, to: { ...(d.body as Phaser.Physics.Arcade.Body).touching } })),
         movers: movers.map((m) => ({ x: m.s.x, y: m.s.y, dir: m.dir })),
-        foes: foes.list.map((f) => ({ f, st: { ...f.st, target: f.st.target && { ...f.st.target } }, x: f.sprite.x, y: f.sprite.y, vx: f.body.velocity.x, vy: f.body.velocity.y })),
+        foes: foes.list.map((f) => ({ f, st: { ...f.st, target: f.st.target && { ...f.st.target } }, x: f.sprite.x, y: f.sprite.y, vx: f.body.velocity.x, vy: f.body.velocity.y, res: f.res, flash: f.flash })),
         props: rt.handles().filter((h) => h.sprite.active).map((h) => ({ h, props: { ...h.props }, en: h.body.enable })),
         fuses: fuses.map((f) => ({ f, t: f.t, armed: f.armed })),
       }),
@@ -373,7 +373,7 @@ export function createRun(deps: RunDeps): Run {
         player.frozen = k.status === 'won'; lamps.forEach((l, i) => { l.lit = k.lit[i]; });
         for (const e of k.dyn) if (e.d.active) { (e.d.body as Phaser.Physics.Arcade.Body).reset(e.x, e.y); (e.d.body as Phaser.Physics.Arcade.Body).setVelocity(e.vx, e.vy); Object.assign((e.d.body as Phaser.Physics.Arcade.Body).blocked, e.bl); Object.assign((e.d.body as Phaser.Physics.Arcade.Body).touching, e.to); }
         movers.forEach((m, i) => { const q = k.movers[i]; m.body.reset(q.x, q.y); m.dir = q.dir; });
-        for (const e of k.foes) if (e.f.sprite.active && !e.f.dying) { e.f.st = { ...e.st, target: e.st.target && { ...e.st.target } }; e.f.body.reset(e.x, e.y); e.f.body.setVelocity(e.vx, e.vy); e.f.hits = []; }
+        for (const e of k.foes) if (e.f.sprite.active && !e.f.dying) { e.f.st = { ...e.st, target: e.st.target && { ...e.st.target } }; e.f.body.reset(e.x, e.y); e.f.body.setVelocity(e.vx, e.vy); e.f.hits = []; e.f.res = e.res; e.f.flash = e.flash; }
         for (const e of k.props) if (e.h.sprite.active) Object.keys(e.h.props).forEach((n) => { delete e.h.props[n]; }), Object.assign(e.h.props, e.props), (e.h.body.enable = e.en);
         fuses.length = 0; for (const e of k.fuses) { e.f.t = e.t; e.f.armed = e.armed; fuses.push(e.f); }
       },

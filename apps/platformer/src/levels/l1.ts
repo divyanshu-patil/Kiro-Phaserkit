@@ -4,7 +4,7 @@ import { Stage, WORLDS } from './builder.js';
 const s = new Stage(72, 16);
 s.ground(0, 13, 13).ground(14, 17, 12).ground(18, 24, 13); // first screen: flat run, then a 1-tile hop
 s.ground(25, 27, 15); // forgiving 3-wide trench (not lethal): teaches the gap jump
-s.ground(28, 36, 13).put('^', [30, 12], [31, 12]); // visible spikes, jumpable
+s.ground(28, 36, 13).put('^', [32, 12], [33, 12]); // visible spikes, jumpable (four tiles of safe ledge after the trench exit)
 s.ground(41, 48, 13); // 4-wide lethal pit before it (teaches coyote time)
 s.plat(43, 45, 10); // one-way ledge: tap for a hop, hold for a high jump
 s.ground(49, 51, 12).ground(52, 54, 11).ground(55, 57, 10).ground(58, 62, 9); // stairs up to a plateau

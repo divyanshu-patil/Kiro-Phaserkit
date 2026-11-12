@@ -19,7 +19,8 @@ export interface Player {
   dead: boolean;
   frozen: boolean;
   /** One fixed simulation step. Returns events for audio/fx. */
-  step(input: MoveInput, dtMs: number, surface: PSurface): PlayerEvent[];
+  /** `walls`: solid terrain touching the body's left/right side (never push into it: penetration makes Arcade eat jumps and snag on seams). */
+  step(input: MoveInput, dtMs: number, surface: PSurface, walls?: { left: boolean; right: boolean }): PlayerEvent[];
   hurt(knockX: number, knockY: number): void;
   bounce(v: number): void;
   place(x: number, y: number): void;
@@ -43,7 +44,7 @@ export function createPlayer(scene: Phaser.Scene, x: number, y: number): Player 
   let squash = 0, wasGround = false, fallSpeed = 0, stepClock = 0, wasSwim = false, blink = 0;
   const p: Player = {
     sprite, body, state: initialPlayer(), iFramesMs: 0, hitStunMs: 0, dead: false, frozen: false,
-    step(input, dtMs, surf) {
+    step(input, dtMs, surf, walls) {
       const ev: PlayerEvent[] = [];
       if (p.dead || p.frozen) { body.setVelocity(0, 0); return ev; }
       p.iFramesMs = Math.max(0, p.iFramesMs - dtMs);
@@ -60,6 +61,7 @@ export function createPlayer(scene: Phaser.Scene, x: number, y: number): Player 
       } else {
         n = stepPlayer(s, input, dtMs, { ice: surf.drag !== undefined && surf.drag < 0.5, water: swim, conveyorVx: s.onGround ? conveyor : 0 });
       }
+      if (walls && ((n.vx > 0 && walls.right) || (n.vx < 0 && walls.left))) n.vx = 0;
       if (s.onGround && conveyor) sprite.x += conveyor * dtMs / 1000;
       if (n.jumping && !s.jumping && n.vy < -400 && p.hitStunMs <= 0) ev.push('jumped');
       if (grounded && !wasGround && fallSpeed > 160) { ev.push('landed'); squash = Math.min(0.35, fallSpeed / 1800); }

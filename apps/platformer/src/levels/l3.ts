@@ -22,4 +22,4 @@ export default s.build('swim', 'Swim', WORLDS.crypt, {
   objective: 'Cross the flooded crypt to the gate.',
   introduces: ['water', 'fire', 'ice', 'frost-vent', 'hazard'], combines: ['freeze-water+vent', 'bat+ice'],
   difficulty: 2, parSeconds: 80, learns: 'Water slows you but is safe; ice keeps your momentum; torches burn.',
-}, 'Swim with Space. Watch the torches above the water.');
+}, 'Swim with Space. Frost vents freeze the water into ice; water puts out torches.');
