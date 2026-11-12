@@ -82,8 +82,36 @@ World 1 Moonlit Gate: 1 Run, 2 Crates & Springs. World 2 Drowned Crypt: 3 Swim, 
 5 Boom Barrels, 6 Portals. World 4 Storm Chapel: 7 Magnet Chapel, 8 The Gravedigger. Levels are tile + object layers
 (`src/levels/`), validated with zod before mount; `src/game/reach.ts` checks every required jump with the PHYSICS numbers.
 
-Scripted input replay (real input path, real browser): `node scripts/replay-script.mjs 1 '[[13,300],[26.3,150],[28.5,480],[36.2,380]]'`
-completes level 1 (see docs for status of the other levels). Screenshots: `node scripts/dash-screenshots.mjs`.
+### Measured movement (real Arcade run, not the model)
+
+`node scripts/replay-measure.mjs` steps the real game: full-hold jump apex 80-84 px (4.4-4.7 tiles; 100 ms tap = 50 px / 2.8 tiles),
+running jump range 216-238 px (12-13 tiles at the same height). A spring gives `power x 180` px/s upward: power 3 = 96 px (5.3 tiles),
+power 4 = 163 px (9 tiles), power 5 = 249 px. `reach.ts` uses the same numbers with a 15% margin, so its model is slightly conservative.
+Level rule of thumb: no required rise above 3 tiles for a normal jump, no gap above 5 tiles, springs sit under the platform they feed.
+
+### Replays: every level is completable
+
+`scripts/replay-levels.json` holds one recorded input program per level (run-length bits: left, right, jump-held). Each was planned
+by `scripts/replay-plan.mjs` (randomized search between waypoints on a snapshot/restore of the real simulation, closed-loop bots for
+the barrel pushes and the Gravedigger fight, exact restart-and-replay whenever a segment destroys things), then verified from a fresh
+level start with full frames through the game's real input reader:
+
+```bash
+npm run dev -w apps/platformer -- --port 3012
+node scripts/replay-script.mjs all          # every level must reach its goal gate
+node scripts/dash-mechanics.mjs             # screenshots of spring, portal, magnet, boss defeat, ice/water
+```
+
+| Level | Name | World | Par | Replay time | Souls | Hearts | Deaths |
+|---|---|---|---|---|---|---|---|
+| 1 | Run | Moonlit Gate | 40s | 10.7s | 2/3 | 3/3 | 0 |
+| 2 | Crates & Springs | Moonlit Gate | 70s | 12.5s | 2/3 | 3/3 | 0 |
+| 3 | Swim | Drowned Crypt | 80s | 13.8s | 1/3 | 3/3 | 0 |
+| 4 | Conveyor Cathedral | Drowned Crypt | 100s | 14.3s | 0/3 | 3/3 | 0 |
+| 5 | Boom Barrels | Powder Vault | 110s | 17.2s | 1/3 | 3/3 | 0 |
+| 6 | Portals | Powder Vault | 110s | 34.5s | 0/3 | 3/3 | 0 |
+| 7 | Magnet Chapel | Storm Chapel | 120s | 14.7s | 1/3 | 3/3 | 0 |
+| 8 | The Gravedigger | Storm Chapel | 120s | 33.2s | 0/3 | 2/3 | 0 |
 
 ## Credits
 

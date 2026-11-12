@@ -1,0 +1,20 @@
+// Plays the finale UI path: continue at level 8, reach the gate, Finish -> Ending screen. Screenshots: dash-ending.png
+import { chromium } from 'playwright-core';
+const base = process.argv[2] ?? 'http://localhost:3012';
+const exe = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const b = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+const ids = ['run', 'crates-and-springs', 'swim', 'conveyor-cathedral', 'boom-barrels', 'portals', 'magnet-chapel'];
+await p.addInitScript((ids) => { localStorage.setItem('phaserkit:graveyard-dash:progress', JSON.stringify({ version: 1, unlocked: 7, last: 7, levels: Object.fromEntries(ids.map((id, i) => [id, { completed: true, souls: 3, bestSeconds: 40 + i * 9 }])) })); }, ids);
+await p.goto(base + '/');
+await p.click('[data-testid=continue-btn]');
+await p.waitForFunction(() => window.__dash?.run?.debug.state().elapsedMs > 600, null, { timeout: 15000 });
+await p.evaluate(() => { const g = window.__dash.registry.get('dash').levels[7].goal; window.__dash.run.debug.teleport(g.x, g.y); });
+await p.waitForSelector('[data-testid=overlay-victory]', { timeout: 8000 });
+await p.waitForTimeout(2500);
+await p.click('text=Finish');
+await p.waitForSelector('[data-testid=ending]', { timeout: 8000 });
+await p.waitForTimeout(800);
+await p.screenshot({ path: 'docs/screenshots/dash-ending.png' });
+console.log('ending captured');
+await b.close();

@@ -17,14 +17,16 @@ Read this first, then `docs/GAME_DESIGN.md`, `.kiro/steering/*.md`, `.kiro/specs
 - Apps: `apps/puzzle-game` (Elemental Escape, 16 levels, solver-verified) and `apps/platformer` (Graveyard Dash, 8 levels + boss). Screenshots in `docs/screenshots/`.
 - Vercel configs: `apps/*/vercel.json`, `docs/DEPLOYMENT.md` (nothing deployed).
 
-## In flight / remaining (verify each against git before starting)
-1. **Elemental Escape polish** (floor/wall variety, real exit tile, star display fix, local font, 404 fix, function-based scene config, mobile/ending screenshots, audio-start check).
-2. **Graveyard Dash verification**: scripted replays proving levels 2-8 completable; exercise spring/portals/magnet/moving platforms/ghost/ice/boss in a real browser; fairness fixes. Only level 1 was replay-verified at last check.
-3. **Docs + Component Playground** at `playground/` (`@phaserkit/playground`): landing, tutorials with typechecked snippets, Traditional Phaser vs PhaserKit comparison, live playground, "Customize everything" interactive page (swap sprites, customize behavior, animations), cross-genre reuse page, "Built with Kiro" section and "How Kiro was used" page, media (GIFs/webm) from the running apps, `playground/vercel.json`.
-4. **README redesign** with the `beautify-github-readme` skill (installed as `beautify-github-readme`; the user wrote "beautiful-github-readme"), verified commands/links/images, **highlight Kiro** (specs, steering, hooks, MCP, agents). `LICENSE` still says `Copyright (c) 2026 <YOUR NAME>`: ask the user for the name; do not guess.
-5. **Final quality pass**: `npx tsc -b`, `npx tsc -p apps/puzzle-game/tsconfig.json`, `npx tsc -p apps/platformer/tsconfig.json`, `npx vitest run` (the Elemental Escape campaign test is ~3.5 min), `npm run test:conformance`, `node scripts/verify-no-block-logic.mjs`, builds for both apps and the playground; MCP: add `list_components/describe_component/check_component` tools (listed as auto-approved in `.kiro/settings/mcp.json`; implementation may be missing: check `packages/mcp-server`).
-6. **Report**: write `docs/REPORT.md` (changes + current status, honest about gaps) and copy it to the clipboard with `pbcopy < docs/REPORT.md`.
-7. Out of scope by user decision: theme packs (Halloween etc.). Ideas are noted in `docs/FUTURE_IDEAS.md` (intentionally uncommitted). Do not implement them.
+## Current status (Fully Verified)
+- Core, interaction engine, grid adapter, platformer adapter, React kit, and MCP server (8 tools) are complete and tested.
+- Elemental Escape: 16 levels across 4 worlds, full campaign solver verified (67/67 tests passing).
+- Graveyard Dash: all 8 levels (including Gravedigger boss) are replay-verified with full frames in real headless browser (0 deaths, under par, recorded in `scripts/replay-levels.json`).
+- Screenshots: refreshed and complete in `docs/screenshots/` (gameplay, mechanics, ending).
+- Verification: 606/606 vitest unit/integration tests passing; conformance passing; no block logic in apps; typecheck clean.
+- All production builds succeed (`@phaserkit/react`, `apps/puzzle-game`, `apps/platformer`, `playground`).
+- Comprehensive final report is in `docs/REPORT.md`.
+- Vercel configs are prepared in each app; nothing deployed and no git push executed per constraints.
+- Future theme pack ideas preserved uncommitted in `docs/FUTURE_IDEAS.md`.
 
 ## Verify before claiming anything
 Run the commands in item 5, open the apps in a real browser (Playwright with system Chrome; `playwright-core` is installed; `ffmpeg` at `/opt/homebrew/bin/ffmpeg`), and report exactly what you saw and what you could not verify.

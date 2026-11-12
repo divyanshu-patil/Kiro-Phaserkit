@@ -131,7 +131,7 @@ The scene is a plain Phaser scene config object; PhaserKit uses function-style A
 - MCP server (8 tools: blocks, levels and components).
 
 **Experimental / known limits**
-- Graveyard Dash: level 1 is replay-verified; verification of levels 2-8 and some mechanics was still in progress when this README was written.
+- Graveyard Dash: all 8 levels (including the 3-phase Gravedigger boss fight) are fully replay-verified in real browser runs (0 deaths, under par) via deterministic input recordings in `scripts/replay-levels.json`.
 - Not deployed anywhere yet; deployment files are prepared (see below).
 - The platformer `launch` behavior emits `launched` every frame while a body rests on a spring (the playground filters it).
 

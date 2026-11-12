@@ -33,7 +33,7 @@ export interface Run {
   setPaused(paused: boolean): void;
   readonly status: DashSnapshot['status'];
   /** Test/debug access. */
-  debug: { rt: PlatformerRuntime; foes: readonly Foe[]; teleport(cx: number, cy: number): void; state(): Record<string, unknown>; snapshot(): unknown; restore(snap: unknown): void };
+  debug: { rt: PlatformerRuntime; foes: readonly Foe[]; movers: readonly Phaser.GameObjects.TileSprite[]; teleport(cx: number, cy: number): void; state(): Record<string, unknown>; snapshot(): unknown; restore(snap: unknown): void };
   destroy(): void;
 }
 
@@ -354,7 +354,7 @@ export function createRun(deps: RunDeps): Run {
     },
     get status() { return status; },
     debug: {
-      rt, foes: foes.list,
+      rt, foes: foes.list, movers: movers.map((m) => m.s),
       teleport(cx, cy) { player.place(cx * T + T / 2, (cy + 1) * T - 1); cam.centerOn(player.sprite.x, player.sprite.y); },
       /** Exact-enough world snapshot for replay planning: player, loose bodies, movers, enemies, counters. Removed objects are not resurrected. */
       snapshot: () => ({

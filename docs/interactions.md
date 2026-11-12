@@ -2,7 +2,7 @@
 
 PhaserKit's interaction engine applies deterministic, grid-wide block
 transformations based on neighbouring block ids. It is pure TypeScript and is
-shared by both adapters: Crypt Slide runs it once per turn, and Graveyard Dash
+shared by both adapters: Elemental Escape runs it once per turn, and Graveyard Dash
 runs it on a wall-clock tick.
 
 Interaction rules are **not** component effects. Sliding, launching, hazards,
@@ -82,7 +82,7 @@ bound, not a guarantee that every arbitrary rule set converges.
 
 ## Adapter integration
 
-### Grid adapter (Crypt Slide)
+### Grid adapter (Elemental Escape)
 
 ```ts
 import { createRegistry, builtinRules } from 'phaserkit';
