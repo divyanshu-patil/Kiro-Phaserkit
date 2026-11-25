@@ -28,5 +28,8 @@ Read this first, then `docs/GAME_DESIGN.md`, `.kiro/steering/*.md`, `.kiro/specs
 - Vercel configs are prepared in each app; nothing deployed and no git push executed per constraints.
 - Future theme pack ideas preserved uncommitted in `docs/FUTURE_IDEAS.md`.
 
+## Added 2026-11-26
+- Spec 12 theme packs (`docs/themes.md`) and spec 13 object intros (`docs/intros.md`); both verified in Chrome. Kiro power `powers/phaserkit` (install from the Kiro Powers panel, local path). Spec 07–10 tasks audited; remaining open items are listed in those tasks.md files. Run a game with `npm run dev:escape`, `npm run dev:dash`, `npm run dev:example` or `npm run dev:playground`.
+
 ## Verify before claiming anything
 Run the commands in item 5, open the apps in a real browser (Playwright with system Chrome; `playwright-core` is installed; `ffmpeg` at `/opt/homebrew/bin/ffmpeg`), and report exactly what you saw and what you could not verify.

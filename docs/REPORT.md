@@ -139,3 +139,22 @@ Duration    77.54s
 - **Theme Packs & Halloween Extension:** Explicitly cancelled by user; concept notes remain safely stored in `docs/FUTURE_IDEAS.md` (kept strictly uncommitted).
 - **Spring Rapid Fire:** Resting a body on a spring repeatedly emits `launched` events on every contact frame unless filtered by game-level cooldown logic (as demonstrated in the playground).
 - **Publishing:** Packages are not published to public npm; consumption is verified within the workspace.
+
+---
+
+## Update: November 26, 2026 (specs 12 and 13, Kiro power, spec audit)
+
+**Added**
+- **Theme packs (spec 12):** Classic, Halloween and Frost. Every kit sheet is regenerated per theme with the default frame layout (`scripts/generate-themes.ts`, no dependencies). Halloween uses 14 CC0 sprites from the OpenGameArt *1-Bit Graveyard Pixel Art Asset Pack*, stored unmodified with a licence note and colorized into pumpkins, a carved jack-o'-lantern, candles, gravestones and a gargoyle. `applyTheme` swaps texture sources in place, so the switch is instant and mid-level. A `ThemeSwitcher` appears on the title screen, in Settings and in the pause menu of both games, and the playground has a Theme select.
+- **Object intros (spec 13):** `phaserkit/intros` (cards for all 24 shared components, `planIntros`, `mergeIntros`), `highlightSprites`, and `IntroCard` / `ObjectGuide` / `useSeenIntros` in the UI kit. Both games pause on the first visit to a level with new objects, show the cards, resume and highlight those objects. The Object Guide is on the title screen and in the pause menu, and reduced motion is respected.
+- **Kiro power** `powers/phaserkit`: `POWER.md` plus `plugin.json`, all 8 MCP tools, and 4 skills (level design, add component, theme pack, object intros). Not yet loaded in the Kiro IDE.
+- **Kiro:** specs 12 and 13, a theme-parity hook (6 hooks in total) and updated structure steering. Spec 07–10 checkboxes were audited and ticked only where there is evidence.
+
+**Verified**
+- 619/619 vitest tests, conformance, `verify:reuse`, LOC 672/800, typecheck, production builds (both games and the playground).
+- Chrome (Playwright, system Chrome):
+  - The theme switch happens mid-level without a restart: the Elemental Escape move count was kept and the Graveyard Dash player position was kept.
+  - The playground previews reskin.
+  - The intro tour appears on first visit. The Graveyard Dash timer is frozen during the tour, the highlight rings are visible afterwards, and the tour does not repeat.
+
+**Not done (needs the owner):** deployment, demo video, Devpost submission, blog/social post, npm publish, CI workflow, and confirming the power loads in the Kiro IDE.
