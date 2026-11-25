@@ -126,7 +126,8 @@ export function LevelCard({ number, name, stars = 0, maxStars = 3, locked, detai
   );
 }
 
-export function SettingsPanel({ audio, onChange, onClose }: { audio: AudioPrefsLike; onChange: (p: Partial<AudioPrefsLike>) => void; onClose: () => void }) {
+/** `children` are extra rows shown under the audio controls (for example a ThemeSwitcher). */
+export function SettingsPanel({ audio, onChange, onClose, children }: { audio: AudioPrefsLike; onChange: (p: Partial<AudioPrefsLike>) => void; onClose: () => void; children?: React.ReactNode }) {
   return (
     <Modal testId="screen-settings" onDismiss={onClose}>
       <Panel title="Settings">
@@ -134,13 +135,15 @@ export function SettingsPanel({ audio, onChange, onClose }: { audio: AudioPrefsL
         <Slider label="Music" value={audio.music} onChange={(v) => onChange({ music: v })} />
         <Slider label="Effects" value={audio.sfx} onChange={(v) => onChange({ sfx: v })} />
         <Toggle label="Mute everything" checked={audio.muted} onChange={(v) => onChange({ muted: v })} />
+        {children}
         <div className="pk-actions"><Button onClick={onClose} ref={useAutoFocus<HTMLButtonElement>()}>Done</Button></div>
       </Panel>
     </Modal>
   );
 }
 
-export function PauseMenu({ onResume, onRestart, onSettings, onQuit }: { onResume: () => void; onRestart: () => void; onSettings: () => void; onQuit: () => void }) {
+/** `children` render under the buttons (for example a compact ThemeSwitcher). */
+export function PauseMenu({ onResume, onRestart, onSettings, onQuit, children }: { onResume: () => void; onRestart: () => void; onSettings: () => void; onQuit: () => void; children?: React.ReactNode }) {
   const ref = useAutoFocus<HTMLButtonElement>();
   return (
     <Modal testId="overlay-pause">
@@ -151,6 +154,7 @@ export function PauseMenu({ onResume, onRestart, onSettings, onQuit }: { onResum
           <Button tone="secondary" onClick={onSettings}>Settings</Button>
           <Button tone="secondary" onClick={onQuit}>Quit to Menu</Button>
         </div>
+        {children}
       </Panel>
     </Modal>
   );

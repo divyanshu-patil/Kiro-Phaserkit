@@ -88,3 +88,21 @@
 .pk-check-done { color: var(--pk-accent-hi); } .pk-check-done .pk-check-mark { background: var(--pk-star); color: var(--pk-on-accent); box-shadow: 0 0 8px var(--pk-glow); }
 .pk-check-miss { color: var(--pk-dim); } .pk-check-miss .pk-check-mark { background: color-mix(in srgb, var(--pk-panel) 60%, black); color: var(--pk-dim); }
 .pk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Theme switcher + theme packs (spec 12). :root[data-pk-theme] (0,2,0) beats an app's own :root tokens (0,1,0). */
+.pk-themes { border: 0; margin: .4rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; font-family: var(--pk-font); color: var(--pk-text); }
+.pk-themes legend { width: 100%; text-align: center; color: var(--pk-dim); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .4rem; }
+.pk-theme { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .35rem .75rem; border-radius: var(--pk-radius); cursor: pointer; background: color-mix(in srgb, var(--pk-panel) 85%, black); box-shadow: inset 0 0 0 2px var(--pk-panel-2); }
+.pk-theme:has(input:checked) { box-shadow: inset 0 0 0 2px var(--pk-accent), 0 0 12px color-mix(in srgb, var(--pk-glow) 45%, transparent); color: var(--pk-accent-hi); }
+.pk-theme:has(input:focus-visible) { outline: 3px solid var(--pk-accent-hi); outline-offset: 2px; }
+.pk-theme input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pk-theme-swatch { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px var(--pk-shadow); }
+.pk-themes-compact .pk-theme { min-height: 34px; padding: .25rem .55rem; font-size: .9rem; }
+:root[data-pk-theme='halloween'] {
+  --pk-bg: #0d0614; --pk-panel: #2a1238; --pk-panel-2: #14081d; --pk-accent: #ff8a1f; --pk-accent-hi: #ffc66b; --pk-accent-lo: #9a3f08;
+  --pk-on-accent: #2a0d02; --pk-text: #f6e7ff; --pk-dim: #b79ac8; --pk-glow: #8cff7a; --pk-danger: #ff4f3a; --pk-star: #ffc66b; --pk-shadow: #07030b;
+}
+:root[data-pk-theme='frost'] {
+  --pk-bg: #08131e; --pk-panel: #1d3a52; --pk-panel-2: #0e2133; --pk-accent: #8fd3ff; --pk-accent-hi: #d8f2ff; --pk-accent-lo: #3a7aa8;
+  --pk-on-accent: #06263d; --pk-text: #eaf6ff; --pk-dim: #9fc2d8; --pk-glow: #8fe8ff; --pk-danger: #ff6a6a; --pk-star: #d8f2ff; --pk-shadow: #040b12;
+}
