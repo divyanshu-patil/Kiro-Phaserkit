@@ -31,3 +31,4 @@ The server runs from the PhaserKit repository root (`npx tsx packages/mcp-server
 - `phaserkit-level-design`: design and validate a level.
 - `phaserkit-add-component`: add a component through the plugin contract and the checks.
 - `phaserkit-theme-pack`: add or tune a theme pack (for example Halloween) and wire the instant theme switch.
+- `phaserkit-object-intros`: first-encounter intro cards, the Object Guide and in-world highlights.

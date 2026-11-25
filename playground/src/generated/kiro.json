@@ -122,9 +122,13 @@
     },
     {
       "name": "13-object-intros",
-      "title": "",
-      "files": [],
-      "requirements": 0
+      "title": "Object Intros and Level Tours",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 4
     }
   ],
   "steering": [

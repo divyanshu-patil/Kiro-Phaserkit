@@ -178,6 +178,7 @@ Start with [`docs/KIRO_GUIDE.md`](./docs/KIRO_GUIDE.md) and the design source of
 - [`docs/components.md`](./docs/components.md) component and plugin contract
 - [`docs/react.md`](./docs/react.md) React integration · [`docs/mcp.md`](./docs/mcp.md) MCP server · [`docs/conformance.md`](./docs/conformance.md) · [`docs/interactions.md`](./docs/interactions.md)
 - [`docs/ASSETS.md`](./docs/ASSETS.md) asset inventory, licenses, generated art and audio
+- [`docs/intros.md`](./docs/intros.md) object intro cards, Object Guide and level tours
 - [`docs/themes.md`](./docs/themes.md) theme packs (Classic, Halloween, Frost) and the instant in-game theme switcher
 
 ## Project structure
