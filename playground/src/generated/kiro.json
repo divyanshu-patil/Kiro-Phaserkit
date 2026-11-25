@@ -109,6 +109,22 @@
         "tasks.md"
       ],
       "requirements": 10
+    },
+    {
+      "name": "12-theme-packs",
+      "title": "Theme Packs (Halloween, Frost) and Instant Theme Switching",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 7
+    },
+    {
+      "name": "13-object-intros",
+      "title": "",
+      "files": [],
+      "requirements": 0
     }
   ],
   "steering": [
