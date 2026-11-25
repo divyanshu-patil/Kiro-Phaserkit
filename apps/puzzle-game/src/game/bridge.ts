@@ -1,6 +1,7 @@
 import { createGameBridge, type GameBridge } from 'phaserkit/bridge';
 import type { AudioPrefs } from 'phaserkit/audio';
 import type { SceneDir } from 'phaserkit';
+import type { ThemeId } from 'phaserkit/skin';
 
 /** Everything React needs, published only at turn / status / level boundaries (never per frame). */
 export interface EscapeSnapshot {
@@ -37,7 +38,9 @@ export type EscapeCommand =
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'set-audio'; prefs: Partial<AudioPrefs> }
-  | { type: 'sfx'; name: string };
+  | { type: 'sfx'; name: string }
+  /** Kit theme pack (presentation only): swaps every sheet in place, mid-level, without a reload. */
+  | { type: 'set-theme'; theme: ThemeId };
 
 export type EscapeBridge = GameBridge<EscapeSnapshot, EscapeEvent, EscapeCommand>;
 export const createEscapeBridge = (): EscapeBridge => createGameBridge<EscapeSnapshot, EscapeEvent, EscapeCommand>();

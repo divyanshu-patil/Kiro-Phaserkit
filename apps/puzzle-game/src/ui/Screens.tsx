@@ -6,8 +6,8 @@ import { Send } from './kit.js';
 import { Button, LevelCard, Panel, SettingsPanel, Star, TitleScreen, WorldTabs, useAutoFocus } from '@phaserkit/react/ui';
 import { Spark } from './kit.js';
 
-export function Title({ progress, onContinue, onPlay, onSelect, onSettings, onCredits }: {
-  progress: Progress; onContinue: () => void; onPlay: () => void; onSelect: () => void; onSettings: () => void; onCredits: () => void;
+export function Title({ progress, onContinue, onPlay, onSelect, onSettings, onCredits, children }: {
+  progress: Progress; onContinue: () => void; onPlay: () => void; onSelect: () => void; onSettings: () => void; onCredits: () => void; children?: React.ReactNode;
 }) {
   const first = useAutoFocus<HTMLButtonElement>();
   const started = Object.keys(progress.best).length > 0;
@@ -25,6 +25,7 @@ export function Title({ progress, onContinue, onPlay, onSelect, onSettings, onCr
       <Button tone="secondary" onClick={onSelect}>Level Select</Button>
       <Button tone="secondary" onClick={onSettings}>Settings</Button>
       <Button tone="secondary" onClick={onCredits}>Credits</Button>
+      {children}
     </TitleScreen>
   );
 }
@@ -55,9 +56,9 @@ export function LevelSelect({ progress, onPick, onBack }: { progress: Progress; 
   );
 }
 
-export function Settings({ audio, onClose }: { audio?: AudioPrefs; onClose: () => void }) {
+export function Settings({ audio, onClose, children }: { audio?: AudioPrefs; onClose: () => void; children?: React.ReactNode }) {
   const send = React.useContext(Send);
-  return <SettingsPanel audio={audio ?? { master: 0.8, music: 0.5, sfx: 0.8, muted: false }} onClose={onClose} onChange={(prefs) => send({ type: 'set-audio', prefs })} />;
+  return <SettingsPanel audio={audio ?? { master: 0.8, music: 0.5, sfx: 0.8, muted: false }} onClose={onClose} onChange={(prefs) => send({ type: 'set-audio', prefs })}>{children}</SettingsPanel>;
 }
 
 export function Credits({ onBack }: { onBack: () => void }) {

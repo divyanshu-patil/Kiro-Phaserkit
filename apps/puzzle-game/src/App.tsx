@@ -6,7 +6,7 @@ import { campaign } from './levels.js';
 import { isUnlocked, loadProgress, recordWin, saveProgress, type Progress } from './progress.js';
 import { Credits, Ending, LevelSelect, Settings, Title } from './ui/Screens.js';
 import { Failure, Hud, PauseMenu, TouchControls, Victory } from './ui/Play.js';
-import { ScreenTransition, useScreenTransition } from '@phaserkit/react/ui';
+import { ScreenTransition, ThemeSwitcher, useKitTheme, useScreenTransition } from '@phaserkit/react/ui';
 import { Send, UiSounds } from './ui/kit.js';
 
 type Screen = 'title' | 'select' | 'credits' | 'play' | 'ending';
@@ -27,6 +27,10 @@ export function App({ configOverrides, transitionMs = 280 }: AppProps = {}) {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [progress, setProgress] = React.useState<Progress>(() => loadProgress());
   const { state: iris, go } = useScreenTransition(transitionMs);
+  const [theme, setTheme] = useKitTheme();
+  // The scene buffers commands until it is ready, so the saved theme is applied at boot and on every change.
+  React.useEffect(() => { send({ type: 'set-theme', theme }); }, [theme, send]);
+  const themes = <ThemeSwitcher value={theme} onChange={setTheme} compact />;
 
   React.useEffect(() => { saveProgress(progress); }, [progress]);
   useGameEvent(bridge, 'won', React.useCallback((e: { levelIndex: number; moves: number; sparks: number; sparksTotal: number; stars: number }) => {
@@ -60,18 +64,18 @@ export function App({ configOverrides, transitionMs = 280 }: AppProps = {}) {
         <main className="stage">
           <PhaserGame config={config} bridge={bridge} className="game-host" style={{ width: '100%', height: '100%' }} fallback={(err) => <div className="boot-error" data-testid="game-boot-error">Could not start the game: {err?.message}</div>} />
           <div className="vignette" aria-hidden="true" />
-          {screen === 'title' && <Title progress={progress} onContinue={() => start(firstOpen())} onPlay={() => start(0)} onSelect={() => toMenu('select')} onSettings={() => setSettingsOpen(true)} onCredits={() => toMenu('credits')} />}
+          {screen === 'title' && <Title progress={progress} onContinue={() => start(firstOpen())} onPlay={() => start(0)} onSelect={() => toMenu('select')} onSettings={() => setSettingsOpen(true)} onCredits={() => toMenu('credits')}>{themes}</Title>}
           {screen === 'select' && <LevelSelect progress={progress} onPick={start} onBack={() => toMenu('title')} />}
           {screen === 'credits' && <Credits onBack={() => toMenu('title')} />}
           {screen === 'ending' && <Ending progress={progress} onMenu={() => toMenu('title')} />}
-          {overlay === 'pause' && <PauseMenu onResume={() => send({ type: 'resume' })} onSettings={() => setSettingsOpen(true)} onRestart={() => { send({ type: 'resume' }); send({ type: 'restart' }); }} onQuit={() => toMenu('title')} />}
+          {overlay === 'pause' && <PauseMenu onResume={() => send({ type: 'resume' })} onSettings={() => setSettingsOpen(true)} onRestart={() => { send({ type: 'resume' }); send({ type: 'restart' }); }} onQuit={() => toMenu('title')}>{themes}</PauseMenu>}
           {overlay === 'victory' && snap && (
             <Victory s={snap} hasNext={snap.levelIndex < LAST}
               onNext={() => (snap.levelIndex < LAST ? start(snap.levelIndex + 1) : go(() => { setScreen('ending'); send({ type: 'menu' }); setProgress((p) => ({ ...p, endingSeen: true })); }))}
               onReplay={() => send({ type: 'restart' })} onMenu={() => toMenu('select')} />
           )}
           {overlay === 'failure' && snap && <Failure cause={snap.cause} canUndo={snap.canUndo} onUndo={() => send({ type: 'undo' })} onRestart={() => send({ type: 'restart' })} />}
-          {settingsOpen && <Settings audio={snap?.audio} onClose={() => setSettingsOpen(false)} />}
+          {settingsOpen && <Settings audio={snap?.audio} onClose={() => setSettingsOpen(false)}>{themes}</Settings>}
         </main>
         {playing && <TouchControls disabled={snap?.status !== 'playing' || snap?.paused === true} />}
         <ScreenTransition state={iris} />

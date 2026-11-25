@@ -2,6 +2,7 @@
 // Snapshots cross to React ONLY at boundaries: level start, damage, collect, checkpoint, pause/resume, win and the
 // integer-second timer tick. Held input and menu actions come back as commands.
 import { createGameBridge, type GameBridge } from 'phaserkit/bridge';
+import type { ThemeId } from 'phaserkit/skin';
 
 export interface DashSnapshot {
   levelIndex: number;
@@ -35,7 +36,9 @@ export type DashCommand =
   | { type: 'restart' }
   | { type: 'pause' }
   | { type: 'resume' }
-  | { type: 'touch'; control: 'left' | 'right' | 'jump'; pressed: boolean };
+  | { type: 'touch'; control: 'left' | 'right' | 'jump'; pressed: boolean }
+  /** Kit theme pack (presentation only): swaps every sheet in place, mid-run, without a restart. */
+  | { type: 'set-theme'; theme: ThemeId };
 
 export type DashBridge = GameBridge<DashSnapshot, DashEvent, DashCommand>;
 

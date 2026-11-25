@@ -1,4 +1,5 @@
 // Title screen: animated night-graveyard scenery (CSS/SVG) behind the shared TitleScreen shell.
+import type * as React from 'react';
 import { Button, TitleScreen } from '@phaserkit/react/ui';
 import { formatTime, totalSouls, type Progress } from '../progress.js';
 
@@ -19,9 +20,9 @@ const Hills = () => (
 
 export const Scenery = () => <div className="scenery" aria-hidden="true"><div className="stars" /><div className="moon" /><div className="bat" /><div className="bat" /><Hills /><div className="fog" /><div className="fog b" /><div className="lantern" /></div>;
 
-export interface TitleProps { progress: Progress; canContinue: boolean; onPlay(): void; onContinue(): void; onSelect(): void; onSettings(): void }
+export interface TitleProps { progress: Progress; canContinue: boolean; onPlay(): void; onContinue(): void; onSelect(): void; onSettings(): void; children?: React.ReactNode }
 
-export function Title({ progress, canContinue, onPlay, onContinue, onSelect, onSettings }: TitleProps) {
+export function Title({ progress, canContinue, onPlay, onContinue, onSelect, onSettings, children }: TitleProps) {
   const cleared = Object.values(progress.levels).filter((l) => l.completed).length;
   const best = progress.levels['run']?.bestSeconds;
   return (
@@ -36,6 +37,7 @@ export function Title({ progress, canContinue, onPlay, onContinue, onSelect, onS
         {canContinue && <Button tone="secondary" data-testid="play-btn" onClick={onPlay}>New Run</Button>}
         <Button tone="secondary" data-testid="select-btn" onClick={onSelect}>Level Select</Button>
         <Button tone="secondary" data-testid="settings-btn" onClick={onSettings}>Settings</Button>
+        {children}
       </TitleScreen>
     </>
   );

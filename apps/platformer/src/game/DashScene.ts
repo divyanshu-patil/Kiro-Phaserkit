@@ -2,7 +2,7 @@
 // helpers (default assets/animations, runtime, presentation, audio) and builds one `Run` per level; React talks to it only
 // through the bridge.
 import * as Phaser from 'phaser';
-import { preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
+import { applyTheme, preloadDefaultAssets, registerDefaultAnimations, type ThemeId } from 'phaserkit/skin';
 import type { ComponentRegistry } from 'phaserkit/components';
 import type { AudioController } from 'phaserkit/audio';
 import { createRun, type Run } from './run.js';
@@ -16,6 +16,8 @@ export interface DashSceneData {
   registry: ComponentRegistry;
   audio?: AudioController;
   initialLevelIndex?: number;
+  /** Kit theme applied at boot (later changes arrive as `set-theme` commands). */
+  theme?: ThemeId;
 }
 
 /** The scene instance Phaser builds from the config; `run`/`pad` are exposed for tests and browser automation. */
@@ -49,6 +51,7 @@ export function createDashScene(): Phaser.Types.Scenes.SettingsConfig & Phaser.T
       case 'pause': s.run?.setPaused(true); break;
       case 'resume': s.run?.setPaused(false); break;
       case 'touch': s.pad?.touch(c.control, c.pressed); break;
+      case 'set-theme': applyTheme(s, c.theme); break;
     }
   }
 
@@ -67,6 +70,7 @@ export function createDashScene(): Phaser.Types.Scenes.SettingsConfig & Phaser.T
     create(this: Phaser.Scene) {
       const s = scene(this);
       registerDefaultAnimations(s);
+      applyTheme(s, data.theme ?? 'default');
       s.pad = createInput(s);
       s.pad.onPause(() => s.run?.setPaused(s.run.status === 'playing'));
       offCommand = data.bridge?.onCommand((c) => command(s, c));

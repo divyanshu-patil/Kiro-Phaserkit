@@ -6,7 +6,7 @@ import { createDefaultComponentRegistry, type ComponentRegistry, type SceneDir }
 import { createAudioController, defaultAudioMap, defaultSounds, type AudioController } from 'phaserkit/audio';
 import { createWebAudioPlayer, type WebAudioPlayer } from 'phaserkit/audio/web';
 import { createGridView, type GridView } from 'phaserkit/grid-view';
-import { preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
+import { applyTheme as applyKitTheme, preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
 import { campaign } from '../levels.js';
 import { escapeSkin } from '../skin.js';
 import { createSession, type Session } from './session.js';
@@ -127,6 +127,7 @@ export function createEscapeScene(deps: EscapeSceneDeps = {}): Phaser.Types.Scen
     switch (c.type) {
       case 'set-audio': audio?.setPrefs(c.prefs); publish(); return;
       case 'sfx': audio?.event(c.name); return;
+      case 'set-theme': applyKitTheme(scene, c.theme); return;
       case 'menu': setMode('menu'); return;
       case 'load-level': loadLevel(c.index); return;
       case 'pause': if (mode === 'play') { paused = true; publish(); } return;

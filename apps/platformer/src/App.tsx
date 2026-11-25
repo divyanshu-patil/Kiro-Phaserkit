@@ -9,7 +9,7 @@ import { createDashBridge, INITIAL_SNAPSHOT, type DashBridge, type DashSnapshot 
 import { loadLevels } from './levels.js';
 import { MENU_MUSIC } from './skin.js';
 import { continueIndex, hasProgress, loadProgress, recordLevel, saveProgress, totalSouls, type Progress } from './progress.js';
-import { PauseMenu, ScreenTransition, SettingsPanel, UiSoundContext, useScreenTransition } from '@phaserkit/react/ui';
+import { PauseMenu, ScreenTransition, SettingsPanel, ThemeSwitcher, UiSoundContext, useKitTheme, useScreenTransition } from '@phaserkit/react/ui';
 import '@phaserkit/react/ui.css';
 import { Hud } from './ui/Hud.js';
 import { LevelSelect } from './ui/LevelSelect.js';
@@ -43,6 +43,9 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
   const [runtimeError, setRuntimeError] = React.useState<string | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
   const startIndex = React.useRef(levelIndex);
+  const [theme, setTheme] = useKitTheme();
+  const themeRef = React.useRef(theme);
+  themeRef.current = theme;
 
   const validation = React.useMemo(() => {
     try { return { levels: loadLevels(new Set(createDefaultComponentRegistry().list().map((c) => c.id))), error: null }; }
@@ -52,6 +55,9 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
 
   const bridge = React.useMemo(() => externalBridge ?? createDashBridge(), [externalBridge]);
   const snap: DashSnapshot = useGameSnapshot(bridge) ?? INITIAL_SNAPSHOT;
+  // A running game reskins instantly; a game created later boots with `themeRef.current`.
+  React.useEffect(() => { if (screen === 'play') bridge.send({ type: 'set-theme', theme }); }, [theme, bridge, screen]);
+  const themes = <ThemeSwitcher value={theme} onChange={setTheme} compact />;
 
   // One audio controller for menus and the scene. Disposal is deferred a tick so a Strict Mode remount can cancel it.
   const audioRef = React.useRef<DashAudio | null>(null);
@@ -118,7 +124,7 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
         <div className="stage">
           <PhaserGame
             key={runKey}
-            config={() => createDashGameConfig({ bridge, levels, audio: dash.audio, initialLevelIndex: startIndex.current, headless })}
+            config={() => createDashGameConfig({ bridge, levels, audio: dash.audio, initialLevelIndex: startIndex.current, headless, theme: themeRef.current })}
             bridge={bridge}
             style={{ width: '100%', height: '100%' }}
           />
@@ -132,7 +138,7 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
               onRestart={() => go(() => bridge.send({ type: 'start-level', index: levelIndex }))}
               onSettings={() => setSettings(true)}
               onQuit={() => go(() => setScreen('title'))}
-            />
+            >{themes}</PauseMenu>
           )}
           {snap.status === 'won' && result && (
             <VictoryOverlay
@@ -146,11 +152,11 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
       )}
       {screen === 'title' && (
         <Title progress={progress} canContinue={hasProgress(progress)}
-          onPlay={() => enter(0)} onContinue={() => enter(continueIndex(progress))} onSelect={() => go(() => setScreen('select'))} onSettings={() => setSettings(true)} />
+          onPlay={() => enter(0)} onContinue={() => enter(continueIndex(progress))} onSelect={() => go(() => setScreen('select'))} onSettings={() => setSettings(true)}>{themes}</Title>
       )}
       {screen === 'select' && <LevelSelect levels={levels} progress={progress} onPick={enter} onBack={() => go(() => setScreen('title'))} />}
       {screen === 'ending' && <><Scenery /><EndingScreen souls={totalSouls(progress)} seconds={allBest} onMenu={() => go(() => setScreen('title'))} /></>}
-      {settings && <SettingsPanel audio={prefs} onChange={(p) => { dash.audio.setPrefs(p); setPrefs(dash.audio.prefs()); }} onClose={() => setSettings(false)} />}
+      {settings && <SettingsPanel audio={prefs} onChange={(p) => { dash.audio.setPrefs(p); setPrefs(dash.audio.prefs()); }} onClose={() => setSettings(false)}>{themes}</SettingsPanel>}
       <ScreenTransition state={iris} />
     </div>
     </UiSoundContext.Provider>
