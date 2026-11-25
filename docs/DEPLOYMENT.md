@@ -2,7 +2,7 @@
 
 PhaserKit is a pnpm monorepo of **static Vite + React apps**. Nothing needs a server, API key or environment variable. Each app is deployed as its **own Vercel project** from the same GitHub repository.
 
-> Status: this guide and the `vercel.json` files are **prepared but nothing has been deployed**. Local production builds were run (`vite build`); a real Vercel build has not been run, so treat the commands below as verified locally, not on Vercel.
+> Status: **deployed to production on Vercel** (Nov 26, 2026): [phaserkit-docs.vercel.app](https://phaserkit-docs.vercel.app), [elemental-escape-flame.vercel.app](https://elemental-escape-flame.vercel.app), [graveyard-dash-delta.vercel.app](https://graveyard-dash-delta.vercel.app). The projects are not yet connected to GitHub (Vercel's GitHub app could not see the repo), so pushes do not redeploy; connect the repo under Project → Settings → Git, or redeploy with the CLI.
 
 ## What to deploy
 
@@ -24,7 +24,7 @@ The repo root is **not** a deployable app (there is no root framework); always s
    - **Root Directory**: from the table above. Keep **"Include source files outside of the Root Directory in the Build Step"** enabled (the default); the apps import workspace packages (`phaserkit`, `@phaserkit/react`) from `packages/`.
    - **Framework Preset**: Vite (also set by `vercel.json`).
    - **Install Command**: `cd ../.. && pnpm install --frozen-lockfile` (in `vercel.json`; installs the whole workspace from the repo root where `pnpm-lock.yaml` lives). For the docs project in `playground/` the same command applies.
-   - **Build Command**: `pnpm run build` (runs `vite build` in the app folder).
+   - **Build Command**: from `vercel.json`; it builds `@phaserkit/react` first (its `dist/` is not committed), then the app.
    - **Output Directory**: `dist`.
    - **Node.js version**: 20.x or newer (see `.kiro/steering/tech.md`).
 4. **Environment variables**: none are required. Do not add any; the repo uses no API keys or backend.

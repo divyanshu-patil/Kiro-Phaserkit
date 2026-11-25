@@ -14,6 +14,8 @@
 
 **Kiro-PhaserKit is a component toolkit for Phaser 4, in the way drei is for three.js.** Phaser gives you the engine; PhaserKit gives you ready-made, customizable gameplay components (crates, barrels, springs, conveyors, doors, portals, fire, ice, magnets...) so you stop rewriting the same mechanics in every project.
 
+**Play it live:** [Docs + Component Playground](https://phaserkit-docs.vercel.app) · [Elemental Escape](https://elemental-escape-flame.vercel.app) · [Graveyard Dash](https://graveyard-dash-delta.vercel.app)
+
 > **Kiroween 2026 · Skeleton Crew.** A lean, reusable skeleton (`packages/phaserkit`) and two very different games built on it, each in its own folder: a turn-based grid puzzle (`apps/puzzle-game`) and a real-time physics platformer (`apps/platformer`). Built spec-first with Kiro; everything Kiro used is committed in [`.kiro/`](./.kiro).
 
 ## Built with Kiro
@@ -242,7 +244,6 @@ What the runtime handles for you: overlap/collider wiring, the launch rule, surf
 
 **Experimental / known limits**
 - Graveyard Dash: all 8 levels (including the 3-phase Gravedigger boss fight) are fully replay-verified in real browser runs (0 deaths, under par) via deterministic input recordings in `scripts/replay-levels.json`.
-- Not deployed anywhere yet; deployment files are prepared (see below).
 - The platformer `launch` behavior emits `launched` every frame while a body rests on a spring (the playground filters it).
 
 ## Documentation
@@ -313,7 +314,7 @@ npm run verify:reuse                 # apps must contain no component-specific l
 
 ## Deployment
 
-Three static Vite apps, one Vercel project each: the docs/playground, Elemental Escape and Graveyard Dash. Configs are in each app's `vercel.json`; nothing is deployed yet. Step-by-step guide: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+Three static Vite apps, one Vercel project each: the docs/playground, Elemental Escape and Graveyard Dash. Configs are in each app's `vercel.json`. Live: [docs](https://phaserkit-docs.vercel.app), [Elemental Escape](https://elemental-escape-flame.vercel.app), [Graveyard Dash](https://graveyard-dash-delta.vercel.app). Step-by-step guide: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 ## Contributing
 

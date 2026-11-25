@@ -5,3 +5,4 @@ coverage/
 *.log
 *.tsbuildinfo
 # IMPORTANT: do NOT ignore .kiro/ (the hackathon requires it to be committed)
+packages/phaserkit/.npm/
