@@ -517,3 +517,5 @@ export function createGridView(scene: Phaser.Scene, gridScene: GridScene, opts: 
   renderNow(gridScene);
   return view;
 }
+
+export { highlightSprites, type HighlightOptions } from './highlight.js';

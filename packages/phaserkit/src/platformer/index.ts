@@ -28,4 +28,5 @@ export type { PBody, PSurface, PlatformerCtx, PlatformerWorld } from './context.
 
 // Opt-in presentation helpers (particles, night backdrop, glow, audio binding) for plain Phaser scenes.
 export { createFx, createGlow, createNightBackdrop, bindRuntimeAudio, ensureCanvasTexture } from './presentation.js';
+export { highlightSprites, type HighlightOptions } from '../view/highlight.js';
 export type { Fx, FxKind, FxBurstOptions, GlowOptions, Backdrop, BackdropOptions } from './presentation.js';
