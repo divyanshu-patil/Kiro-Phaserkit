@@ -12,8 +12,12 @@ export default function Installation() {
   return (
     <>
       <h1>Installation</h1>
-      <p className="lead">PhaserKit is a pnpm monorepo. The packages are not published to npm yet.</p>
-      <Callout kind="warn" title="Status">Every package is at version {kit.version} and nothing in this repository publishes them. The table below is read from the real package.json files. Use the workspace (or a local link) until a release exists.</Callout>
+      <p className="lead">The core is on npm as <code>kiro-phaserkit</code>. The React integration and the MCP server are used from this pnpm workspace.</p>
+      <H2 id="npm">From npm</H2>
+      <Code lang="bash" file="terminal" code={'npm install kiro-phaserkit phaser'} />
+      <p>The npm package is the same code as the workspace package <code>phaserkit</code>, renamed only on publish, so replace <code>phaserkit</code> with <code>kiro-phaserkit</code> in the imports on this site (for example <code>kiro-phaserkit/platformer</code>). It ships compiled JavaScript with types plus the default sprites and sounds.</p>
+      <Callout kind="note" title="Vite">Default sprites and sounds load with <code>new URL(..., import.meta.url)</code>. If they 404 in dev, add <code>optimizeDeps: {'{'} exclude: ['kiro-phaserkit'] {'}'}</code> to your Vite config.</Callout>
+      <Callout kind="note" title="Workspace packages">The table below is read from the real package.json files (workspace version {kit.version}). <code>@phaserkit/react</code> imports the core as <code>phaserkit</code>, so use it from the workspace for now.</Callout>
       <H2 id="packages">Packages</H2>
       <div className="table-wrap"><table><thead><tr><th>Name</th><th>Version</th><th>Flag</th><th>Role</th></tr></thead><tbody>
         {row(kit, 'core, registry, grid adapter, platformer runtime, skin, audio, bridge (subpath exports)')}
@@ -24,10 +28,10 @@ export default function Installation() {
       <p>Phaser is an optional peer (<code>{kit.peerDependencies.phaser}</code>): the pure entries work without it, <code>phaserkit/platformer</code>, <code>phaserkit/skin</code> loader and <code>phaserkit/grid-view</code> need it.</p>
       <H2 id="workspace">Run this repo</H2>
       <Code lang="bash" file="terminal" code={'pnpm install\npnpm --filter @phaserkit/playground dev      # this site, http://localhost:3003\nnpm run typecheck && npm test         # whole repo'} />
-      <H2 id="own-project">Use it in your own project</H2>
-      <p>Verified route: add your project to this workspace (<code>pnpm-workspace.yaml</code> already globs <code>apps/*</code> and <code>examples/*</code>) and depend on the workspace packages, exactly as <code>examples/react-example</code> does:</p>
+      <H2 id="own-project">Use it in your own project (workspace route)</H2>
+      <p>To use the React package too, add your project to this workspace (<code>pnpm-workspace.yaml</code> already globs <code>apps/*</code> and <code>examples/*</code>) and depend on the workspace packages, exactly as <code>examples/react-example</code> does:</p>
       <Code lang="json" file="tutorials/1/package.example.json" code={src('tutorials/1/package.example.json')} />
-      <Callout kind="note">Linking from a project outside this repository (for example pnpm <code>link:</code>) has not been verified here. The TypeScript sources are exported directly, so the consuming bundler must compile them (Vite does).</Callout>
+      <Callout kind="note">Inside the workspace the TypeScript sources are exported directly, so the consuming bundler must compile them (Vite does). The npm package does not need this.</Callout>
       <H2 id="verify">Verify the install</H2>
       <p>Tutorial 1 prints the registered component count from a Phaser scene: <A to="/tutorials/1">Install and verify</A>.</p>
     </>

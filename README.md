@@ -92,7 +92,15 @@ Two games built on the same components, and a developer playground:
 
 ## Quick start
 
-> Status: packages are **not published to npm yet**; use the workspace.
+**From npm** (core package):
+
+```bash
+npm install kiro-phaserkit phaser
+```
+
+On npm the package is called **`kiro-phaserkit`**, so import from `kiro-phaserkit/platformer`, `kiro-phaserkit/skin` and so on. Inside this repo the same package is the workspace package `phaserkit`, which is why the snippets below say `phaserkit/...`. The React integration (`@phaserkit/react`) and the MCP server are workspace-only for now.
+
+**From this repo** (the games, the playground and every package):
 
 ```bash
 pnpm install

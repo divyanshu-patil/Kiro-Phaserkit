@@ -30,16 +30,18 @@ React never drives the animation loop, never receives updates on every animation
 
 ## Installation
 
+`@phaserkit/react` is not on npm yet; use it from this workspace (`"@phaserkit/react": "workspace:*"`, as the apps and `examples/react-example` do). The core is on npm as `kiro-phaserkit`, but `@phaserkit/react` imports the core as `phaserkit`, so for now use both from the workspace.
+
 ```bash
-pnpm add @phaserkit/react phaserkit
-pnpm add -D phaser react react-dom
+pnpm install          # from the repo root
+pnpm add -D phaser react react-dom   # in your app inside the workspace
 ```
 
 Peer dependencies:
 - `react`: `>=18.2.0 <20.0.0`
 - `react-dom`: `>=18.2.0 <20.0.0`
 - `phaser`: `^4.2.0` (optional peer)
-- `phaserkit`: workspace or npm package
+- `phaserkit`: the workspace core package (published on npm as `kiro-phaserkit`)
 
 ---
 

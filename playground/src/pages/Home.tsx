@@ -1,4 +1,4 @@
-import { A, Callout, Code, Ext, H2 } from '../ui/kit.js';
+import { A, Code, Ext, H2 } from '../ui/kit.js';
 import { LiveDemo } from '../ui/Demo.js';
 import { src } from '../sources.js';
 import kiro from '../generated/kiro.json';
@@ -33,7 +33,9 @@ export default function Home() {
       </div>
 
       <H2 id="install">Install</H2>
-      <Callout kind="warn" title="Not on npm yet">The packages are version 0.0.0 in this monorepo and are consumed through the pnpm workspace. See <A to="/installation">Installation</A>.</Callout>
+      <p>The core is on npm as <code>kiro-phaserkit</code>; import from <code>kiro-phaserkit/platformer</code>, <code>kiro-phaserkit/skin</code> and so on. See <A to="/installation">Installation</A>.</p>
+      <Code lang="bash" file="terminal" code={'npm install kiro-phaserkit phaser'} />
+      <p>Or run the whole repo (games, playground, React package):</p>
       <Code lang="bash" file="terminal" code={'git clone https://github.com/divyanshu-patil/Kiro-Phaserkit.git\ncd Kiro-Phaserkit\npnpm install\npnpm --filter @phaserkit/playground dev'} />
       <H2 id="quickstart">Quickstart</H2>
       <p>One plain scene config, one runtime, one line per component:</p>

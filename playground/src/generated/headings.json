@@ -245,6 +245,11 @@
   ],
   "Installation": [
     {
+      "id": "npm",
+      "level": 2,
+      "text": "From npm"
+    },
+    {
       "id": "packages",
       "level": 2,
       "text": "Packages"
@@ -257,7 +262,7 @@
     {
       "id": "own-project",
       "level": 2,
-      "text": "Use it in your own project"
+      "text": "Use it in your own project (workspace route)"
     },
     {
       "id": "verify",

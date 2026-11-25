@@ -138,7 +138,7 @@ Duration    77.54s
 
 - **Theme Packs & Halloween Extension:** Explicitly cancelled by user; concept notes remain safely stored in `docs/FUTURE_IDEAS.md` (kept strictly uncommitted).
 - **Spring Rapid Fire:** Resting a body on a spring repeatedly emits `launched` events on every contact frame unless filtered by game-level cooldown logic (as demonstrated in the playground).
-- **Publishing:** Packages are not published to public npm; consumption is verified within the workspace.
+- **Publishing:** the core is published to npm as `kiro-phaserkit` (staged by `scripts/stage-npm.mjs`: compiled `dist/`, referenced assets and licenses only). `@phaserkit/react` and the MCP server are workspace-only.
 
 ---
 
@@ -157,4 +157,4 @@ Duration    77.54s
   - The playground previews reskin.
   - The intro tour appears on first visit. The Graveyard Dash timer is frozen during the tour, the highlight rings are visible afterwards, and the tour does not repeat.
 
-**Not done (needs the owner):** deployment, demo video, Devpost submission, blog/social post, npm publish, CI workflow.
+**Not done (needs the owner):** demo video, Devpost submission, blog/social post, CI workflow. (Deployed to Vercel and staged for npm on Nov 26; see `docs/DEPLOYMENT.md` and the README.)

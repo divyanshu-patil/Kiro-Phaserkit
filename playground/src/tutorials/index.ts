@@ -4,7 +4,7 @@ export interface Tutorial { n: number; title: string; summary: string; files: Tu
 
 export const tutorials: Tutorial[] = [
   { n: 1, title: 'Install and verify', summary: 'Get PhaserKit resolving in a Phaser 4 + Vite project and print the registry.', live: 'scene', liveCaption: 'The registry, read from a Phaser scene.',
-    files: [{ path: '1/package.example.json', where: 'package.json of your game (workspace dependencies; packages are not on npm yet)' }, { path: '1/main.ts', where: 'src/main.ts: boots Phaser with Arcade physics' }, { path: '1/scene.ts', where: 'src/scene.ts: a plain scene config object' }],
+    files: [{ path: '1/package.example.json', where: 'package.json of your game inside this workspace (from npm, depend on kiro-phaserkit instead)' }, { path: '1/main.ts', where: 'src/main.ts: boots Phaser with Arcade physics' }, { path: '1/scene.ts', where: 'src/scene.ts: a plain scene config object' }],
     learn: ['Packages are consumed through the workspace', 'Arcade physics must be enabled for the platformer runtime', 'Scenes are plain config objects'] },
   { n: 2, title: 'Your first component', summary: 'Place a crate with one line and keep using plain Phaser on the result.', live: 'scene', liveCaption: 'Click to add crates.',
     files: [{ path: '2/scene.ts', where: 'src/scene.ts (replace the tutorial 1 scene)' }], learn: ['preloadDefaultAssets / registerDefaultAnimations', 'createPlatformerRuntime + rt.add returns a Handle with a real sprite', 'rt.addTiles for ASCII terrain'] },

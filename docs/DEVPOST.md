@@ -21,7 +21,7 @@ Kiro-PhaserKit
 - Docs + Component Playground: https://phaserkit-docs.vercel.app
 - Elemental Escape (grid puzzle): https://elemental-escape-flame.vercel.app
 - Graveyard Dash (platformer): https://graveyard-dash-delta.vercel.app
-- npm: https://www.npmjs.com/package/kiro-phaserkit (**only after `npm publish` succeeds**)
+- npm: https://www.npmjs.com/package/kiro-phaserkit
 - Demo video (YouTube, public, < 3 min): **[FILL]**
 
 ## Built with
