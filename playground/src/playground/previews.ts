@@ -6,7 +6,7 @@ import type { GameBridge } from 'phaserkit/bridge';
 import type { ComponentRegistry } from 'phaserkit/components';
 import { createGridView, type GridView } from 'phaserkit/grid-view';
 import { createFx, createPlatformerRuntime, type Fx, type Handle, type PlatformerRuntime } from 'phaserkit/platformer';
-import { animKey, defaultSkin, preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
+import { animKey, applyTheme, defaultSkin, preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
 import { toGridLevel, toPlatformerArgs, type Layout } from '../lib/layout.js';
 import { gridSkin, platformerSkin, type SkinState } from '../lib/skin.js';
 import { PREVIEW, reducedMotion, type Dir, type PreviewCommand, type PreviewEvent, type PreviewSnapshot, type TriggerId } from './protocol.js';
@@ -104,7 +104,8 @@ export function createPlatformerPreview(bridge: Bridge): SceneObj {
       };
 
       off.push(bridge.onCommand((cmd) => {
-        if (cmd.type === 'load') load(cmd.layout, cmd.registry, cmd.skin);
+        if (cmd.type === 'theme') applyTheme(this, cmd.theme);
+        else if (cmd.type === 'load') load(cmd.layout, cmd.registry, cmd.skin);
         else if (cmd.type === 'trigger') { run[cmd.id](); publish(); }
         else if (cmd.type === 'props') {
           for (const h of handlesOf(cmd.comp)) { Object.assign(h.props, cmd.props); if (cmd.props.dir) h.sprite.setFlipX(cmd.props.dir === 'L'); }
@@ -200,7 +201,8 @@ export function createGridPreview(bridge: Bridge): SceneObj {
       const onKey = (d: Dir) => () => void turn(d);
       keys?.up.on('down', onKey('U')); keys?.down.on('down', onKey('D')); keys?.left.on('down', onKey('L')); keys?.right.on('down', onKey('R')); keys?.space.on('down', () => void turn('wait'));
       off.push(bridge.onCommand((cmd) => {
-        if (cmd.type === 'load') load(cmd.layout, cmd.registry, cmd.skin);
+        if (cmd.type === 'theme') applyTheme(this, cmd.theme);
+        else if (cmd.type === 'load') load(cmd.layout, cmd.registry, cmd.skin);
         else if (cmd.type === 'trigger') run[cmd.id]();
         else if (cmd.type === 'move') void turn(cmd.dir);
         else if (cmd.type === 'wait') void turn('wait');

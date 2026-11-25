@@ -137,3 +137,4 @@ article p, article li, article td, article dd { overflow-wrap: anywhere; }
 .callout, .callout div, figcaption, .demo-msg { overflow-wrap: anywhere; } .code figcaption { flex-wrap: wrap; }
 .brand { white-space: nowrap; }
 @media (max-width: 860px) { .search-btn { min-width: 0; padding: 6px 10px; } .search-btn span:first-child { display: none; } .search-btn::before { content: 'Search'; } .header { gap: 8px; padding: 0 10px; } }
+.seg-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 0 1px var(--border); }

@@ -2,6 +2,7 @@
 import type { ComponentRegistry } from 'phaserkit/components';
 import type { Layout } from '../lib/layout.js';
 import type { SkinState } from '../lib/skin.js';
+import type { ThemeId } from 'phaserkit/skin';
 
 export type Dir = 'U' | 'D' | 'L' | 'R';
 export type TriggerId =
@@ -27,7 +28,9 @@ export type PreviewCommand =
   | { type: 'trigger'; id: TriggerId }
   | { type: 'props'; comp: string; props: Record<string, unknown> }
   | { type: 'move'; dir: Dir }
-  | { type: 'wait' };
+  | { type: 'wait' }
+  /** Kit theme pack: swaps the sheets in place (no rebuild). */
+  | { type: 'theme'; theme: ThemeId };
 export type PreviewEvent = { type: 'log'; text: string } | { type: 'ready' };
 export interface PreviewSnapshot { adapter: 'grid' | 'platformer'; objects: number; status: string; turn?: number }
 export const PREVIEW = { width: 512, height: 320, tile: 32 } as const;

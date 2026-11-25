@@ -178,6 +178,7 @@ Start with [`docs/KIRO_GUIDE.md`](./docs/KIRO_GUIDE.md) and the design source of
 - [`docs/components.md`](./docs/components.md) component and plugin contract
 - [`docs/react.md`](./docs/react.md) React integration · [`docs/mcp.md`](./docs/mcp.md) MCP server · [`docs/conformance.md`](./docs/conformance.md) · [`docs/interactions.md`](./docs/interactions.md)
 - [`docs/ASSETS.md`](./docs/ASSETS.md) asset inventory, licenses, generated art and audio
+- [`docs/themes.md`](./docs/themes.md) theme packs (Classic, Halloween, Frost) and the instant in-game theme switcher
 
 ## Project structure
 
@@ -215,6 +216,6 @@ Read `.kiro/steering/` first. Add components or behaviors through the public reg
 
 ## Credits and license
 
-Art: [Kenney](https://kenney.nl) (Tiny Dungeon, Pixel Platformer, New Platformer; CC0) plus generated sprites in this repo. Sounds: Kenney CC0 effects plus original synthesized audio. Details in [`docs/ASSETS.md`](./docs/ASSETS.md).
+Art: [Kenney](https://kenney.nl) (Tiny Dungeon, Pixel Platformer, New Platformer; CC0) plus generated sprites in this repo. Halloween theme sprites: [1-Bit Graveyard Pixel Art Asset Pack](https://opengameart.org/content/1-bit-graveyard-pixel-art-asset-pack) (OpenGameArt, CC0), colorized by `scripts/generate-themes.ts`. Sounds: Kenney CC0 effects plus original synthesized audio. Details in [`docs/ASSETS.md`](./docs/ASSETS.md).
 
 Licensed under the MIT License (see [`LICENSE`](./LICENSE)).

@@ -1,24 +1,24 @@
 # Implementation Plan: Theme Packs
 
-- [ ] 1. Assets
-  - [ ] 1.1 Download the CC0 1-Bit Graveyard pack, store it unmodified under `assets/third-party/halloween-1bit/` with source and licence.
-  - [ ] 1.2 `scripts/generate-themes.ts`: PNG decode/encode, per-theme recolour, Halloween sprite overlays.
-  - [ ] 1.3 Generate `assets/themes/{halloween,frost}/*.png`; review the sheets visually.
+- [x] 1. Assets
+  - [x] 1.1 Download the CC0 1-Bit Graveyard pack, store it unmodified under `assets/third-party/halloween-1bit/` with source and licence.
+  - [x] 1.2 `scripts/generate-themes.ts`: PNG decode/encode, per-theme recolour, Halloween sprite overlays.
+  - [x] 1.3 Generate `assets/themes/{halloween,frost}/*.png`; review the sheets visually.
   - _Requirements: 2, 3_
-- [ ] 2. Kit API
-  - [ ] 2.1 Pure `skin/themes.ts` (`kitThemes`, `themeIds`, `isThemeId`).
-  - [ ] 2.2 Loader: queue theme sheets in `preloadDefaultAssets`; `applyTheme(scene, id)` with in-place swap.
-  - [ ] 2.3 Tests: sheet size parity, id guard, no-op on repeat.
+- [x] 2. Kit API
+  - [x] 2.1 Pure `skin/themes.ts` (`kitThemes`, `themeIds`, `isThemeId`).
+  - [x] 2.2 Loader: queue theme sheets in `preloadDefaultAssets`; `applyTheme(scene, id)` with in-place swap.
+  - [x] 2.3 Tests: sheet size parity, id guard, no-op on repeat.
   - _Requirements: 1, 2, 4_
-- [ ] 3. React UI
-  - [ ] 3.1 `useKitTheme` + `ThemeSwitcher` in `@phaserkit/react/ui`; token overrides in `ui.css`.
-  - [ ] 3.2 RTL test: switcher sets `data-pk-theme`, persists, calls back.
+- [x] 3. React UI
+  - [x] 3.1 `useKitTheme` + `ThemeSwitcher` in `@phaserkit/react/ui`; token overrides in `ui.css`.
+  - [x] 3.2 RTL test: switcher sets `data-pk-theme`, persists, calls back.
   - _Requirements: 5_
-- [ ] 4. Games and playground
-  - [ ] 4.1 Elemental Escape: `set-theme` command, boot theme, switcher on title, settings and pause.
-  - [ ] 4.2 Graveyard Dash: same.
-  - [ ] 4.3 Playground previews: switcher.
-  - [ ] 4.4 Browser check: switch mid-level in both games and confirm the art changes without a restart.
+- [x] 4. Games and playground
+  - [x] 4.1 Elemental Escape: `set-theme` command, boot theme, switcher on title, settings and pause.
+  - [x] 4.2 Graveyard Dash: same.
+  - [x] 4.3 Playground previews: switcher.
+  - [x] 4.4 Browser check: switch mid-level in both games and confirm the art changes without a restart.
   - _Requirements: 6_
-- [ ] 5. Docs: `docs/themes.md`, ASSETS credits, README line.
+- [x] 5. Docs: `docs/themes.md`, ASSETS credits, README line.
   - _Requirements: 3.2, 7_

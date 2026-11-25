@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { builtinRules } from 'phaserkit';
 import { createGameBridge } from 'phaserkit/bridge';
+import { kitThemes, themeIds, type ThemeId } from 'phaserkit/skin';
 import { createDefaultComponentRegistry, chargedCrystalPlugin, type ComponentDef } from 'phaserkit/components';
 import { useGameEvent, useGameSnapshot } from '@phaserkit/react';
 import { reactionRows } from '../lib/catalog.js';
@@ -40,6 +41,7 @@ export function Playground({ initialTab = 'props' }: { initialTab?: 'props' | 'b
   const [skin, setSkin] = useState<SkinState>(initialSkin);
   const [brushId, setBrushId] = useState<string | null>('crate');
   const [view, setView] = useState<View>('both');
+  const [theme, setTheme] = useState<ThemeId>('default');
   const [log, setLog] = useState<string[]>([]);
   const [layoutText, setLayoutText] = useState('');
   const [layoutError, setLayoutError] = useState('');
@@ -58,6 +60,7 @@ export function Playground({ initialTab = 'props' }: { initialTab?: 'props' | 'b
   stateRef.current = { layout, registry, skin };
   const sendLoad = useCallback(() => sendAll({ type: 'load', ...stateRef.current }), [sendAll]);
   useEffect(() => { sendLoad(); }, [structural, registry, skin, sendLoad]);
+  useEffect(() => { sendAll({ type: 'theme', theme }); }, [theme, structural, sendAll]);
   useGameEvent(gridBridge, 'ready', sendLoad);
   useGameEvent(platBridge, 'ready', sendLoad);
   useGameEvent(gridBridge, 'log', (e) => setLog((l) => [`[grid] ${e.text}`, ...l].slice(0, 40)));
@@ -119,6 +122,13 @@ export function Playground({ initialTab = 'props' }: { initialTab?: 'props' | 'b
       <div className="pg-bar" role="toolbar" aria-label="Playground controls">
         <div className="seg" role="group" aria-label="Runtime context">
           {(['both', 'grid', 'platformer'] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v === 'both' ? 'Both runtimes' : v === 'grid' ? 'Grid' : 'Platformer'}</button>)}
+        </div>
+        <div className="seg" role="group" aria-label="Theme pack (swaps every sheet instantly)" data-testid="pg-theme">
+          {themeIds.map((id) => (
+            <button key={id} type="button" aria-pressed={theme === id} title={kitThemes[id].description} onClick={() => setTheme(id)}>
+              <span className="seg-swatch" style={{ background: kitThemes[id].swatch }} aria-hidden="true" />{kitThemes[id].label}
+            </button>
+          ))}
         </div>
         <button type="button" className="btn" onClick={() => setStructural((n) => n + 1)}>Reset previews</button>
         <button type="button" className="btn btn-ghost" onClick={reset}>Reset everything</button>
