@@ -1,20 +1,29 @@
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="Kiro-PhaserKit: reusable, customizable gameplay components for Phaser. Define once, use in any genre.">
+  <img src="./assets/readme/hero.svg" width="100%" alt="Kiro-PhaserKit: ready-made gameplay components for Phaser 4. One component definition runs in both a turn-based grid runtime and a real-time platformer runtime.">
 </p>
 
 <p align="center">
+  <a href="#why-use-it">Why</a> ·
+  <a href="#see-it-running">Demo</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#traditional-phaser-vs-kiro-phaserkit">Compare</a> ·
+  <a href="#use-it-in-your-game">Usage</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#plain-phaser-vs-kiro-phaserkit">Compare</a> ·
   <a href="#built-with-kiro">Built with Kiro</a> ·
-  <a href="./docs/components.md">Component guide</a> ·
-  <a href="./docs/DEPLOYMENT.md">Deploy</a>
+  <a href="./docs/components.md">Component guide</a>
 </p>
 
 **Kiro-PhaserKit is a component toolkit for Phaser 4, in the way drei is for three.js.** Phaser gives you the engine; PhaserKit gives you ready-made, customizable gameplay components (crates, barrels, springs, conveyors, doors, portals, fire, ice, magnets...) so you stop rewriting the same mechanics in every project.
 
-A component is **defined once as data** and interpreted by a **runtime adapter**: the grid adapter for turn-based games, the platformer adapter for real-time physics. Same definition, different genre.
+## Why use it
 
----
+- **One line instead of one afternoon.** `rt.add('spring', x, y)` gives you the overlap wiring, the "only when falling" launch rule, the squash animation, the sound and a `launched` event. The same goes for plates and doors, conveyors, portals, fire, ice and explosive barrels.
+- **Write a mechanic once, use it in any genre.** The same `ComponentDef` runs in a turn-based grid puzzle and in a real-time Arcade platformer. The Charged Crystal in the demo below is one definition used by both games.
+- **It's still plain Phaser.** There's no base `Scene` class to extend, no custom game loop and no config takeover. Every handle exposes the real `sprite` and `body`, so `crate.sprite.setTint(...)` and your own colliders just work.
+- **Customize without forking.** Set per-instance properties (`{ radius: 3 }`), override sprites per component, or register your own components and behaviors through the same plugin API the built-ins use.
+- **Looks and sounds finished on day one.** Default sprites, animations and sounds ship in the box, with an audio controller (volumes, mute, saved preferences). Replace any of it when your art is ready.
+- **No leaks, fewer bugs.** `rt.destroy()` runs on scene shutdown and removes every sprite, body, collider, listener and tween it created. The grid engine is deterministic, with a BFS solver and a conformance suite for testing levels and behaviors.
+- **Works with your stack.** There's an optional React wrapper (`<PhaserGame>`, hooks, UI kit) and an MCP server, so coding agents can list, check and write components and levels.
 
 ## See it running
 
@@ -34,20 +43,97 @@ Two games built on the same components, and a developer playground:
 - **Graveyard Dash** (`apps/platformer`): real-time physics platformer, 8 levels including a boss, with enemies, checkpoints and souls.
 - **Docs + Component Playground** (`playground/`): interactive documentation where you change a component's properties, behaviors and sprite live and watch real runtimes react.
 
-## The problem
+## Quick start
 
-Every Phaser game re-implements the same things: a spring is an overlap callback plus a "only when falling" guard plus a squash tween; a pressure plate and door is an overlap, a flag, a collider toggle and an animation; an explosive barrel is a fuse, a radius query, impulses and cleanup. Then the next game needs it again, and a grid puzzle can't reuse the platformer's version at all.
+> Status: packages are **not published to npm yet**; use the workspace.
 
-## The solution
+```bash
+pnpm install
+pnpm --filter puzzle-game dev        # Elemental Escape
+pnpm --filter platformer dev         # Graveyard Dash
+pnpm dev:playground                  # docs + Component Playground
+```
 
-1. **Components are data.** `ComponentDef`: identity, tags, visual (logical asset id), collision, behaviors with params, properties, events.
-2. **Behaviors are registered by kind.** Each kind can have a `grid` handler, a `platformer` handler, or both, registered through one public contract (`registry.defineBehavior`, `registry.use(plugin)`). Built-ins use the same API as your plugins.
+A component in your own Phaser scene (adapted from [`playground/src/snippets/hero.ts`](./playground/src/snippets/hero.ts), the typechecked original):
+
+```ts
+import { createPlatformerRuntime } from 'phaserkit/platformer';
+import { preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
+
+export const scene = {
+  key: 'demo',
+  preload(this: Phaser.Scene) { preloadDefaultAssets(this); },
+  create(this: Phaser.Scene) {
+    registerDefaultAnimations(this);
+    const rt = createPlatformerRuntime(this, { tileSize: 32, autoUpdate: true });
+    rt.addTiles([...Array(8).fill('.'.repeat(15)), '#'.repeat(15)], { '#': 'wall' });
+    const barrel = rt.add('explosive-barrel', 350, 240);
+    rt.add('charged-crystal', 220, 240, { radius: 3 });   // the custom component
+    rt.on('exploded', () => this.cameras.main.shake(200, 0.008));
+    barrel.props.ignited = true;
+  },
+};
+```
+
+The scene is a plain Phaser scene config object; PhaserKit uses function-style APIs throughout.
+
+## Use it in your game
+
+The most common tasks, in a few lines each. Full contract: [`docs/components.md`](./docs/components.md).
+
+**Place and tune components.** Per-instance props override the definition's defaults.
+
+```ts
+rt.addTiles(['..........', '#####..###'], { '#': 'wall' });
+const spring = rt.add('spring', 300, 300, { dir: 'U' });
+rt.add('pressure-plate', 400, 300, { channel: 'A' });   // plate and door share a channel
+rt.add('door', 500, 250, { channel: 'A' });
+rt.setPlayer(player);                                    // plates, hazards and pickups now see your player
+```
+
+**React to what happens.** The runtime emits events; your game decides what they mean.
+
+```ts
+rt.on('exploded', () => this.cameras.main.shake(200, 0.008));
+rt.on('player_damaged', ({ cause }) => this.respawn(cause));
+spring.on('launched', () => this.addScore(10));         // events for one entity only
+```
+
+**Reskin without touching logic.** Override sprites per component or asset id, or use plain Phaser on the handle.
+
+```ts
+const rt = createPlatformerRuntime(this, { skin: { crate: { frame: 12 } } });
+const crate = rt.add('crate', 200, 100);
+crate.sprite.setTint(0xffddaa);                         // plain Phaser from here on
+```
+
+**Add your own component.** Register a plugin of behaviors and components. Built-ins use the same API.
+
+```ts
+import { createDefaultComponentRegistry } from 'phaserkit/components';
+
+const registry = createDefaultComponentRegistry();
+registry.use(myPlugin);              // { name, behaviors: BehaviorDef[], components: ComponentDef[] }
+const rt = createPlatformerRuntime(this, { registry });
+```
+
+Worked example: [`charged-crystal.ts`](./packages/phaserkit/src/components/catalog/charged-crystal.ts), one file covering both genres. The playground also has nine typechecked tutorials (`pnpm dev:playground`).
+
+## How it works
+
+<p align="center">
+  <img src="./assets/readme/how-it-works.svg" width="100%" alt="A ComponentDef is data; its behaviors are registered by kind with grid and platformer handlers; the grid adapter and the platformer adapter interpret the same definition.">
+</p>
+
+Every Phaser game re-implements the same things: a spring is an overlap callback, a "only when falling" guard and a squash tween; an explosive barrel is a fuse, a radius query, impulses and cleanup. And a grid puzzle can't reuse the platformer's version at all. PhaserKit splits that work into three layers:
+
+1. **Components are data.** A `ComponentDef` holds identity, tags, visual (logical asset id), collision, behaviors with params, properties and events.
+2. **Behaviors are registered by kind.** Each kind can have a `grid` handler, a `platformer` handler, or both, through one public contract (`registry.defineBehavior`, `registry.use(plugin)`). Built-ins use the same API as your plugins.
 3. **Adapters interpret.** The grid engine (`resolveTurn`) is deterministic and pure. The platformer runtime (`createPlatformerRuntime`) creates real Arcade sprites and bodies inside your own `Phaser.Scene`.
-4. **Defaults ship in the box.** Default sprites, animations and sounds, all overridable per component. Shared components look the same in both games (a test enforces it).
 
-PhaserKit is additive: no base `Scene` class, no custom game loop, no config takeover. Handles expose the real Phaser `sprite` and `body`.
+Default sprites, animations and sounds ship in the box and are overridable per component; shared components look the same in both games (a test enforces it). PhaserKit is additive: no base `Scene` class, no custom game loop, no config takeover. Handles expose the real Phaser `sprite` and `body`.
 
-## Traditional Phaser vs Kiro-PhaserKit
+## Plain Phaser vs Kiro-PhaserKit
 
 A launch pad. Both snippets are real files, typechecked in this repo (`playground/src/snippets/compare/`) and run side by side on the docs site.
 
@@ -86,40 +172,6 @@ rt.add('crate', p.worldX, 60);
 
 What the runtime handles for you: overlap/collider wiring, the launch rule, surfaces, animation from the skin, events (`launched`, `exploded`, `plate_pressed`...), audio mapping and cleanup. The plain-Phaser versions on the docs site use plain rectangles, so they are not feature-equal to the skinned PhaserKit ones; compare mechanics, not looks. Six side-by-side cases are in the docs (barrel, plate and door, spring, conveyor, custom component, cross-genre reuse).
 
-## Quick start
-
-> Status: packages are **not published to npm yet**; use the workspace.
-
-```bash
-pnpm install
-pnpm --filter puzzle-game dev        # Elemental Escape
-pnpm --filter platformer dev         # Graveyard Dash
-pnpm dev:playground                  # docs + Component Playground
-```
-
-A component in your own Phaser scene (adapted from [`playground/src/snippets/hero.ts`](./playground/src/snippets/hero.ts), the typechecked original):
-
-```ts
-import { createPlatformerRuntime } from 'phaserkit/platformer';
-import { preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
-
-export const scene = {
-  key: 'demo',
-  preload(this: Phaser.Scene) { preloadDefaultAssets(this); },
-  create(this: Phaser.Scene) {
-    registerDefaultAnimations(this);
-    const rt = createPlatformerRuntime(this, { tileSize: 32, autoUpdate: true });
-    rt.addTiles([...Array(8).fill('.'.repeat(15)), '#'.repeat(15)], { '#': 'wall' });
-    const barrel = rt.add('explosive-barrel', 350, 240);
-    rt.add('charged-crystal', 220, 240, { radius: 3 });   // the custom component
-    rt.on('exploded', () => this.cameras.main.shake(200, 0.008));
-    barrel.props.ignited = true;
-  },
-};
-```
-
-The scene is a plain Phaser scene config object; PhaserKit uses function-style APIs throughout.
-
 ## Features
 
 **Stable (implemented, tested in this repo)**
@@ -134,29 +186,6 @@ The scene is a plain Phaser scene config object; PhaserKit uses function-style A
 - Graveyard Dash: all 8 levels (including the 3-phase Gravedigger boss fight) are fully replay-verified in real browser runs (0 deaths, under par) via deterministic input recordings in `scripts/replay-levels.json`.
 - Not deployed anywhere yet; deployment files are prepared (see below).
 - The platformer `launch` behavior emits `launched` every frame while a body rests on a spring (the playground filters it).
-
-## Architecture
-
-```text
-Core (pure TypeScript, no Phaser/React)
-  phaserkit             component registry, schemas, levels, grid engine, interactions
-  phaserkit/grid        turn-based grid adapter (blocks + component scenes)
-  phaserkit/components  ComponentDef, BehaviorDef, plugins, default registry
-  phaserkit/audio       AudioMap, controller, defaults (audio/web = Web Audio player)
-  phaserkit/testing     conformance suite, kinematic sim, solver
-  phaserkit/bridge      typed snapshots, events, commands
-
-Phaser runtime (Phaser 4, no React)
-  phaserkit/platformer  createPlatformerRuntime, behaviors, presentation helpers
-  phaserkit/grid-view   createGridView: renders and animates a grid scene
-  phaserkit/skin        default skin, preloadDefaultAssets, registerDefaultAnimations
-
-React integration (optional package)
-  @phaserkit/react      <PhaserGame>, hooks, lifecycle
-  @phaserkit/react/ui   shared UI kit (--pk-* theme variables)
-```
-
-React owns the app shell; Phaser owns rendering, physics and the game loop; high-frequency state never goes through React.
 
 ## Built with Kiro
 
@@ -182,7 +211,36 @@ Start with [`docs/KIRO_GUIDE.md`](./docs/KIRO_GUIDE.md) and the design source of
 - [`docs/intros.md`](./docs/intros.md) object intro cards, Object Guide and level tours
 - [`docs/themes.md`](./docs/themes.md) theme packs (Classic, Halloween, Frost) and the instant in-game theme switcher
 
-## Project structure
+## Reference
+
+<details>
+<summary><b>Architecture (package layers)</b></summary>
+
+```text
+Core (pure TypeScript, no Phaser/React)
+  phaserkit             component registry, schemas, levels, grid engine, interactions
+  phaserkit/grid        turn-based grid adapter (blocks + component scenes)
+  phaserkit/components  ComponentDef, BehaviorDef, plugins, default registry
+  phaserkit/audio       AudioMap, controller, defaults (audio/web = Web Audio player)
+  phaserkit/testing     conformance suite, kinematic sim, solver
+  phaserkit/bridge      typed snapshots, events, commands
+
+Phaser runtime (Phaser 4, no React)
+  phaserkit/platformer  createPlatformerRuntime, behaviors, presentation helpers
+  phaserkit/grid-view   createGridView: renders and animates a grid scene
+  phaserkit/skin        default skin, preloadDefaultAssets, registerDefaultAnimations
+
+React integration (optional package)
+  @phaserkit/react      <PhaserGame>, hooks, lifecycle
+  @phaserkit/react/ui   shared UI kit (--pk-* theme variables)
+```
+
+React owns the app shell; Phaser owns rendering, physics and the game loop; high-frequency state never goes through React.
+
+</details>
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 packages/
@@ -197,6 +255,8 @@ examples/         minimal React + PhaserKit example
 scripts/          asset generator, media capture, reuse check, replay tools
 .kiro/            specs, steering, hooks, agents, MCP config
 ```
+
+</details>
 
 ## Development and testing
 
