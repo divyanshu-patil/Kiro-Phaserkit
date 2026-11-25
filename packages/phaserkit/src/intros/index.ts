@@ -1,5 +1,5 @@
 // Object intros (pure data + planning). The first time a level introduces an object, a game can show its card and highlight
-// it in the world. Games add or reword entries with `mergeIntros`. Spec: .kiro/specs/13-object-intros.
+// it in the world. Games add or reword entries with `mergeIntros`. Spec: .kiro/specs/object-intros.
 
 export type IntroDemo = 'bounce' | 'burst' | 'teleport' | 'pull' | 'slide' | 'press' | 'open' | 'flicker' | 'pulse' | 'push' | 'float' | 'none';
 

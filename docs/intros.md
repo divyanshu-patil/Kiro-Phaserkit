@@ -1,6 +1,6 @@
 # Object intros and level tours
 
-Spec: `.kiro/specs/13-object-intros/`. The first time a level introduces an object the player has not met, the game pauses,
+Spec: `.kiro/specs/object-intros/`. The first time a level introduces an object the player has not met, the game pauses,
 shows a card per object (real sprite with a short demo, what it is, how to use it, what to watch out for), resumes, and
 pulses rings around those objects in the world. Seen objects are never explained again, but the **Object Guide** (title
 screen and pause menu) reopens any card.

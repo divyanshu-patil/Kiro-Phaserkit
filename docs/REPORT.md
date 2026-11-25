@@ -147,7 +147,7 @@ Duration    77.54s
 **Added**
 - **Theme packs (spec 12):** Classic, Halloween and Frost. Every kit sheet is regenerated per theme with the default frame layout (`scripts/generate-themes.ts`, no dependencies). Halloween uses 14 CC0 sprites from the OpenGameArt *1-Bit Graveyard Pixel Art Asset Pack*, stored unmodified with a licence note and colorized into pumpkins, a carved jack-o'-lantern, candles, gravestones and a gargoyle. `applyTheme` swaps texture sources in place, so the switch is instant and mid-level. A `ThemeSwitcher` appears on the title screen, in Settings and in the pause menu of both games, and the playground has a Theme select.
 - **Object intros (spec 13):** `phaserkit/intros` (cards for all 24 shared components, `planIntros`, `mergeIntros`), `highlightSprites`, and `IntroCard` / `ObjectGuide` / `useSeenIntros` in the UI kit. Both games pause on the first visit to a level with new objects, show the cards, resume and highlight those objects. The Object Guide is on the title screen and in the pause menu, and reduced motion is respected.
-- **Kiro power** `powers/phaserkit`: `POWER.md` plus `plugin.json`, all 8 MCP tools, and 4 skills (level design, add component, theme pack, object intros). Not yet loaded in the Kiro IDE.
+- **Agent skills** in `.kiro/skills/`: level design, add component, theme pack, object intros. (A separate `powers/phaserkit` package was removed: its manifest had no `$schema`, so Kiro would reject it, and its MCP server only runs inside this repo.)
 - **Kiro:** specs 12 and 13, a theme-parity hook (6 hooks in total) and updated structure steering. Spec 07–10 checkboxes were audited and ticked only where there is evidence.
 
 **Verified**
@@ -157,4 +157,4 @@ Duration    77.54s
   - The playground previews reskin.
   - The intro tour appears on first visit. The Graveyard Dash timer is frozen during the tour, the highlight rings are visible afterwards, and the tour does not repeat.
 
-**Not done (needs the owner):** deployment, demo video, Devpost submission, blog/social post, npm publish, CI workflow, and confirming the power loads in the Kiro IDE.
+**Not done (needs the owner):** deployment, demo video, Devpost submission, blog/social post, npm publish, CI workflow.

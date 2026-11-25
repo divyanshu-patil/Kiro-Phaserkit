@@ -1,7 +1,7 @@
 {
   "specs": [
     {
-      "name": "01-block-core",
+      "name": "block-core",
       "title": "Block Core",
       "files": [
         "design.md",
@@ -11,87 +11,7 @@
       "requirements": 5
     },
     {
-      "name": "02-interaction-engine",
-      "title": "Interaction Engine",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 5
-    },
-    {
-      "name": "03-grid-adapter",
-      "title": "Grid Adapter",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 6
-    },
-    {
-      "name": "04-platformer-adapter",
-      "title": "Platformer Adapter",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 6
-    },
-    {
-      "name": "05-conformance-suite",
-      "title": "Conformance Suite",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 5
-    },
-    {
-      "name": "06-mcp-catalog-server",
-      "title": "MCP Catalog Server",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 5
-    },
-    {
-      "name": "07-puzzle-game",
-      "title": "Elemental Escape (Application 1, `apps/puzzle-game`)",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 6
-    },
-    {
-      "name": "08-platformer-game",
-      "title": "Graveyard Dash (Application 2, `apps/platformer`)",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 6
-    },
-    {
-      "name": "09-playground-and-submission",
-      "title": "Playground and Submission",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 6
-    },
-    {
-      "name": "10-component-composition",
+      "name": "component-composition",
       "title": "Component Composition and Customization",
       "files": [
         "design.md",
@@ -101,7 +21,97 @@
       "requirements": 15
     },
     {
-      "name": "11-react-integration",
+      "name": "conformance-suite",
+      "title": "Conformance Suite",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 5
+    },
+    {
+      "name": "grid-adapter",
+      "title": "Grid Adapter",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "interaction-engine",
+      "title": "Interaction Engine",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 5
+    },
+    {
+      "name": "mcp-catalog-server",
+      "title": "MCP Catalog Server",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 5
+    },
+    {
+      "name": "object-intros",
+      "title": "Object Intros and Level Tours",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 4
+    },
+    {
+      "name": "platformer-adapter",
+      "title": "Platformer Adapter",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "platformer-game",
+      "title": "Graveyard Dash (Application 2, `apps/platformer`)",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "playground-and-submission",
+      "title": "Playground and Submission",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "puzzle-game",
+      "title": "Elemental Escape (Application 1, `apps/puzzle-game`)",
+      "files": [
+        "design.md",
+        "requirements.md",
+        "tasks.md"
+      ],
+      "requirements": 6
+    },
+    {
+      "name": "react-integration",
       "title": "React Integration",
       "files": [
         "design.md",
@@ -111,7 +121,7 @@
       "requirements": 10
     },
     {
-      "name": "12-theme-packs",
+      "name": "theme-packs",
       "title": "Theme Packs (Halloween, Frost) and Instant Theme Switching",
       "files": [
         "design.md",
@@ -119,16 +129,6 @@
         "tasks.md"
       ],
       "requirements": 7
-    },
-    {
-      "name": "13-object-intros",
-      "title": "Object Intros and Level Tours",
-      "files": [
-        "design.md",
-        "requirements.md",
-        "tasks.md"
-      ],
-      "requirements": 4
     }
   ],
   "steering": [
@@ -251,9 +251,10 @@
     }
   ],
   "skills": [
-    "beautify-github-readme"
-  ],
-  "powers": [
-    "phaserkit"
+    "beautify-github-readme",
+    "phaserkit-add-component",
+    "phaserkit-level-design",
+    "phaserkit-object-intros",
+    "phaserkit-theme-pack"
   ]
 }

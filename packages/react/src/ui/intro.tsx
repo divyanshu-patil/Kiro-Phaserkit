@@ -1,5 +1,5 @@
 // Object intro cards and the object guide (React only). Content comes from `phaserkit/intros`; sprites are drawn from the
-// real kit sheets for the active theme. Spec: .kiro/specs/13-object-intros.
+// real kit sheets for the active theme. Spec: .kiro/specs/object-intros.
 import * as React from 'react';
 import type { IntroDef } from 'phaserkit/intros';
 import { defaultSkin, defaultTextureUrls, textureFrames, themeTextureUrls, type SkinTexture, type ThemeId } from 'phaserkit/skin';

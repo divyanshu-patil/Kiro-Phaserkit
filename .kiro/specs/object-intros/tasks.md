@@ -12,4 +12,4 @@
   - _Requirements: 3_
 - [x] 6. Browser check in both games: card shows on a level with new objects, game resumes, highlight visible, not shown twice.
   - _Requirements: 3_
-- [x] 7. Docs (`docs/intros.md`) and the `phaserkit-object-intros` skill in the Kiro power.
+- [x] 7. Docs (`docs/intros.md`) and the `phaserkit-object-intros` skill in `.kiro/skills/`.

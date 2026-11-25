@@ -19,8 +19,8 @@ Checked against the Kiro docs (IDE 1.x) on Nov 11, 2026. Items I could not confi
 | **Hooks** | `.kiro/hooks/*.json` | Event-triggered actions: run a shell **command**, or inject an **agent** prompt. Triggers include PostFileSave, PostToolUse, Stop, etc. | Run conformance after core changes, typecheck on save, verify apps stay block-logic-free, and an agent checklist when a block file is saved. |
 | **MCP** | `.kiro/settings/mcp.json` | Connects the agent to tools/servers over the Model Context Protocol. | Our own `phaserkit` server (list blocks, validate levels, check/write blocks) and Context7 for current Phaser docs. |
 | **Custom agents** | `.kiro/agents/*.json` | Specialized agents with their own prompt, tools, resources. | `level-designer` (designs/validates levels via MCP) and `block-reviewer` (read-only audits). |
-| **Powers** | directory with `plugin.json`, `skills/`, optional `mcp.json` | Installable bundles of MCP tools + knowledge that activate on keywords. | Stretch: package `powers/phaserkit` so others can install PhaserKit's tools in Kiro. |
-| **Agent Skills** | `skills/<name>/SKILL.md` | Portable instruction packages for specific tasks. | `phaserkit-level-design`, bundled inside the Power. |
+| **Powers** | directory with `plugin.json`, `skills/`, optional `mcp.json` | Installable bundles of MCP tools + knowledge that activate on keywords. | Not used: the MCP server only runs inside this repo, so `.kiro/settings/mcp.json` + workspace skills cover it. Revisit after publishing the MCP server to npm. |
+| **Agent Skills** | `skills/<name>/SKILL.md` | Portable instruction packages for specific tasks. | `.kiro/skills/phaserkit-*` (level design, add component, theme pack, object intros). |
 | **Permissions** | `permissions.yaml` (capability rules: allow/ask/deny) | Fine-grained control of what the agent may do on top of Autopilot/Supervised. | Deny dangerous shell patterns while allowing `npm *`. |
 | **Memory, compaction, checkpoints, `.kiroignore`** | built in | Long-session context handling, rewind to earlier states, files hidden from the agent. | Use checkpoints before big refactors; add `node_modules`/`dist` to `.kiroignore`. |
 | **Kiro Crew** | separate product | Docs list Bots, Chat, Apps, "Running 24/7". The Devpost page mentions a bonus prize for a Crew app. | Not used in these specs. Read the Crew quick start before deciding. |
@@ -48,7 +48,6 @@ Tool names must match `^[a-zA-Z][a-zA-Z0-9_]*$`, be at most 64 characters, and h
 
 ## 5. Not verified: check these first
 - **Hook schema:** the docs show two slightly different shapes (the 0.x reference page uses `when`/`then`; the current Hooks page uses `trigger`/`matcher`/`action`). These files follow the current Hooks page. If a hook shows as invalid, click **+** in Agent Hooks and ask Kiro to recreate it.
-- **Power manifest:** `plugin.json` fields are my best guess from the Powers page; verify with "Create powers" before publishing.
 - **Context7:** the package name `@upstash/context7-mcp` is from memory; confirm in the MCP server directory.
 - **Phaser 4 APIs:** nothing here assumes specific Phaser 4 calls; verify each in docs while building.
 - **Devpost details:** re-read the Rules tab for credits, bonus prizes and any requirement beyond what is in spec `09`.

@@ -31,7 +31,7 @@
     - _Requirements: 1.7, 4.4_
 
 - [ ] 4. Submission
-  - [ ] 4.1 Record the 3-minute demo following the storyboard; upload to YouTube/Vimeo
+  - [ ] 4.1 Record the demo (under 3 minutes) following the storyboard; upload it publicly to YouTube (the 2026 rules allow YouTube only)
     - _Requirements: 4.3_
   - [ ] 4.2 Write the Devpost description with a concrete Kiro example per feature and the three-layer/React architecture; select Skeleton Crew _(not done: no Devpost draft in the repo)_
     - _Requirements: 4.1, 4.2, 4.4_
@@ -43,7 +43,7 @@
 - [ ]* 5. Bonus
   - [ ]* 5.1 Publish a build blog post and a social post
     - _Requirements: 5.1_
-  - [ ]* 5.2 Verify the Power manifest against the Powers docs and package `powers/phaserkit` _(not done: powers/phaserkit exists; verification against the Powers docs is not recorded)_
+  - [x]* 5.2 Ship the PhaserKit workflows as workspace skills in `.kiro/skills/` _(a separate Power was dropped: its MCP server only runs inside this repo, which `.kiro/settings/mcp.json` already covers)_
     - _Requirements: 5.2_
 
 - [ ] v2. Component Playground: catalog, scene painter, inspector, dual previews, custom component registration, conformance panel (Req 6) _(not done: catalog, painter, inspector, dual previews and runtime registration exist; no conformance panel)_

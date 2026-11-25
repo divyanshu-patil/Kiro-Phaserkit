@@ -1,5 +1,5 @@
 // Theme packs (pure data). A theme only changes pixels: every theme ships each kit sheet with the default frame layout,
-// so skins, animation keys, frames, components and levels are shared by all themes. Spec: .kiro/specs/12-theme-packs.
+// so skins, animation keys, frames, components and levels are shared by all themes. Spec: .kiro/specs/theme-packs.
 export const kitThemes = {
   default: { label: 'Classic', description: 'The original Kenney dungeon and platformer art.', swatch: '#c9983f' },
   halloween: { label: 'Halloween', description: 'Night purple, pumpkins, jack-o\'-lanterns, candles and gravestones.', swatch: '#ff8a1f' },

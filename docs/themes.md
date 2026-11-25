@@ -1,6 +1,6 @@
 # Theme packs
 
-Spec: `.kiro/specs/12-theme-packs/`. Themes: **Classic** (`default`), **Halloween** (`halloween`), **Frost** (`frost`).
+Spec: `.kiro/specs/theme-packs/`. Themes: **Classic** (`default`), **Halloween** (`halloween`), **Frost** (`frost`).
 
 ## Contract
 A theme changes **pixels only**. Every theme ships each kit sheet (`kit-elements`, `kit-dungeon`, `kit-platformer`,
@@ -34,7 +34,7 @@ the pause menu; the playground has a Theme select in its toolbar.
 3. Add `:root[data-pk-theme='<id>']` token overrides in `packages/react/src/ui/ui.css`.
 4. Run `npx vitest run packages/phaserkit/src/skin packages/react/src/ui`.
 
-The Kiro power (`powers/phaserkit`) has the same steps as the `phaserkit-theme-pack` skill.
+The `.kiro/skills/phaserkit-theme-pack` skill has the same steps for the agent.
 
 ## Halloween art
 | Frame | Default | Halloween |

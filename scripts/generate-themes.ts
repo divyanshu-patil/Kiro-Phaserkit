@@ -1,7 +1,7 @@
 // Generates PhaserKit theme packs: one recoloured copy of every kit sheet per theme, with the SAME size and frame layout,
 // plus Halloween sprite swaps (CC0 1-bit graveyard pack, colorized here). No dependencies: PNG via node:zlib.
 // Run: npx tsx scripts/generate-themes.ts
-// Output: packages/phaserkit/assets/themes/<theme>/<sheet>.png   (spec: .kiro/specs/12-theme-packs)
+// Output: packages/phaserkit/assets/themes/<theme>/<sheet>.png   (spec: .kiro/specs/theme-packs)
 import { deflateSync, inflateSync } from 'node:zlib';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

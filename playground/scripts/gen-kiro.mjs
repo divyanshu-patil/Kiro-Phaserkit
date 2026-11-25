@@ -31,7 +31,7 @@ export function build() {
   const agents = files(join(kiro, 'agents'), '.json').map((f) => { const j = JSON.parse(read(join(kiro, 'agents', f))); return { file: f, name: j.name, description: j.description }; });
   const mcpJson = existsSync(join(kiro, 'settings', 'mcp.json')) ? JSON.parse(read(join(kiro, 'settings', 'mcp.json'))) : { mcpServers: {} };
   const mcp = Object.entries(mcpJson.mcpServers).map(([name, s]) => ({ name, command: [s.command, ...(s.args ?? [])].join(' '), autoApprove: s.autoApprove ?? [] }));
-  return { specs, steering, hooks, agents, mcp, skills: dirs(join(kiro, 'skills')), powers: dirs(join(root, 'powers')) };
+  return { specs, steering, hooks, agents, mcp, skills: dirs(join(kiro, 'skills')) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

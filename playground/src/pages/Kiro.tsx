@@ -36,7 +36,7 @@ export default function Kiro() {
       <H2 id="mcp">MCP</H2>
       <ul>{kiro.mcp.map((m) => <li key={m.name}><code>{m.name}</code>: <code>{m.command}</code>{m.autoApprove.length > 0 && <> (auto-approve: {m.autoApprove.join(', ')})</>}</li>)}</ul>
       <p>The local server is <code>packages/mcp-server</code>; see <A to="/mcp">MCP integration</A> for the tools it registers today.</p>
-      {(kiro.skills.length > 0 || kiro.powers.length > 0) && <p>Also present: {kiro.skills.length > 0 && <>skills <code>{kiro.skills.join(', ')}</code> in <code>.kiro/skills</code></>}{kiro.skills.length > 0 && kiro.powers.length > 0 && '; '}{kiro.powers.length > 0 && <>a Power in <code>powers/{kiro.powers.join(', ')}</code></>}.</p>}
+      {kiro.skills.length > 0 && <p>Also present: skills <code>{kiro.skills.join(', ')}</code> in <code>.kiro/skills</code>.</p>}
       <H2 id="quickstart">Kiro quickstart</H2>
       <H3 id="mcp-setup">Add the PhaserKit MCP server</H3>
       <ol>
