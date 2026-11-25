@@ -164,10 +164,11 @@ This project was built with [Kiro](https://kiro.dev) using its spec-driven workf
 
 | Kiro feature | What this repo uses |
 |---|---|
-| **Specs** | 11 specs in `.kiro/specs/` (requirements, design, tasks): block core, interaction engine, grid and platformer adapters, conformance suite, MCP server, the two games, playground, component composition, React integration |
+| **Specs** | 13 specs in `.kiro/specs/` (requirements, design, tasks): block core, interaction engine, grid and platformer adapters, conformance suite, MCP server, the two games, playground, component composition, React integration, theme packs, object intros |
 | **Steering** | 7 files in `.kiro/steering/`: product, tech, structure, testing, Phaser notes, block semantics, and an `/add-block` workflow |
-| **Hooks** | 5 hooks: typecheck on save, conformance when core changes, block-saved verification, component-saved verification, reuse check for apps |
+| **Hooks** | 6 hooks: typecheck on save, conformance when core changes, block-saved verification, component-saved verification, reuse check for apps, theme sheet parity |
 | **Agents** | 2 custom agents: `level-designer`, `block-reviewer` |
+| **Powers** | `powers/phaserkit`: the PhaserKit MCP tools plus skills for level design, adding components, theme packs and object intros, activated by keywords (install from the Kiro Powers panel, local path) |
 | **MCP** | `phaserkit` server (`list_blocks`, `describe_block`, `check_block`, `write_block`, `validate_level`, `list_components`, `describe_component`, `check_component`) and `context7` in `.kiro/settings/mcp.json` |
 
 Start with [`docs/KIRO_GUIDE.md`](./docs/KIRO_GUIDE.md) and the design source of truth, [`docs/GAME_DESIGN.md`](./docs/GAME_DESIGN.md). Run the MCP server with `npm run mcp`.
