@@ -1,6 +1,7 @@
 {
   "name": "phaserkit",
-  "version": "0.1.0",
-  "description": "PhaserKit MCP tools and level-design guidance for Phaser 4 games.",
-  "keywords": ["phaserkit", "phaser", "level design", "game blocks", "platformer", "puzzle"]
+  "displayName": "Kiro-PhaserKit",
+  "version": "0.2.0",
+  "description": "Reusable Phaser 4 gameplay components for React games: MCP tools to list, describe and check components and blocks, validate levels, plus skills for level design, adding components and authoring theme packs.",
+  "keywords": ["phaserkit", "phaser", "phaser 4", "level design", "game blocks", "game components", "platformer", "puzzle", "theme pack", "halloween", "sprite sheet"]
 }

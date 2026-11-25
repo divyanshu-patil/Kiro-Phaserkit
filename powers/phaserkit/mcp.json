@@ -3,7 +3,7 @@
     "phaserkit": {
       "command": "npx",
       "args": ["tsx", "packages/mcp-server/src/index.ts"],
-      "autoApprove": ["list_blocks", "describe_block", "validate_level", "check_block"]
+      "autoApprove": ["list_blocks", "describe_block", "validate_level", "check_block", "list_components", "describe_component", "check_component"]
     }
   }
 }
