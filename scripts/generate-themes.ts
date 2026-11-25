@@ -188,6 +188,36 @@ function jack(base: Px, glow = 0xffe066): Px {
 }
 const candle = (name: string, flame: number, rows = 6) => colorize(load1bit(name), { ...WAX, flame: { rows, colour: flame } });
 
+/** Paint a char grid (one string per row) with a colour per char; '.' is transparent. Rows are length-checked. */
+function fromGrid(rows: string[], colours: Record<string, number>): Px {
+  const w = rows[0]!.length, h = rows.length, d = new Uint8Array(w * h * 4);
+  rows.forEach((row, y) => {
+    if (row.length !== w) throw new Error(`grid row ${y} has ${row.length} chars, want ${w}`);
+    [...row].forEach((ch, x) => { if (ch !== '.') d.set([...hex(colours[ch] ?? (() => { throw new Error(`bad colour ${ch}`); })()), 255], (y * w + x) * 4); });
+  });
+  return { w, h, d };
+}
+
+/** Original 16x16 skeleton (CC0, drawn here): Tiny Dungeon frame 86 is a bald villager, so Halloween gets a real skeleton. */
+const SKELETON = fromGrid([
+  '.....oooooo.....',
+  '....owwwwwwo....',
+  '...owwwwwwwso...',
+  '...owkkwwkkso...',
+  '...owkewwkeso...',
+  '...owwwkkwwso...',
+  '....owkwkwso....',
+  '.....oowwoo.....',
+  '.oooooowwoooooo.',
+  '.owwwwwwwwwwwso.',
+  '.owo..owwo..oso.',
+  '.owoowwwwwwooso.',
+  '.owo..owwo..oso.',
+  '.oso.owsswo.oso.',
+  '..o..owoowo..o..',
+  '....owwoowwo....',
+], { o: 0x241626, w: 0xece6d6, s: 0xb3a994, k: 0x2a1a22, e: 0x8cff7a });
+
 /** frame -> sprite, per sheet. Frame numbers follow skin-data.ts (crate 73, barrel 82, tombs 64/65, banner 29, torch 61-63). */
 function halloweenSwaps(): Partial<Record<Sheet, Record<number, Px>>> {
   return {
@@ -196,6 +226,7 @@ function halloweenSwaps(): Partial<Record<Sheet, Record<number, Px>>> {
       82: jack(load1bit('DECOR-Pumpkin_A')), // barrel / explosive barrel -> jack-o'-lantern
       64: colorize(load1bit('DECOR-Gravestone_E'), STONE), 65: colorize(load1bit('DECOR-Gravestone_F'), STONE),
       29: colorize(load1bit('DECOR-Statue_A'), STONE),
+      86: SKELETON, // skeleton enemy (both games)
     },
     'kit-platformer': {
       129: candle('DECOR-Candle_B', 0xffb347, 4), // checkpoint lamp -> candelabra
