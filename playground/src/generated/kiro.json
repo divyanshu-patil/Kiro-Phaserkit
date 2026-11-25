@@ -194,6 +194,14 @@
       "detail": "npm run test:conformance --silent"
     },
     {
+      "file": "theme-parity.json",
+      "name": "Theme art or skin changed: check sheet parity",
+      "trigger": "PostFileSave",
+      "matcher": "(scripts/generate-themes\\.ts|packages/phaserkit/src/skin/.*\\.ts)$",
+      "action": "command",
+      "detail": "npx vitest run packages/phaserkit/src/skin packages/react/src/ui/theme.test.tsx"
+    },
+    {
       "file": "typecheck-on-save.json",
       "name": "Typecheck on save",
       "trigger": "PostFileSave",

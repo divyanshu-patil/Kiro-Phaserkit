@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Theme art or skin changed: check sheet parity",
+      "description": "Theme sheets must keep the default size and frame layout, or every frame index breaks. Re-run the theme and skin tests when the generator, the theme registry or the skin table changes.",
+      "trigger": "PostFileSave",
+      "matcher": "(scripts/generate-themes\\.ts|packages/phaserkit/src/skin/.*\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run packages/phaserkit/src/skin packages/react/src/ui/theme.test.tsx"
+      }
+    }
+  ]
+}
