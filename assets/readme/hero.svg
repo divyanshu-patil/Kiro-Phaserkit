@@ -1,67 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="t d">
   <title id="t">Kiro-PhaserKit</title>
-  <desc id="d">Kiro-PhaserKit: reusable gameplay components for Phaser 4. One component definition, the Charged Crystal, runs in both a turn-based grid runtime and a real-time platformer runtime.</desc>
+  <desc id="d">Kiro-PhaserKit: reusable gameplay components for Phaser 4, built with Kiro for Kiroween 2026.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1a1210"/><stop offset="1" stop-color="#0f0b14"/>
+    <linearGradient id="word" x1="300" y1="0" x2="900" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9ccff"/><stop offset="1" stop-color="#9d6bff"/>
     </linearGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".045" stroke-width="1"/>
-    </pattern>
+    <radialGradient id="glow" cx="600" cy="420" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c4dff" stop-opacity=".35"/><stop offset="1" stop-color="#7c4dff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="1060" cy="80" r="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b7cff" stop-opacity=".14"/><stop offset="1" stop-color="#5b7cff" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="1200" height="420" rx="22" fill="url(#bg)"/>
-  <rect width="1200" height="420" rx="22" fill="url(#grid)"/>
+  <rect width="1200" height="380" rx="20" fill="#0d0e17"/>
+  <rect width="1200" height="380" rx="20" fill="url(#glow)"/>
+  <rect width="1200" height="380" rx="20" fill="url(#moon)"/>
 
-  <!-- title block -->
-  <g id="title-block" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-    <text x="60" y="84" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" letter-spacing="2" fill="#2dd4bf">PHASER 4 · COMPONENT TOOLKIT</text>
-    <text x="56" y="168" font-size="80" font-weight="800" fill="#f6ecd9" letter-spacing="-1">Kiro-<tspan fill="#ffb347">PhaserKit</tspan></text>
-    <text x="60" y="222" font-size="28" fill="#d9ccb4">Ready-made gameplay components:</text>
-    <text x="60" y="258" font-size="28" fill="#d9ccb4">crates, springs, doors, fire, portals.</text>
-    <text x="60" y="306" font-size="28" font-weight="700" fill="#f6ecd9">Define once. Run in any genre.</text>
-    <text x="60" y="372" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="18" fill="#8f836f">drei for Phaser · 24 components · built with Kiro</text>
+  <!-- pixel tiles: the component grid motif -->
+  <g>
+    <rect x="124" y="92" width="40" height="40" rx="5" fill="#7c4dff"/>
+    <rect x="84" y="132" width="40" height="40" rx="5" fill="#7c4dff"/>
+    <rect x="124" y="172" width="40" height="40" rx="5" fill="#4c5bd4"/>
+    <rect x="1036" y="196" width="40" height="40" rx="5" fill="#4c5bd4"/>
+    <rect x="996" y="236" width="40" height="40" rx="5" fill="#7c4dff"/>
   </g>
 
-  <!-- proof: one definition feeding two runtimes -->
-  <g id="project-proof" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
-    <!-- definition card -->
-    <g transform="translate(612 44)">
-      <rect width="540" height="140" rx="14" fill="#0b0810" stroke="#ffb347" stroke-opacity=".45" stroke-width="2"/>
-      <text x="22" y="38" font-size="19" fill="#8f836f">const <tspan fill="#f6ecd9">chargedCrystal</tspan>: ComponentDef = {</text>
-      <text x="46" y="68" font-size="19" fill="#d9ccb4">id: <tspan fill="#ffb347">'charged-crystal'</tspan>,</text>
-      <text x="46" y="96" font-size="19" fill="#d9ccb4">behaviors: [{ kind: <tspan fill="#ffb347">'charge-field'</tspan> }],</text>
-      <text x="22" y="124" font-size="19" fill="#8f836f">}</text>
-    </g>
-
-    <!-- branches -->
-    <path d="M742 184v50" stroke="#2dd4bf" stroke-width="3"/>
-    <path d="M1022 184v50" stroke="#ff9a4a" stroke-width="3"/>
-    <path d="M734 226l8 10 8-10" fill="none" stroke="#2dd4bf" stroke-width="3"/>
-    <path d="M1014 226l8 10 8-10" fill="none" stroke="#ff9a4a" stroke-width="3"/>
-
-    <!-- grid runtime -->
-    <g transform="translate(612 244)">
-      <rect width="260" height="132" rx="14" fill="#0b0810" stroke="#2dd4bf" stroke-opacity=".5" stroke-width="2"/>
-      <text x="20" y="34" font-size="20" fill="#2dd4bf">turn-based grid</text>
-      <g transform="translate(30 56)" shape-rendering="crispEdges">
-        <rect width="48" height="48" fill="#3a2a22"/><rect x="52" width="48" height="48" fill="#3a2a22"/><rect x="104" width="48" height="48" fill="#3a2a22"/><rect x="156" width="44" height="48" fill="#3a2a22"/>
-        <path d="M24 6l14 17-14 19-14-19z" fill="#7be0ff" stroke="#1d3a4a" stroke-width="3"/>
-        <rect x="58" y="36" width="36" height="8" fill="#ffd37a" stroke="#4a4438" stroke-width="2"/>
-        <rect x="164" y="4" width="28" height="40" fill="#2a2036" stroke="#5a4a6a" stroke-width="3"/>
-      </g>
-    </g>
-
-    <!-- platformer runtime -->
-    <g transform="translate(892 244)">
-      <rect width="260" height="132" rx="14" fill="#0b0810" stroke="#ff9a4a" stroke-opacity=".5" stroke-width="2"/>
-      <text x="20" y="34" font-size="20" fill="#ff9a4a">physics platformer</text>
-      <g transform="translate(30 50)" shape-rendering="crispEdges">
-        <rect y="40" width="200" height="14" fill="#3d6a4a"/><rect y="54" width="200" height="10" fill="#6b4a3a"/>
-        <path d="M40 0l14 17-14 19-14-19z" fill="#7be0ff" stroke="#1d3a4a" stroke-width="3"/>
-        <path d="M18 26a30 30 0 0 0 44 0" fill="none" stroke="#7be0ff" stroke-opacity=".55" stroke-width="3"/>
-        <rect x="110" y="8" width="30" height="30" fill="#b08850" stroke="#4a3320" stroke-width="3"/><path d="M110 8l30 30M140 8l-30 30" stroke="#6b4a2a" stroke-width="3"/>
-        <path d="M100 22h-22" stroke="#7be0ff" stroke-opacity=".7" stroke-width="3"/>
-      </g>
-    </g>
-  </g>
+  <text x="600" y="196" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="96" font-weight="600" letter-spacing="-2" fill="url(#word)">Kiro-PhaserKit</text>
+  <text x="600" y="250" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" fill="#a9abc2">Gameplay components for Phaser 4. Define once, use in any genre.</text>
+  <text x="1112" y="330" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#e8e9f3">Built with Kiro · <tspan fill="#b49cff">Kiroween 2026</tspan></text>
 </svg>

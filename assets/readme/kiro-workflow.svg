@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="t d">
+  <title id="t">How Kiro-PhaserKit was built with Kiro</title>
+  <desc id="d">Each feature starts as a Kiro spec: EARS requirements, a design with correctness properties, then a task list. Steering keeps the rules in context while tasks run. On every save, hooks run typecheck, conformance and reuse checks, and the PhaserKit MCP server validates components and levels.</desc>
+  <rect width="1200" height="400" rx="20" fill="#0d0e17"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+    <text x="48" y="58" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" letter-spacing="2" fill="#9d7bff">SPEC-DRIVEN LOOP · 13 SPECS</text>
+
+    <!-- spec stages -->
+    <g transform="translate(48 84)">
+      <rect width="260" height="128" rx="12" fill="#151726" stroke="#2b2e45" stroke-width="2"/>
+      <text x="22" y="44" font-size="26" font-weight="700" fill="#e8e9f3">Requirements</text>
+      <text x="22" y="80" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="19" fill="#a9abc2">WHEN … THE</text>
+      <text x="22" y="106" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="19" fill="#a9abc2">SYSTEM SHALL …</text>
+    </g>
+    <path d="M318 148h36" stroke="#9d7bff" stroke-width="3"/><path d="M346 140l10 8-10 8" fill="none" stroke="#9d7bff" stroke-width="3"/>
+    <g transform="translate(366 84)">
+      <rect width="260" height="128" rx="12" fill="#151726" stroke="#2b2e45" stroke-width="2"/>
+      <text x="22" y="44" font-size="26" font-weight="700" fill="#e8e9f3">Design</text>
+      <text x="22" y="80" font-size="20" fill="#a9abc2">correctness properties</text>
+      <text x="22" y="106" font-size="20" fill="#a9abc2">→ fast-check tests</text>
+    </g>
+    <path d="M636 148h36" stroke="#9d7bff" stroke-width="3"/><path d="M664 140l10 8-10 8" fill="none" stroke="#9d7bff" stroke-width="3"/>
+    <g transform="translate(684 84)">
+      <rect width="260" height="128" rx="12" fill="#151726" stroke="#2b2e45" stroke-width="2"/>
+      <text x="22" y="44" font-size="26" font-weight="700" fill="#e8e9f3">Tasks</text>
+      <text x="22" y="80" font-size="20" fill="#a9abc2">one task, one commit</text>
+      <text x="22" y="106" font-size="20" fill="#a9abc2">linked to requirements</text>
+    </g>
+    <path d="M954 148h36" stroke="#9d7bff" stroke-width="3"/><path d="M982 140l10 8-10 8" fill="none" stroke="#9d7bff" stroke-width="3"/>
+    <g transform="translate(1002 84)">
+      <rect width="150" height="128" rx="12" fill="#7c4dff"/>
+      <text x="22" y="56" font-size="26" font-weight="700" fill="#ffffff">Code</text>
+      <text x="22" y="92" font-size="20" fill="#e3d4ff">saved</text>
+    </g>
+
+    <!-- guardrails -->
+    <text x="48" y="266" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" letter-spacing="2" fill="#9d7bff">GUARDRAILS ON EVERY STEP</text>
+    <g font-size="20">
+      <g transform="translate(48 286)">
+        <rect width="258" height="72" rx="12" fill="#1c1e33"/>
+        <text x="20" y="32" font-weight="700" fill="#e8e9f3">7 steering files</text>
+        <text x="20" y="58" fill="#a9abc2">rules in context</text>
+      </g>
+      <g transform="translate(322 286)">
+        <rect width="258" height="72" rx="12" fill="#1c1e33"/>
+        <text x="20" y="32" font-weight="700" fill="#e8e9f3">6 hooks on save</text>
+        <text x="20" y="58" fill="#a9abc2">typecheck · conformance</text>
+      </g>
+      <g transform="translate(596 286)">
+        <rect width="258" height="72" rx="12" fill="#1c1e33"/>
+        <text x="20" y="32" font-weight="700" fill="#e8e9f3">Own MCP server</text>
+        <text x="20" y="58" fill="#a9abc2">check · validate levels</text>
+      </g>
+      <g transform="translate(870 286)">
+        <rect width="282" height="72" rx="12" fill="#1c1e33"/>
+        <text x="20" y="32" font-weight="700" fill="#e8e9f3">2 agents · 5 skills</text>
+        <text x="20" y="58" fill="#a9abc2">levels · themes · README</text>
+      </g>
+    </g>
+  </g>
+</svg>

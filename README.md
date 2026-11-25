@@ -1,29 +1,74 @@
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="Kiro-PhaserKit: ready-made gameplay components for Phaser 4. One component definition runs in both a turn-based grid runtime and a real-time platformer runtime.">
+  <img src="./assets/readme/hero.svg" width="100%" alt="Kiro-PhaserKit: gameplay components for Phaser 4. Define once, use in any genre. Built with Kiro for Kiroween 2026.">
 </p>
 
 <p align="center">
-  <a href="#why-use-it">Why</a> ·
+  <a href="#built-with-kiro">Built with Kiro</a> ·
+  <a href="#one-skeleton-two-games">Skeleton Crew</a> ·
   <a href="#see-it-running">Demo</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#why-use-it">Why</a> ·
   <a href="#use-it-in-your-game">Usage</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#plain-phaser-vs-kiro-phaserkit">Compare</a> ·
-  <a href="#built-with-kiro">Built with Kiro</a> ·
-  <a href="./docs/components.md">Component guide</a>
+  <a href="#how-it-works">How it works</a>
 </p>
 
 **Kiro-PhaserKit is a component toolkit for Phaser 4, in the way drei is for three.js.** Phaser gives you the engine; PhaserKit gives you ready-made, customizable gameplay components (crates, barrels, springs, conveyors, doors, portals, fire, ice, magnets...) so you stop rewriting the same mechanics in every project.
 
-## Why use it
+> **Kiroween 2026 · Skeleton Crew.** A lean, reusable skeleton (`packages/phaserkit`) and two very different games built on it, each in its own folder: a turn-based grid puzzle (`apps/puzzle-game`) and a real-time physics platformer (`apps/platformer`). Built spec-first with Kiro; everything Kiro used is committed in [`.kiro/`](./.kiro).
 
-- **One line instead of one afternoon.** `rt.add('spring', x, y)` gives you the overlap wiring, the "only when falling" launch rule, the squash animation, the sound and a `launched` event. The same goes for plates and doors, conveyors, portals, fire, ice and explosive barrels.
-- **Write a mechanic once, use it in any genre.** The same `ComponentDef` runs in a turn-based grid puzzle and in a real-time Arcade platformer. The Charged Crystal in the demo below is one definition used by both games.
-- **It's still plain Phaser.** There's no base `Scene` class to extend, no custom game loop and no config takeover. Every handle exposes the real `sprite` and `body`, so `crate.sprite.setTint(...)` and your own colliders just work.
-- **Customize without forking.** Set per-instance properties (`{ radius: 3 }`), override sprites per component, or register your own components and behaviors through the same plugin API the built-ins use.
-- **Looks and sounds finished on day one.** Default sprites, animations and sounds ship in the box, with an audio controller (volumes, mute, saved preferences). Replace any of it when your art is ready.
-- **No leaks, fewer bugs.** `rt.destroy()` runs on scene shutdown and removes every sprite, body, collider, listener and tween it created. The grid engine is deterministic, with a BFS solver and a conformance suite for testing levels and behaviors.
-- **Works with your stack.** There's an optional React wrapper (`<PhaserGame>`, hooks, UI kit) and an MCP server, so coding agents can list, check and write components and levels.
+## Built with Kiro
+
+<p align="center">
+  <img src="./assets/readme/kiro-workflow.svg" width="100%" alt="Kiro workflow: every feature goes from EARS requirements to a design with correctness properties to a task list to code, with steering, hooks on save, the PhaserKit MCP server, custom agents and skills as guardrails.">
+</p>
+
+### Our process
+
+1. **Steering and specs before code.** The first commit has the 7 steering files and the first 9 specs and no package code. `product.md`, `tech.md` and `structure.md` are always in context; `block-semantics.md`, which defines what every block does, loads whenever block code is open.
+2. **One spec per feature, in order.** Each of the 13 specs has three files. Requirements use EARS (*"WHEN a block definition is registered THE registry SHALL validate it…"*). The design lists correctness properties (*"For any valid BlockDef, registering it and then calling `get(id)` SHALL return a definition deeply equal to the input"*). Tasks link back to requirements.
+3. **Task-sized commits.** Tasks ran one at a time and the git history follows the plan, for example `Add registry, errors, built-in blocks, property tests (tasks 3.1-3.4, 2.3)`. The core, the interaction engine, both adapters, the conformance suite and the MCP server (specs 01 to 06) all landed on the first day.
+4. **Change the spec, then the code.** When we replaced the first game idea (Crypt Slide) with Elemental Escape and Graveyard Dash, the commit `spec: redesign Specs 07/08/10…` came first and the game code followed.
+5. **Hooks as guardrails.** Every save re-runs the typecheck, the conformance suite or the reuse check, depending on which file changed. App code that branches on a block id is flagged right away.
+6. **MCP and agents for content.** The `level-designer` agent may only use blocks from the catalog our MCP server returns, and must call `validate_level` before it saves a level. A BFS solver then proves every Elemental Escape level is solvable within par.
+
+### Kiro features used
+
+| Feature | In this repo | Why it mattered |
+|---|---|---|
+| **Specs** | 13 in [`.kiro/specs/`](./.kiro/specs) | Reviewable plan per feature: block core → adapters → MCP → games → React → themes |
+| **Steering** | 7 files, all four inclusion modes: `always` (product, tech, structure), `fileMatch` (block semantics, testing), `manual` (`/add-block`), `auto` (Phaser 4 notes) | Kept behavior in data, not in apps; Phaser 4 notes load only when relevant |
+| **Hooks** | 6 `PostFileSave` hooks: typecheck, conformance on core change, reuse check for apps, theme sheet parity, plus two agent hooks that verify block and component files | Regressions caught on save, not at review time |
+| **MCP** | Our own `phaserkit` server with 8 tools (`list_blocks`, `check_block`, `validate_level`, `check_component`…) plus `context7` for current Phaser 4 docs | Agents check components and prove levels before writing files |
+| **Custom agents** | `level-designer` (read/write + MCP), `block-reviewer` (read-only audits) | Narrow, safe roles with steering loaded as resources |
+| **Skills** | `.kiro/skills/phaserkit-*`: level design, adding components, theme packs, object intros | Repeatable workflows for the most common changes |
+| **Property-based testing** | fast-check tests in 12 test files, built from the designs' correctness properties | Determinism, round trips and rule validity checked across generated inputs |
+
+<details>
+<summary><b>Spec progress (tasks done / total)</b></summary>
+
+| Spec | Tasks |
+|---|---|
+| block-core, interaction-engine, grid-adapter, platformer-adapter, conformance-suite, mcp-catalog-server | all done |
+| platformer-game (Graveyard Dash), theme-packs, object-intros | all done |
+| react-integration | 52 / 53 |
+| puzzle-game (Elemental Escape) | 17 / 19 |
+| component-composition | 34 / 75 |
+| playground-and-submission | 6 / 23 (deploy, video and Devpost entry still open) |
+
+</details>
+
+Guides: [`docs/KIRO_GUIDE.md`](./docs/KIRO_GUIDE.md) (how each Kiro feature is set up here) and [`docs/GAME_DESIGN.md`](./docs/GAME_DESIGN.md) (design source of truth). Run the MCP server with `npm run mcp`.
+
+## One skeleton, two games
+
+| Folder | What it is | Built on |
+|---|---|---|
+| [`packages/phaserkit`](./packages/phaserkit) | The skeleton: component registry, grid engine, platformer runtime, default skin and audio | Pure TypeScript + Phaser 4 |
+| [`apps/puzzle-game`](./apps/puzzle-game) | **Elemental Escape**: turn-based grid puzzle, 16 levels in 4 worlds | `phaserkit/grid` |
+| [`apps/platformer`](./apps/platformer) | **Graveyard Dash**: real-time physics platformer, 8 levels and a boss | `phaserkit/platformer` |
+| [`playground/`](./playground) | Docs site and live Component Playground | both runtimes |
+
+Both games use the same component catalog. A hook and `npm run verify:reuse` keep component logic out of the apps, so every mechanic lives in the skeleton and the apps only add levels, UI and presentation.
 
 ## See it running
 
@@ -76,6 +121,16 @@ export const scene = {
 ```
 
 The scene is a plain Phaser scene config object; PhaserKit uses function-style APIs throughout.
+
+## Why use it
+
+- **One line instead of one afternoon.** `rt.add('spring', x, y)` gives you the overlap wiring, the "only when falling" launch rule, the squash animation, the sound and a `launched` event. The same goes for plates and doors, conveyors, portals, fire, ice and explosive barrels.
+- **Write a mechanic once, use it in any genre.** The same `ComponentDef` runs in a turn-based grid puzzle and in a real-time Arcade platformer. The Charged Crystal in the demo below is one definition used by both games.
+- **It's still plain Phaser.** There's no base `Scene` class to extend, no custom game loop and no config takeover. Every handle exposes the real `sprite` and `body`, so `crate.sprite.setTint(...)` and your own colliders just work.
+- **Customize without forking.** Set per-instance properties (`{ radius: 3 }`), override sprites per component, or register your own components and behaviors through the same plugin API the built-ins use.
+- **Looks and sounds finished on day one.** Default sprites, animations and sounds ship in the box, with an audio controller (volumes, mute, saved preferences). Replace any of it when your art is ready.
+- **No leaks, fewer bugs.** `rt.destroy()` runs on scene shutdown and removes every sprite, body, collider, listener and tween it created. The grid engine is deterministic, with a BFS solver and a conformance suite for testing levels and behaviors.
+- **Works with your stack.** There's an optional React wrapper (`<PhaserGame>`, hooks, UI kit) and an MCP server, so coding agents can list, check and write components and levels.
 
 ## Use it in your game
 
@@ -133,7 +188,8 @@ Every Phaser game re-implements the same things: a spring is an overlap callback
 
 Default sprites, animations and sounds ship in the box and are overridable per component; shared components look the same in both games (a test enforces it). PhaserKit is additive: no base `Scene` class, no custom game loop, no config takeover. Handles expose the real Phaser `sprite` and `body`.
 
-## Plain Phaser vs Kiro-PhaserKit
+<details>
+<summary><b>Plain Phaser vs Kiro-PhaserKit, side by side</b></summary>
 
 A launch pad. Both snippets are real files, typechecked in this repo (`playground/src/snippets/compare/`) and run side by side on the docs site.
 
@@ -172,6 +228,8 @@ rt.add('crate', p.worldX, 60);
 
 What the runtime handles for you: overlap/collider wiring, the launch rule, surfaces, animation from the skin, events (`launched`, `exploded`, `plate_pressed`...), audio mapping and cleanup. The plain-Phaser versions on the docs site use plain rectangles, so they are not feature-equal to the skinned PhaserKit ones; compare mechanics, not looks. Six side-by-side cases are in the docs (barrel, plate and door, spring, conveyor, custom component, cross-genre reuse).
 
+</details>
+
 ## Features
 
 **Stable (implemented, tested in this repo)**
@@ -186,21 +244,6 @@ What the runtime handles for you: overlap/collider wiring, the launch rule, surf
 - Graveyard Dash: all 8 levels (including the 3-phase Gravedigger boss fight) are fully replay-verified in real browser runs (0 deaths, under par) via deterministic input recordings in `scripts/replay-levels.json`.
 - Not deployed anywhere yet; deployment files are prepared (see below).
 - The platformer `launch` behavior emits `launched` every frame while a body rests on a spring (the playground filters it).
-
-## Built with Kiro
-
-This project was built with [Kiro](https://kiro.dev) using its spec-driven workflow. Everything below is in [`.kiro/`](./.kiro) and committed.
-
-| Kiro feature | What this repo uses |
-|---|---|
-| **Specs** | 13 specs in `.kiro/specs/` (requirements, design, tasks): block core, interaction engine, grid and platformer adapters, conformance suite, MCP server, the two games, playground, component composition, React integration, theme packs, object intros |
-| **Steering** | 7 files in `.kiro/steering/`: product, tech, structure, testing, Phaser notes, block semantics, and an `/add-block` workflow |
-| **Hooks** | 6 hooks: typecheck on save, conformance when core changes, block-saved verification, component-saved verification, reuse check for apps, theme sheet parity |
-| **Agents** | 2 custom agents: `level-designer`, `block-reviewer` |
-| **Skills** | `.kiro/skills/phaserkit-*`: level design, adding components, theme packs and object intros, loaded from the workspace |
-| **MCP** | `phaserkit` server (`list_blocks`, `describe_block`, `check_block`, `write_block`, `validate_level`, `list_components`, `describe_component`, `check_component`) and `context7` in `.kiro/settings/mcp.json` |
-
-Start with [`docs/KIRO_GUIDE.md`](./docs/KIRO_GUIDE.md) and the design source of truth, [`docs/GAME_DESIGN.md`](./docs/GAME_DESIGN.md). Run the MCP server with `npm run mcp`.
 
 ## Documentation
 
