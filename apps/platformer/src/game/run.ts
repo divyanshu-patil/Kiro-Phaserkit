@@ -2,7 +2,7 @@
 // creates and tears them all down in destroy(). Fixed-step simulation runs on Arcade's WORLD_STEP (60 Hz, refresh-rate independent).
 import * as Phaser from 'phaser';
 import {
-  bindRuntimeAudio, createFx, createGlow, createNightBackdrop, createPlatformerRuntime, ensureCanvasTexture,
+  bindRuntimeAudio, createFx, createGlow, createNightBackdrop, createPlatformerRuntime, ensureCanvasTexture, highlightSprites,
   type Handle, type PlatformerRuntime,
 } from 'phaserkit/platformer';
 import type { ComponentRegistry } from 'phaserkit/components';
@@ -15,7 +15,7 @@ import { createFoes, type Foe } from './foes.js';
 import type { DashInput } from './input.js';
 import { listObjects, SOLID_CHARS, TILE as T, type LevelV2 } from '../levelFormat.js';
 import {
-  BOSS_MUSIC, GROUND, GROUND_FRAMES, MOVER_FRAME, NIGHT_TINT, ONE_WAY, PLANK_FRAMES, PROJECTILE, PROPS, SKIN_OVERRIDES, TAG_GLOW, TERRAIN_LEGEND, WORLD_MUSIC,
+  BOSS_MUSIC, CHECKPOINT_INTRO, GROUND, GROUND_FRAMES, MOVER_INTRO, MOVER_FRAME, NIGHT_TINT, ONE_WAY, PLANK_FRAMES, PROJECTILE, PROPS, SKIN_OVERRIDES, TAG_GLOW, TERRAIN_LEGEND, WORLD_MUSIC,
 } from '../skin.js';
 
 const MAX_HEARTS = 3;
@@ -31,6 +31,8 @@ export interface Run {
   /** Called every render frame (visuals only). */
   frame(timeMs: number, dtMs: number): void;
   setPaused(paused: boolean): void;
+  /** Level tour: pulse rings around components (by id), enemies (by kind), checkpoints and moving platforms. */
+  highlight(ids: readonly string[]): void;
   readonly status: DashSnapshot['status'];
   /** Test/debug access. */
   debug: { rt: PlatformerRuntime; foes: readonly Foe[]; movers: readonly Phaser.GameObjects.TileSprite[]; teleport(cx: number, cy: number): void; state(): Record<string, unknown>; snapshot(): unknown; restore(snap: unknown): void };
@@ -351,6 +353,17 @@ export function createRun(deps: RunDeps): Run {
       if (p) { world.pause(); scene.tweens.pauseAll(); scene.anims.pauseAll(); scene.time.paused = true; }
       else { world.resume(); scene.tweens.resumeAll(); scene.anims.resumeAll(); scene.time.paused = false; }
       publish();
+    },
+    highlight(ids) {
+      if (destroyed) return;
+      const want = new Set(ids);
+      const targets: { getBounds(): Phaser.Geom.Rectangle; active?: boolean }[] = [
+        ...rt.handles().filter((h) => want.has(h.comp)).map((h) => h.sprite),
+        ...foes.list.filter((f) => want.has(f.kind) && !f.dying).map((f) => f.sprite),
+        ...(want.has(CHECKPOINT_INTRO) ? lamps.map((l) => l.img) : []),
+        ...(want.has(MOVER_INTRO) ? movers.map((m) => m.s) : []),
+      ];
+      highlightSprites(scene, targets, { color: 0xffd98a, depth: 40, reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
     },
     get status() { return status; },
     debug: {

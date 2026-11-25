@@ -38,7 +38,9 @@ export type DashCommand =
   | { type: 'resume' }
   | { type: 'touch'; control: 'left' | 'right' | 'jump'; pressed: boolean }
   /** Kit theme pack (presentation only): swaps every sheet in place, mid-run, without a restart. */
-  | { type: 'set-theme'; theme: ThemeId };
+  | { type: 'set-theme'; theme: ThemeId }
+  /** Pulse rings around every object of these intro ids (level tour). */
+  | { type: 'highlight'; ids: readonly string[] };
 
 export type DashBridge = GameBridge<DashSnapshot, DashEvent, DashCommand>;
 

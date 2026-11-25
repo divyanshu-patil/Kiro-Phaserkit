@@ -7,9 +7,10 @@ import { createDashGameConfig } from './game/config.js';
 import { createDashAudio, type DashAudio } from './game/audio.js';
 import { createDashBridge, INITIAL_SNAPSHOT, type DashBridge, type DashSnapshot } from './game/bridge.js';
 import { loadLevels } from './levels.js';
-import { MENU_MUSIC } from './skin.js';
+import { DASH_INTROS, MENU_MUSIC } from './skin.js';
 import { continueIndex, hasProgress, loadProgress, recordLevel, saveProgress, totalSouls, type Progress } from './progress.js';
-import { PauseMenu, ScreenTransition, SettingsPanel, ThemeSwitcher, UiSoundContext, useKitTheme, useScreenTransition } from '@phaserkit/react/ui';
+import { Button, IntroCard, ObjectGuide, PauseMenu, ScreenTransition, SettingsPanel, ThemeSwitcher, UiSoundContext, useKitTheme, useScreenTransition, useSeenIntros } from '@phaserkit/react/ui';
+import { planIntros, type IntroDef } from 'phaserkit/intros';
 import '@phaserkit/react/ui.css';
 import { Hud } from './ui/Hud.js';
 import { LevelSelect } from './ui/LevelSelect.js';
@@ -58,6 +59,25 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
   // A running game reskins instantly; a game created later boots with `themeRef.current`.
   React.useEffect(() => { if (screen === 'play') bridge.send({ type: 'set-theme', theme }); }, [theme, bridge, screen]);
   const themes = <ThemeSwitcher value={theme} onChange={setTheme} compact />;
+
+  // Level tour (spec 13): pause, show cards for objects this level introduces that the player has not met, resume, highlight.
+  const [seen, markSeen] = useSeenIntros('graveyard-dash:intros-seen');
+  const [tour, setTour] = React.useState<{ list: IntroDef[]; step: number } | null>(null);
+  const [guideOpen, setGuideOpen] = React.useState(false);
+  const toured = React.useRef('');
+  const tourKey = screen === 'play' && snap.status === 'playing' && snap.levelId ? `${runKey}:${snap.levelIndex}` : '';
+  React.useEffect(() => {
+    if (!tourKey || toured.current === tourKey) return;
+    toured.current = tourKey;
+    const list = planIntros(levels[snap.levelIndex]?.meta.introduces ?? [], seen, DASH_INTROS);
+    if (list.length) { bridge.send({ type: 'pause' }); setTour({ list, step: 0 }); }
+  }, [tourKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const endTour = () => {
+    if (!tour) return;
+    const ids = tour.list.map((i) => i.id);
+    markSeen(ids); setTour(null); bridge.send({ type: 'resume' }); bridge.send({ type: 'highlight', ids });
+  };
+  const guide = <Button tone="secondary" onClick={() => setGuideOpen(true)}>Object Guide</Button>;
 
   // One audio controller for menus and the scene. Disposal is deferred a tick so a Strict Mode remount can cancel it.
   const audioRef = React.useRef<DashAudio | null>(null);
@@ -132,13 +152,13 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
           {snap.status !== 'loading' && <Hud snap={snap} onPause={() => bridge.send({ type: 'pause' })} />}
           <TouchControls bridge={bridge} />
           <DamageFlash tick={flash} />
-          {snap.status === 'paused' && (
+          {snap.status === 'paused' && !tour && !guideOpen && (
             <PauseMenu
               onResume={() => bridge.send({ type: 'resume' })}
               onRestart={() => go(() => bridge.send({ type: 'start-level', index: levelIndex }))}
               onSettings={() => setSettings(true)}
               onQuit={() => go(() => setScreen('title'))}
-            >{themes}</PauseMenu>
+            >{guide}{themes}</PauseMenu>
           )}
           {snap.status === 'won' && result && (
             <VictoryOverlay
@@ -152,10 +172,15 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
       )}
       {screen === 'title' && (
         <Title progress={progress} canContinue={hasProgress(progress)}
-          onPlay={() => enter(0)} onContinue={() => enter(continueIndex(progress))} onSelect={() => go(() => setScreen('select'))} onSettings={() => setSettings(true)}>{themes}</Title>
+          onPlay={() => enter(0)} onContinue={() => enter(continueIndex(progress))} onSelect={() => go(() => setScreen('select'))} onSettings={() => setSettings(true)}>{guide}{themes}</Title>
       )}
       {screen === 'select' && <LevelSelect levels={levels} progress={progress} onPick={enter} onBack={() => go(() => setScreen('title'))} />}
       {screen === 'ending' && <><Scenery /><EndingScreen souls={totalSouls(progress)} seconds={allBest} onMenu={() => go(() => setScreen('title'))} /></>}
+      {tour && tour.list[tour.step] && (
+        <IntroCard intro={tour.list[tour.step]!} step={tour.step + 1} total={tour.list.length} theme={theme}
+          onNext={() => (tour.step + 1 < tour.list.length ? setTour({ ...tour, step: tour.step + 1 }) : endTour())} onSkip={endTour} />
+      )}
+      {guideOpen && <ObjectGuide intros={[...seen].flatMap((id) => DASH_INTROS[id] ?? [])} theme={theme} onClose={() => setGuideOpen(false)} />}
       {settings && <SettingsPanel audio={prefs} onChange={(p) => { dash.audio.setPrefs(p); setPrefs(dash.audio.prefs()); }} onClose={() => setSettings(false)}>{themes}</SettingsPanel>}
       <ScreenTransition state={iris} />
     </div>

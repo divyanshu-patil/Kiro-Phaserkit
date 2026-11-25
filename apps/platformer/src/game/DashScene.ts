@@ -52,6 +52,7 @@ export function createDashScene(): Phaser.Types.Scenes.SettingsConfig & Phaser.T
       case 'resume': s.run?.setPaused(false); break;
       case 'touch': s.pad?.touch(c.control, c.pressed); break;
       case 'set-theme': applyTheme(s, c.theme); break;
+      case 'highlight': s.run?.highlight(c.ids); break;
     }
   }
 

@@ -2,6 +2,7 @@
 // terrain characters -> components, per-component art overrides, and the frames for game-specific actors and props.
 // Everything else (scene, UI) consumes these tables and the registry and never branches on a component id.
 import { animKey, defaultSkin, type SkinEntry } from 'phaserkit/skin';
+import { defaultIntros, mergeIntros } from 'phaserkit/intros';
 
 /** Level terrain legend (see levelFormat.TERRAIN_CHARS). '=' (one-way plank) is game-specific and built by the scene. */
 export const TERRAIN_LEGEND: Record<string, string> = {
@@ -53,3 +54,18 @@ export const PROPS = {
 export const WORLD_MUSIC: Record<number, string> = { 1: 'graveyard-1', 2: 'graveyard-2', 3: 'graveyard-3', 4: 'graveyard-4' };
 export const BOSS_MUSIC = 'boss';
 export const MENU_MUSIC = 'menu';
+
+/** Intro ids that are not components: checkpoint lamps and moving platforms (enemies use their kind). */
+export const CHECKPOINT_INTRO = 'checkpoint';
+export const MOVER_INTRO = 'moving-platform';
+/** Object intro cards for Graveyard Dash: kit defaults reworded for real-time play, plus enemies and props. */
+export const DASH_INTROS = mergeIntros(defaultIntros, {
+  spring: { how: 'Land on it to bounce much higher than a jump.' },
+  crate: { how: 'Walk into it to push it. Stand on it to reach higher ledges.' },
+  bat: { name: 'Bat', sprite: { texture: 'kit-chars', frame: 24, frames: [24, 25, 26, 25], fps: 8 }, demo: 'float', what: 'A bat that circles in the air.', how: 'Stomp it from above, or catch it in an explosion.', watch: 'When it shakes, it is about to swoop at where you are standing.' },
+  ghost: { name: 'Ghost', sprite: { texture: 'kit-dungeon', frame: 121 }, demo: 'float', what: 'A ghost that slowly drifts after you.', how: 'Keep moving. A blast or a charged crystal stuns it for a while.', watch: 'It cannot be defeated, and stomps pass right through it.' },
+  skeleton: { name: 'Skeleton', sprite: { texture: 'kit-dungeon', frame: 86 }, demo: 'push', what: 'A skeleton that patrols back and forth.', how: 'Stomp it, or blow it up.', watch: 'When it spots you it winds up and charges.' },
+  gravedigger: { name: 'The Gravedigger', sprite: { texture: 'kit-dungeon', frame: 111 }, demo: 'burst', what: 'The boss of the graveyard. It throws explosive barrels.', how: 'Only explosions hurt it: get it caught in a blast three times.', watch: 'It throws faster after every hit.' },
+  [CHECKPOINT_INTRO]: { name: 'Checkpoint', sprite: { texture: 'kit-platformer', frame: PROPS.checkpoint.frame }, demo: 'flicker', what: 'A lamp that lights when you pass.', how: 'Run past it to light it. If you fall, you come back at the last lamp you lit.' },
+  [MOVER_INTRO]: { name: 'Moving Platform', sprite: { texture: 'kit-platformer', frame: MOVER_FRAME }, demo: 'slide', what: 'A platform that travels back and forth.', how: 'Stand on it and it carries you.', watch: 'Time your jump off before it turns.' },
+});

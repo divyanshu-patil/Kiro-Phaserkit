@@ -5,6 +5,9 @@ import { render, screen, act, waitFor, fireEvent, cleanup } from '@testing-libra
 import { App } from '../src/App.js';
 import { createDashBridge } from '../src/game/bridge.js';
 import { PROGRESS_KEY, emptyProgress, recordLevel } from '../src/progress.js';
+import { planIntros } from 'phaserkit/intros';
+import { DASH_INTROS } from '../src/skin.js';
+import { RAW_LEVELS as LEVELS } from '../src/levels.js';
 
 // jsdom cannot decode the sprite sheets; the scene runs on missing textures (see scene.test.ts).
 vi.mock('phaserkit/skin', async (orig) => ({ ...(await orig<typeof import('phaserkit/skin')>()), preloadDefaultAssets: () => {}, registerDefaultAnimations: () => {} }));
@@ -17,8 +20,16 @@ async function play(bridge = createDashBridge()) {
   await act(async () => { render(<App bridge={bridge} headless />); });
   await click(screen.getByTestId('play-btn'));
   await waitFor(() => expect(screen.getByTestId('hud')).toBeDefined(), { timeout: 5000 });
+  await finishTour();
   return bridge;
 }
+/** Spec 13 level tour: a fresh profile sees level 1's intro cards first (game paused). */
+async function finishTour() {
+  await waitFor(() => expect(screen.getByTestId('intro-card')).toBeDefined(), { timeout: 5000 });
+  expect(screen.queryByTestId('overlay-pause')).toBeNull();
+  while (screen.queryByTestId('intro-card')) await click(screen.getByRole('button', { name: /^(Next|Got it)$/ }));
+}
+const gameCanvases = () => document.querySelectorAll('canvas:not(.pk-intro-sprite)').length;
 
 describe('Graveyard Dash shell', () => {
   it('shows the title menu with Play, Level Select and Settings (no Continue on a fresh profile)', async () => {
@@ -37,7 +48,8 @@ describe('Graveyard Dash shell', () => {
     await waitFor(() => expect(screen.getByTestId('overlay-pause')).toBeDefined());
     await click(screen.getByText('Resume'));
     await waitFor(() => expect(screen.queryByTestId('overlay-pause')).toBeNull());
-    expect(document.querySelectorAll('canvas').length).toBe(1);
+    expect(gameCanvases()).toBe(1);
+    expect(JSON.parse(localStorage.getItem('graveyard-dash:intros-seen')!)).toEqual(planIntros(LEVELS[0]!.meta.introduces, [], DASH_INTROS).map((i) => i.id));
     cleanup();
     expect(document.querySelectorAll('canvas').length).toBe(0);
   });
@@ -96,6 +108,6 @@ describe('Graveyard Dash shell', () => {
   it('survives React Strict Mode with exactly one live canvas', async () => {
     await act(async () => { render(<React.StrictMode><App headless startLevel={0} /></React.StrictMode>); });
     await waitFor(() => expect(screen.getByTestId('hud')).toBeDefined(), { timeout: 5000 });
-    expect(document.querySelectorAll('canvas').length).toBe(1);
+    expect(gameCanvases()).toBe(1);
   });
 });

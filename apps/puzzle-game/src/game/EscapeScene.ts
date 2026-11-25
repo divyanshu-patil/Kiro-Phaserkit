@@ -5,10 +5,10 @@ import * as Phaser from 'phaser';
 import { createDefaultComponentRegistry, type ComponentRegistry, type SceneDir } from 'phaserkit';
 import { createAudioController, defaultAudioMap, defaultSounds, type AudioController } from 'phaserkit/audio';
 import { createWebAudioPlayer, type WebAudioPlayer } from 'phaserkit/audio/web';
-import { createGridView, type GridView } from 'phaserkit/grid-view';
+import { createGridView, highlightSprites, type GridView } from 'phaserkit/grid-view';
 import { applyTheme as applyKitTheme, preloadDefaultAssets, registerDefaultAnimations } from 'phaserkit/skin';
 import { campaign } from '../levels.js';
-import { escapeSkin } from '../skin.js';
+import { escapeSkin, GOAL_INTRO } from '../skin.js';
 import { createSession, type Session } from './session.js';
 import type { EscapeBridge, EscapeCommand, EscapeSnapshot } from './bridge.js';
 
@@ -103,6 +103,16 @@ export function createEscapeScene(deps: EscapeSceneDeps = {}): Phaser.Types.Scen
     if (next) dispatch(next);
   }
 
+  /** Level tour: ring every object / terrain cell / the exit whose id is in `ids`. */
+  function highlight(ids: readonly string[]) {
+    if (!view || !session) return;
+    const want = new Set(ids), s = session.scene, targets: Phaser.GameObjects.Sprite[] = [];
+    for (const o of s.objects) if (want.has(o.c)) { const sp = view.sprites.get(`o${o.id}`); if (sp) targets.push(sp); }
+    for (const [k, sp] of view.terrain) { const [x, y] = k.split(',').map(Number); if (want.has(s.terrain[y!]?.[x!] ?? '')) targets.push(sp); }
+    if (want.has(GOAL_INTRO)) targets.push(view.goal);
+    highlightSprites(scene, targets, { reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
+  }
+
   function loadLevel(index: number) {
     const i = Math.min(Math.max(0, index), campaign.levels.length - 1);
     levelIndex = i; queued = null; paused = false;
@@ -128,6 +138,7 @@ export function createEscapeScene(deps: EscapeSceneDeps = {}): Phaser.Types.Scen
       case 'set-audio': audio?.setPrefs(c.prefs); publish(); return;
       case 'sfx': audio?.event(c.name); return;
       case 'set-theme': applyKitTheme(scene, c.theme); return;
+      case 'highlight': highlight(c.ids); return;
       case 'menu': setMode('menu'); return;
       case 'load-level': loadLevel(c.index); return;
       case 'pause': if (mode === 'play') { paused = true; publish(); } return;
