@@ -44,7 +44,7 @@ export function App({ bridge: externalBridge, headless = false, startLevel }: Ap
   const [runtimeError, setRuntimeError] = React.useState<string | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
   const startIndex = React.useRef(levelIndex);
-  const [theme, setTheme] = useKitTheme();
+  const [theme, setTheme] = useKitTheme('halloween');
   const themeRef = React.useRef(theme);
   themeRef.current = theme;
 

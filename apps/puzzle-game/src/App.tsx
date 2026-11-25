@@ -29,7 +29,7 @@ export function App({ configOverrides, transitionMs = 280 }: AppProps = {}) {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [progress, setProgress] = React.useState<Progress>(() => loadProgress());
   const { state: iris, go } = useScreenTransition(transitionMs);
-  const [theme, setTheme] = useKitTheme();
+  const [theme, setTheme] = useKitTheme('halloween');
   // The scene buffers commands until it is ready, so the saved theme is applied at boot and on every change.
   React.useEffect(() => { send({ type: 'set-theme', theme }); }, [theme, send]);
   const themes = <ThemeSwitcher value={theme} onChange={setTheme} compact />;
