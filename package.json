@@ -17,6 +17,9 @@
     "test:browser": "tsx scripts/verify-browser-playwright.ts",
     "mcp": "tsx packages/mcp-server/src/index.ts",
     "dev:playground": "pnpm --filter @phaserkit/playground dev",
+    "dev:escape": "pnpm --filter puzzle-game dev",
+    "dev:dash": "pnpm --filter platformer dev",
+    "dev:example": "pnpm --filter react-example dev",
     "build:playground": "pnpm --filter @phaserkit/playground build",
     "gen:playground": "node playground/scripts/gen-kiro.mjs && node playground/scripts/gen-headings.mjs",
     "capture:media": "tsx scripts/capture-media.ts"
