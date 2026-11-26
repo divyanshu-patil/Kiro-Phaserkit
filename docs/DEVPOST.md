@@ -167,13 +167,15 @@ No copyrighted music. Show it running, not slides.
 
 ## Image gallery (suggested, already in the repo)
 
-1. `assets/readme/hero.svg`. Export a PNG; Devpost doesn't take SVG.
+Thumbnail (3:2): `docs/devpost/thumbnail.png` (2400×1600)
+
+1. `docs/devpost/hero.png` (2400×760)
 2. `docs/screenshots/elemental-fire-spread.png`
 3. `docs/screenshots/dash-gameplay.png`
 4. `docs/screenshots/dash-boss.png`
 5. `docs/screenshots/playground-playground.png`
 6. `docs/screenshots/playground-compare.png`
-7. `assets/readme/kiro-workflow.svg`. Export a PNG.
+7. `docs/devpost/kiro-workflow.png` (2400×800)
 
 ## Pre-submit checklist
 
